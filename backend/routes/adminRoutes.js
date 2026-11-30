@@ -24,6 +24,7 @@ import {
   createProduct,
   deleteProduct,
   listProducts,
+  reorderProducts,
   updateProduct,
 } from "../controllers/adminProductController.js";
 import {
@@ -90,6 +91,7 @@ router.get("/customers/:phone", getCustomer);
 
 router.get("/products", listProducts);
 router.post("/products", createProduct);
+router.put("/products/order", reorderProducts);
 router.patch("/products/:id", updateProduct);
 router.delete("/products/:id", deleteProduct);
 router.post("/media", uploadMedia);

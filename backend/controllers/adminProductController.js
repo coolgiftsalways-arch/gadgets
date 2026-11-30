@@ -201,6 +201,28 @@ export async function listProducts(req, res) {
   });
 }
 
+// PUT /api/admin/products/order  { ids: [first, second, …] }
+// Saves the order set by drag and drop: Sr no 1, 2, 3 … in that order.
+// Products not in the list keep their place after the listed ones.
+export async function reorderProducts(req, res) {
+  const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String) : null;
+  if (!ids?.length || ids.length > 2000 || !ids.every(isObjectId) || new Set(ids).size !== ids.length) {
+    throw badRequest("Send the product ids in their new order.");
+  }
+
+  const all = await Product.find().sort(CATALOGUE_SORT).select("_id").lean();
+  const known = new Set(all.map((p) => String(p._id)));
+  if (!ids.every((id) => known.has(id))) throw badRequest("Some of those products no longer exist. Reload the page.");
+
+  const listed = new Set(ids);
+  const ordered = [...ids, ...all.map((p) => String(p._id)).filter((id) => !listed.has(id))];
+  await Product.bulkWrite(
+    ordered.map((id, index) => ({ updateOne: { filter: { _id: id }, update: { $set: { sortOrder: index + 1 } } } })),
+  );
+
+  res.json({ ok: true, count: ordered.length });
+}
+
 // POST /api/admin/products
 export async function createProduct(req, res) {
   const data = cleanProductInput(req.body || {});

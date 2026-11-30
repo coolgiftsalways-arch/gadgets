@@ -16,9 +16,49 @@ import {
   XCircle,
   CheckCircle2,
   Save,
+  GripVertical,
 } from "lucide-react";
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { adminFetch, imageUrl, money, uploadPhoto, uploadToCloudinary } from "./api";
 import "../Admincss/AdminProducts.css";
+
+// Rows only move up and down while dragging.
+const lockToVertical = ({ transform }) => ({ ...transform, x: 0 });
+
+// One draggable table row. children gets the props for the drag handle.
+function SortableRow({ id, disabled, children }) {
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled,
+  });
+  const style = {
+    transform: CSS.Translate.toString(transform),
+    transition,
+    position: "relative",
+    zIndex: isDragging ? 5 : undefined,
+  };
+  return (
+    <tr ref={setNodeRef} style={style} className={isDragging ? "gad-product-row-dragging" : undefined}>
+      {children({ handleRef: setActivatorNodeRef, handleProps: { ...attributes, ...listeners }, isDragging })}
+    </tr>
+  );
+}
 
 const emptyForm = {
   name: "",
@@ -131,16 +171,53 @@ const AdminProducts = () => {
     setModalOpen(true);
   };
 
-  // Sr no typed in the table: save it and re-sort the list.
-  const savePosition = async (product, value) => {
-    const position = Number.parseInt(value, 10);
-    if (!Number.isFinite(position) || position === product.sortOrder) return;
+  // ---------- Sr no: drag and drop / type a position ----------
+  // Sr no is the product's place in the shop (1 = shown first).
+  const [orderStatus, setOrderStatus] = useState("");
+  const orderTimer = useRef(null);
+  const reorderLocked = Boolean(query.trim()) || categoryFilter !== "All categories" || statusFilter !== "All status";
+  const positionOf = useMemo(() => new Map(products.map((p, index) => [p._id, index + 1])), [products]);
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 120, tolerance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const saveOrder = async (next) => {
+    setProducts(next); // show it straight away
+    setOrderStatus("Saving order…");
+    clearTimeout(orderTimer.current);
     try {
-      await adminFetch(`/products/${product._id}`, { method: "PATCH", body: { sortOrder: position } });
-      load();
+      await adminFetch("/products/order", { method: "PUT", body: { ids: next.map((p) => p._id) } });
+      setProducts((current) => current.map((p, index) => ({ ...p, sortOrder: index + 1 })));
+      setOrderStatus("✓ Order saved — the shop shows products in this order.");
+      orderTimer.current = setTimeout(() => setOrderStatus(""), 3500);
     } catch (err) {
-      setPageError(err.message);
+      setOrderStatus("");
+      setPageError(`Couldn't save the order: ${err.message}`);
+      load();
     }
+  };
+
+  useEffect(() => () => clearTimeout(orderTimer.current), []);
+
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id) return;
+    const from = products.findIndex((p) => p._id === active.id);
+    const to = products.findIndex((p) => p._id === over.id);
+    if (from < 0 || to < 0) return;
+    saveOrder(arrayMove(products, from, to));
+  };
+
+  // Sr no typed in the table: move the product to that place.
+  const savePosition = (product, value) => {
+    const wanted = Number.parseInt(value, 10);
+    const from = products.findIndex((p) => p._id === product._id);
+    if (!Number.isFinite(wanted) || from < 0) return;
+    const to = Math.min(Math.max(wanted, 1), products.length) - 1;
+    if (to === from) return;
+    saveOrder(arrayMove(products, from, to));
   };
 
   const updateField = (event) => {
@@ -348,8 +425,15 @@ const AdminProducts = () => {
         </div>
 
         {pageError && <p className="gad-product-form-error">{pageError}</p>}
+        <p className="gad-products-order-hint" role="status">
+          {orderStatus ||
+            (reorderLocked
+              ? "Clear the search and filters to drag products into a new order (typing a Sr no still works)."
+              : "Drag ⠿ to change the order products appear in your shop, or type a Sr no.")}
+        </p>
 
         <div className="gad-products-table-wrap">
+          <DndContext sensors={sensors} collisionDetection={closestCenter} modifiers={[lockToVertical]} onDragEnd={handleDragEnd}>
           <table className="gad-products-table">
             <thead>
               <tr>
@@ -361,22 +445,39 @@ const AdminProducts = () => {
                 <th>ACTIONS</th>
               </tr>
             </thead>
+            <SortableContext items={filteredProducts.map((p) => p._id)} strategy={verticalListSortingStrategy}>
             <tbody>
               {filteredProducts.map((product) => {
                 const status = displayStatus(product);
+                const position = positionOf.get(product._id);
                 return (
-                  <tr key={product._id}>
+                  <SortableRow key={product._id} id={product._id} disabled={reorderLocked}>
+                  {({ handleRef, handleProps }) => (
+                  <>
                     <td>
                       <div className="gad-product-name-cell">
+                        <button
+                          type="button"
+                          ref={handleRef}
+                          {...handleProps}
+                          className="gad-product-drag"
+                          disabled={reorderLocked}
+                          title={reorderLocked ? "Clear search and filters to drag" : "Drag to reorder"}
+                          aria-label={`Drag to move ${product.name}`}
+                        >
+                          <GripVertical size={16} />
+                        </button>
                         <input
                           type="number"
-                          defaultValue={product.sortOrder}
-                          key={`${product._id}-${product.sortOrder}`}
-                          title="Sr no — lower numbers show first in the shop"
-                          aria-label={`Position of ${product.name}`}
+                          min={1}
+                          max={products.length}
+                          className="gad-product-position"
+                          defaultValue={position}
+                          key={`${product._id}-${position}`}
+                          title="Sr no — 1 shows first in the shop. Type a number and press Enter to move it there."
+                          aria-label={`Sr no of ${product.name}`}
                           onKeyDown={(event) => event.key === "Enter" && event.currentTarget.blur()}
                           onBlur={(event) => savePosition(product, event.currentTarget.value)}
-                          style={{ width: 58, height: 36, flex: "0 0 auto", padding: "0 6px", borderRadius: 8, border: "1px solid var(--gad-admin-line, #ccc)", background: "transparent", color: "inherit", fontWeight: 700, textAlign: "center" }}
                         />
                         {product.images[0] ? (
                           <img src={imageUrl(product.images[0])} alt={product.name} />
@@ -414,11 +515,15 @@ const AdminProducts = () => {
                         <button type="button" className="delete" onClick={() => deleteProduct(product)} title="Delete product" aria-label="Delete product"><Trash2 size={15} /></button>
                       </div>
                     </td>
-                  </tr>
+                  </>
+                  )}
+                  </SortableRow>
                 );
               })}
             </tbody>
+            </SortableContext>
           </table>
+          </DndContext>
           {!loading && filteredProducts.length === 0 && (
             <div className="gad-products-empty">
               <Package size={28} />

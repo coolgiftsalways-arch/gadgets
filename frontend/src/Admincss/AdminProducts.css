@@ -924,3 +924,68 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
      }
 }
+
+/* ---------- Sr no: drag and drop ---------- */
+
+.gad-products-order-hint {
+     margin: 0 20px 10px;
+     font-size: 12px;
+     font-weight: 600;
+     color: var(--gad-admin-muted);
+}
+
+.gad-product-drag {
+     display: grid;
+     place-items: center;
+     flex: 0 0 auto;
+     width: 28px;
+     height: 36px;
+     padding: 0;
+     border: 0;
+     border-radius: 8px;
+     background: transparent;
+     color: var(--gad-admin-muted);
+     cursor: grab;
+     touch-action: none; /* phone: press and drag the handle without scrolling the page */
+}
+
+.gad-product-drag:hover:not(:disabled),
+.gad-product-drag:focus-visible {
+     background: var(--gad-admin-page);
+     color: inherit;
+}
+
+.gad-product-drag:active:not(:disabled) {
+     cursor: grabbing;
+}
+
+.gad-product-drag:disabled {
+     opacity: 0.3;
+     cursor: not-allowed;
+}
+
+.gad-product-position {
+     width: 52px;
+     height: 36px;
+     flex: 0 0 auto;
+     padding: 0 4px;
+     border: 1px solid var(--gad-admin-line, #ccc);
+     border-radius: 8px;
+     background: transparent;
+     color: inherit;
+     font-weight: 700;
+     text-align: center;
+     -moz-appearance: textfield;
+}
+
+.gad-product-position::-webkit-outer-spin-button,
+.gad-product-position::-webkit-inner-spin-button {
+     -webkit-appearance: none;
+     margin: 0;
+}
+
+.gad-product-row-dragging {
+     background: var(--gad-admin-card, #fffaf0);
+     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+     outline: 2px solid var(--gad-admin-blue, #164e74);
+}
