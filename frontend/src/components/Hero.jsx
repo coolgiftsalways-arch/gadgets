@@ -907,7 +907,7 @@ const Hero = () => {
         <div className="products-grid">
           {cards.map((product, index) => (
             <article
-              className={`product-card ${product.className}`}
+              className={`product-card ${product.className} ${product.video || product.image ? "has-media" : ""}`}
               key={index}
               role="link"
               tabIndex={0}

@@ -26,6 +26,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { products as trendingProducts } from "../data/products";
 import "../Style/HomeSections.css";
 import { showToast } from "./Toast";
+import { loadStoreConfig } from "../storeConfig";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -91,6 +92,18 @@ export default function HomeSections() {
   const [trending, setTrending] = useState(() => trendingProducts.slice(0, 3));
   // Product shown in the "Featured collection" visual (first featured product with a photo).
   const [featured, setFeatured] = useState(null);
+  // UPI discount % (prepaid offer), shown on the trending videos.
+  const [upiPercent, setUpiPercent] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    loadStoreConfig().then((config) => {
+      if (alive && config?.payment?.upi?.enabled) setUpiPercent(config.payment.upi.discountPercent || 0);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -289,6 +302,11 @@ export default function HomeSections() {
         <div className="hs-trending-grid">
           {trending.map((product, index) => {
             const Icon = product.icon || Package;
+            const hasMedia = Boolean(product.video || product.image);
+            const price = typeof product.price === "number" ? product.price : null;
+            const priceText = price !== null ? formatRupees(price) : product.price;
+            // Same rounding as the checkout: the discount is rounded, then taken off.
+            const upiPrice = price !== null && upiPercent > 0 ? price - Math.round((price * upiPercent) / 100) : null;
             return (
               <article
                 className={`hs-trend-card ${index === 0 ? "hs-trend-card-highlight" : ""}`}
@@ -343,17 +361,34 @@ export default function HomeSections() {
                       <Icon strokeWidth={1.4} />
                     </>
                   )}
+                  {hasMedia && (
+                    <div className="hs-trend-overlay">
+                      {upiPrice !== null && (
+                        <span className="hs-trend-badge">{upiPercent}% OFF WITH UPI 🎁</span>
+                      )}
+                      <div className="hs-trend-overlay-text">
+                        <h3>{product.name}</h3>
+                        <p className="hs-trend-overlay-price">
+                          {upiPrice !== null ? (
+                            <>
+                              <strong>{formatRupees(upiPrice)}</strong>
+                              <s>{priceText}</s>
+                              <em>with UPI</em>
+                            </>
+                          ) : (
+                            <strong>{priceText}</strong>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div className="hs-trend-info">
                   <span>G / {String(index + 1).padStart(2, "0")}</span>
-                  <h3>{product.name}</h3>
+                  {!hasMedia && <h3>{product.name}</h3>}
                   <div className="hs-trend-description">
                     <p>{product.description}</p>
-                    <strong>
-                      {typeof product.price === "number"
-                        ? formatRupees(product.price)
-                        : product.price}
-                    </strong>
+                    {!hasMedia && <strong>{priceText}</strong>}
                   </div>
                   <div className="hs-trend-actions">
                     <button

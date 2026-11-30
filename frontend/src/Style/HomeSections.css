@@ -2721,3 +2721,104 @@
           aspect-ratio: 16 / 9;
      }
 }
+/* =========================================================
+   TRENDING CARDS — BIG VIDEO WITH TEXT ON TOP
+   (comes last, so it overrides the 16:9 "no cropping" block above)
+   The video fills a tall frame; name, price and the UPI offer
+   sit on a dark fade at the bottom of the video.
+========================================================= */
+
+.hs-trend-visual {
+     aspect-ratio: 2 / 3 !important;
+     height: auto !important;
+     min-height: 0 !important;
+     flex: 0 0 auto;
+     border-radius: 14px;
+}
+
+.hs-trend-visual video,
+.hs-trend-visual img {
+     object-fit: cover !important;
+     object-position: center;
+}
+
+.hs-trend-overlay {
+     position: absolute;
+     inset: 0;
+     z-index: 3;
+     display: flex;
+     flex-direction: column;
+     justify-content: space-between;
+     padding: 14px;
+     background: linear-gradient(to top, rgba(5, 8, 10, 0.92) 0%, rgba(5, 8, 10, 0.55) 30%, rgba(5, 8, 10, 0) 55%);
+     color: #fff;
+     pointer-events: none;
+}
+
+.hs-trend-badge {
+     align-self: flex-start;
+     padding: 6px 10px;
+     border-radius: 6px;
+     background: var(--hs-yellow, #eff04c);
+     color: var(--hs-black, #10100e);
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: 0.08em;
+     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+}
+
+.hs-trend-overlay-text {
+     margin-top: auto;
+}
+
+.hs-trend-overlay-text h3 {
+     margin: 0 0 8px;
+     font-family: "Anton", sans-serif;
+     font-size: clamp(24px, 2.3vw, 34px);
+     font-weight: 400;
+     line-height: 1;
+     letter-spacing: 0.01em;
+     color: #fff;
+     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+.hs-trend-overlay-price {
+     display: flex;
+     flex-wrap: wrap;
+     align-items: baseline;
+     gap: 4px 10px;
+     margin: 0;
+}
+
+.hs-trend-overlay-price strong {
+     font-family: "Anton", sans-serif;
+     font-size: 30px;
+     font-weight: 400;
+     color: var(--hs-yellow, #eff04c);
+}
+
+.hs-trend-overlay-price s {
+     font-size: 14px;
+     opacity: 0.7;
+}
+
+.hs-trend-overlay-price em {
+     font-size: 11px;
+     font-style: normal;
+     font-weight: 700;
+     letter-spacing: 0.1em;
+     text-transform: uppercase;
+     opacity: 0.9;
+}
+
+/* The info area under the video no longer needs to stretch */
+.hs-trend-info {
+     flex: 0 0 auto;
+     margin-top: 16px;
+}
+
+@media (max-width: 700px) {
+     .hs-trend-visual {
+          aspect-ratio: 4 / 5 !important;
+     }
+}
