@@ -125,7 +125,7 @@ export async function shipOrder(order, { carrierId = "", parcel: rawParcel = nul
       // If an earlier try (or someone in the Shipway panel) already got an AWB, use it.
       const existing = ship.pushedAt ? await shipway.getOrder(shipway.shipwayId(order)).catch(() => null) : null;
       if (existing?.tracking_number) {
-        ship.awb = awbNumber;
+        ship.awb = String(existing.tracking_number);
         ship.courier = existing.name || existing.carrier_title || "";
       } else {
         const book = () => shipway.pushOrderWithLabel(order, { warehouseId: warehouse.id, carrierId: chosenCarrier, parcel });
