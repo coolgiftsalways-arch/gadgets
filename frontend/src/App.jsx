@@ -42,10 +42,12 @@ const TrackOrder = lazy(() => import("./Pages/TrackOrder"));
 const Checkout = lazy(() => import("./Pages/Checkout"));
 const OrderSuccess = lazy(() => import("./Pages/OrderSuccess"));
 const OrderResult = lazy(() => import("./Pages/OrderResult"));
+
 const legal = (name) =>
   lazy(() =>
     import("./Pages/Legal").then((module) => ({ default: module[name] })),
   );
+
 const PrivacyPolicy = legal("PrivacyPolicy");
 const Terms = legal("Terms");
 const ShippingPolicy = legal("ShippingPolicy");
@@ -420,9 +422,6 @@ function Home() {
 
   return (
     <div className="gadgete-app">
-      {/* GADGETÉ FIRST ONLINE PAYMENT OFFER POPUP */}
-      <OfferPopup />
-
       <Navbar />
 
       <main>
@@ -600,6 +599,9 @@ function App() {
       <ScrollManager />
 
       <PageLoader />
+
+      {/* GADGETÉ FIRST ONLINE PAYMENT OFFER POPUP */}
+      <OfferPopup />
 
       <ToastHost />
 

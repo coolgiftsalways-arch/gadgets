@@ -1,20 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "../Style/OfferPopup.css";
-
-const OFFER_SESSION_KEY = "gadgeteOfferShown";
 
 export default function OfferPopup() {
   const [isVisible, setIsVisible] = useState(false);
 
+  const location = useLocation();
+  const initialPath = useRef(location.pathname);
+
   useEffect(() => {
-    // Check whether the popup has already appeared in this session.
-    const alreadyShown = sessionStorage.getItem(OFFER_SESSION_KEY);
-
-    if (alreadyShown) return;
-
-    // Mark as shown immediately to prevent it appearing again
-    // when the user navigates back to the homepage.
-    sessionStorage.setItem(OFFER_SESSION_KEY, "true");
+    // Show only when the website initially opens on the homepage.
+    if (initialPath.current !== "/") return;
 
     const timer = setTimeout(() => {
       setIsVisible(true);
