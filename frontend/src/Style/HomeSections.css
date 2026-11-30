@@ -2645,3 +2645,79 @@
           min-height: 0 !important;
      }
 }
+
+/* =========================================================
+   GADGETÉ TRENDING CARDS — FULL VIDEO / NO CROPPING
+   Keeps the entire product video visible while autoplaying.
+========================================================= */
+
+.hs-trending-grid {
+     align-items: stretch;
+}
+
+.hs-trend-card {
+     min-width: 0;
+     border-radius: 16px;
+}
+
+.hs-trend-visual {
+     position: relative;
+     flex: 0 0 auto;
+     width: 100%;
+     height: auto;
+     min-height: 0;
+     aspect-ratio: 16 / 9;
+     overflow: hidden;
+     border-radius: 12px;
+     background: #080d10;
+}
+
+.hs-trend-visual video,
+.hs-trend-visual img {
+     position: absolute;
+     inset: 0;
+     display: block;
+     width: 100%;
+     height: 100%;
+     object-fit: contain;
+     object-position: center;
+     background: #080d10;
+}
+
+.hs-trend-info {
+     flex: 1 0 auto;
+}
+
+@media (min-width: 1001px) {
+     .hs-trend-card {
+          min-height: 0;
+     }
+
+     .hs-trend-visual {
+          min-height: 0;
+          aspect-ratio: 16 / 9;
+     }
+}
+
+@media (min-width: 701px) and (max-width: 1000px) {
+     .hs-trend-card {
+          min-height: 0;
+     }
+
+     .hs-trend-visual {
+          min-height: 0;
+          aspect-ratio: 16 / 9;
+     }
+}
+
+@media (max-width: 700px) {
+     .hs-trend-card {
+          min-height: 0 !important;
+     }
+
+     .hs-trend-visual {
+          height: auto !important;
+          min-height: 0 !important;
+          aspect-ratio: 16 / 9;
+     }
+}

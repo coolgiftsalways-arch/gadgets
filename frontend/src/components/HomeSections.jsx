@@ -1,7 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatRupees, loadHomeProducts } from "../homeProducts";
 
-const mediaStyle = { position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" };
+const mediaStyle = {
+  position: "absolute",
+  inset: 0,
+  width: "100%",
+  height: "100%",
+  objectFit: "contain",
+  background: "#080d10",
+};
 import { useNavigate } from "react-router-dom";
 import {
   ArrowUpRight,
@@ -90,7 +97,9 @@ export default function HomeSections() {
     loadHomeProducts().then(({ trendingPicks, heroPicks }) => {
       if (!alive) return;
       const picks = trendingPicks.length ? trendingPicks : heroPicks;
-      setFeatured([...heroPicks, ...trendingPicks].find((card) => card.image) || null);
+      setFeatured(
+        [...heroPicks, ...trendingPicks].find((card) => card.image) || null,
+      );
       if (picks.length) {
         setTrending(picks);
         requestAnimationFrame(() => ScrollTrigger.refresh());
@@ -129,7 +138,10 @@ export default function HomeSections() {
         ];
     localStorage.setItem("gadgete_cart", JSON.stringify(updated));
     window.dispatchEvent(new Event("gadgete-cart-updated"));
-    showToast(`${product.name} added to your cart`, { link: "/cart", linkText: "VIEW CART" });
+    showToast(`${product.name} added to your cart`, {
+      link: "/cart",
+      linkText: "VIEW CART",
+    });
   };
 
   const handleBuyNow = (product, event) => {
@@ -183,7 +195,10 @@ export default function HomeSections() {
         <div className="hs-feature-visual">
           <div className="hs-feature-orbit" />
           {featured?.image ? (
-            <a href={`/product/${featured.slug}`} className="hs-feature-product">
+            <a
+              href={`/product/${featured.slug}`}
+              className="hs-feature-product"
+            >
               <img src={featured.image} alt={featured.name} loading="lazy" />
               <span>{featured.name}</span>
             </a>
@@ -292,11 +307,36 @@ export default function HomeSections() {
                   <span className="hs-trend-category">{product.category}</span>
                   <ArrowUpRight size={21} />
                 </div>
-                <div className="hs-trend-visual" style={product.video || product.image ? { position: "relative", overflow: "hidden", borderRadius: 12 } : undefined}>
+                <div
+                  className="hs-trend-visual"
+                  style={
+                    product.video || product.image
+                      ? {
+                          position: "relative",
+                          overflow: "hidden",
+                          borderRadius: 12,
+                        }
+                      : undefined
+                  }
+                >
                   {product.video ? (
-                    <video src={product.video} poster={product.image || undefined} muted loop autoPlay playsInline preload="metadata" style={mediaStyle} />
+                    <video
+                      src={product.video}
+                      poster={product.image || undefined}
+                      muted
+                      loop
+                      autoPlay
+                      playsInline
+                      preload="metadata"
+                      style={mediaStyle}
+                    />
                   ) : product.image ? (
-                    <img src={product.image} alt={product.name} loading="lazy" style={mediaStyle} />
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
+                      style={mediaStyle}
+                    />
                   ) : (
                     <>
                       <div className="hs-trend-glow" />
@@ -309,7 +349,11 @@ export default function HomeSections() {
                   <h3>{product.name}</h3>
                   <div className="hs-trend-description">
                     <p>{product.description}</p>
-                    <strong>{typeof product.price === "number" ? formatRupees(product.price) : product.price}</strong>
+                    <strong>
+                      {typeof product.price === "number"
+                        ? formatRupees(product.price)
+                        : product.price}
+                    </strong>
                   </div>
                   <div className="hs-trend-actions">
                     <button

@@ -1,5 +1,4 @@
-// Builds the Express app: security headers, the API routes and (when the
-// frontend has been built) the website itself.
+// Builds the Express app: security headers, API routes and frontend website.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,34 +23,36 @@ import { isAllowedOrigin } from "./utils/origins.js";
 import { renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FRONTEND_DIST = path.join(__dirname, "..", "frontend", "dist");
+const FRONTEND_DIST = path.resolve(__dirname, "..", "frontend", "dist");
+const FRONTEND_ASSETS = path.join(FRONTEND_DIST, "assets");
 
 export function createApp() {
   const app = express();
 
   app.disable("x-powered-by");
-  // Hosting platforms put a proxy in front of the app; this makes Express
-  // read the visitor's real IP and https status from it.
   app.set("trust proxy", env.trustProxy);
 
+  // ---------- SECURITY ----------
   app.use(
     helmet({
-      // Product photos and the API are also used by the storefront when it is
-      // hosted on a different address.
-      crossOriginResourcePolicy: { policy: "cross-origin" },
+      crossOriginResourcePolicy: {
+        policy: "cross-origin",
+      },
       contentSecurityPolicy: {
         directives: {
           "default-src": ["'self'"],
-          // Meta Pixel and Google Tag Manager load their scripts from these.
           "script-src": [
             "'self'",
             "https://connect.facebook.net",
             "https://www.googletagmanager.com",
           ],
-          "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          "style-src": [
+            "'self'",
+            "'unsafe-inline'",
+            "https://fonts.googleapis.com",
+          ],
           "font-src": ["'self'", "data:", "https://fonts.gstatic.com"],
           "img-src": ["'self'", "data:", "blob:", "https:"],
-          // Cloudinary (admin uploads), Meta Pixel and Google Analytics.
           "connect-src": [
             "'self'",
             "https://api.cloudinary.com",
@@ -65,7 +66,6 @@ export function createApp() {
           "media-src": ["'self'", "blob:", "https://res.cloudinary.com"],
           "object-src": ["'none'"],
           "frame-ancestors": ["'self'"],
-          // Meta Pixel sends larger events through a hidden frame/form to facebook.com.
           "frame-src": ["'self'", "https://www.facebook.com"],
           "form-action": ["'self'", "https://www.facebook.com"],
           "upgrade-insecure-requests": null,
@@ -76,7 +76,7 @@ export function createApp() {
 
   app.use(compression());
 
-  // Browsers on other websites may only call the API if they are on the list.
+  // ---------- CORS ----------
   app.use(
     "/api",
     cors((req, callback) => {
@@ -89,21 +89,34 @@ export function createApp() {
     }),
   );
 
-  // Razorpay signs the exact bytes it sends, so this one route must receive
-  // the body untouched — before the JSON parser below.
+  // ---------- RAZORPAY WEBHOOK ----------
   app.post(
     "/api/payments/razorpay/webhook",
-    express.raw({ type: "*/*", limit: "1mb" }),
+    express.raw({
+      type: "*/*",
+      limit: "1mb",
+    }),
     razorpayWebhook,
   );
 
-  app.use(express.json({ limit: "200kb" }));
+  app.use(
+    express.json({
+      limit: "200kb",
+    }),
+  );
 
-  // ---------- API ----------
+  // ---------- API ROUTES ----------
   app.get("/api/health", health);
   app.get("/api/media/:id", serveMedia);
 
-  app.post("/api/delivery/updates", express.urlencoded({ extended: true, limit: "1mb" }), shipwayWebhook);
+  app.post(
+    "/api/delivery/updates",
+    express.urlencoded({
+      extended: true,
+      limit: "1mb",
+    }),
+    shipwayWebhook,
+  );
 
   app.use("/api", apiLimiter);
   app.use("/api/store", storeRoutes);
@@ -113,44 +126,79 @@ export function createApp() {
   app.use("/api", contactRoutes);
   app.use("/api", notFoundHandler);
 
-  // ---------- the website ----------
-  // After "npm run build" the React site lives in frontend/dist and is served
-  // from this same server, so one deployment runs everything.
-  // For search engines (built from your live products).
+  // ---------- SEO ROUTES ----------
   app.get("/robots.txt", (req, res) => {
-    res.type("text/plain").set("Cache-Control", "public, max-age=3600").send(renderRobots(req));
+    res
+      .type("text/plain")
+      .set("Cache-Control", "public, max-age=3600")
+      .send(renderRobots(req));
   });
+
   app.get("/sitemap.xml", async (req, res) => {
-    res.type("application/xml").set("Cache-Control", "public, max-age=3600").send(await renderSitemap(req));
+    res
+      .type("application/xml")
+      .set("Cache-Control", "public, max-age=3600")
+      .send(await renderSitemap(req));
   });
 
+  // ---------- FRONTEND ----------
   if (fs.existsSync(path.join(FRONTEND_DIST, "index.html"))) {
-    const indexHtml = fs.readFileSync(path.join(FRONTEND_DIST, "index.html"), "utf8");
+    console.log("Frontend build found:", FRONTEND_DIST);
 
+    // Serve Vite assets.
     app.use(
       "/assets",
-      express.static(path.join(FRONTEND_DIST, "assets"), {
+      express.static(FRONTEND_ASSETS, {
         immutable: true,
         maxAge: "365d",
         fallthrough: false,
       }),
     );
 
-    app.use(express.static(FRONTEND_DIST, { index: false, maxAge: env.isProd ? "1d" : 0 }));
+    // Serve other static frontend files.
+    app.use(
+      express.static(FRONTEND_DIST, {
+        index: false,
+        maxAge: env.isProd ? "1d" : 0,
+      }),
+    );
 
-    // Every other address (/shop, /admin/orders, …) loads the React app,
-    // which then shows the right page. The page's title, description and
-    // WhatsApp/Google preview are filled in first.
-    app.get(/^(?!\/api(\/|$)).*/, async (req, res) => {
-      res.set("Cache-Control", "no-cache");
-      res.type("html").send(await renderIndex(indexHtml, req));
+    // React application fallback.
+    // Read index.html on every request to avoid stale asset filenames.
+    app.get(/^(?!\/api(\/|$)).*/, async (req, res, next) => {
+      try {
+        const indexPath = path.join(FRONTEND_DIST, "index.html");
+
+        if (!fs.existsSync(indexPath)) {
+          return res.status(503).send("Frontend build is unavailable.");
+        }
+
+        const indexHtml = fs.readFileSync(indexPath, "utf8");
+
+        res.set("Cache-Control", "no-cache, no-store, must-revalidate");
+        res.set("Pragma", "no-cache");
+        res.set("Expires", "0");
+
+        const html = await renderIndex(indexHtml, req);
+
+        res.type("html").send(html);
+      } catch (error) {
+        next(error);
+      }
     });
   } else {
+    console.warn("Frontend dist folder not found:", FRONTEND_DIST);
+
     app.get("/", (req, res) => {
-      res.json({ name: `${env.store.name} API`, status: "ok", health: "/api/health" });
+      res.json({
+        name: `${env.store.name} API`,
+        status: "ok",
+        health: "/api/health",
+      });
     });
   }
 
+  // ---------- ERROR HANDLING ----------
   app.use(notFoundHandler);
   app.use(errorHandler);
 

@@ -1,0 +1,530 @@
+/* =====================================
+   GADGETÉ 50% OFFER POPUP
+===================================== */
+
+.ge-offer-overlay {
+     position: fixed;
+     inset: 0;
+     z-index: 99999;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     padding: 20px;
+
+     background: rgba(5, 15, 30, 0.78);
+     backdrop-filter: blur(5px);
+
+     animation: geOverlayFade 0.35s ease;
+}
+
+/* Main popup */
+
+.ge-offer-popup {
+     position: relative;
+
+     width: 100%;
+     max-width: 730px;
+
+     min-height: 690px;
+
+     padding: 28px 45px 55px;
+
+     overflow: hidden;
+
+     background: #fffdf7;
+
+     border: 2px solid #ffffff;
+     border-radius: 38px;
+
+     box-shadow:
+          0 25px 80px rgba(0, 0, 0, 0.35);
+
+     text-align: center;
+
+     animation: gePopupEnter 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Corner decorations */
+
+.ge-offer-corner {
+     position: absolute;
+     width: 150px;
+     height: 110px;
+
+     pointer-events: none;
+}
+
+.ge-offer-corner-top {
+     top: 0;
+     left: 0;
+
+     background: #092c50;
+
+     clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.ge-offer-corner-top::after {
+     content: "";
+     position: absolute;
+
+     width: 100%;
+     height: 15px;
+
+     background: #ffc900;
+     transform: rotate(-39deg);
+
+     top: 55px;
+     left: -15px;
+}
+
+.ge-offer-corner-bottom {
+     bottom: 0;
+     right: 0;
+
+     width: 270px;
+     height: 125px;
+
+     background: #ffc900;
+
+     clip-path: polygon(100% 0,
+               100% 100%,
+               0 100%,
+               45% 75%);
+}
+
+/* Close button */
+
+.ge-offer-close {
+     position: absolute;
+     top: 14px;
+     right: 15px;
+
+     z-index: 5;
+
+     width: 52px;
+     height: 52px;
+
+     border: none;
+     border-radius: 50%;
+
+     background: #ffffff;
+     color: #092c50;
+
+     font-size: 39px;
+     line-height: 1;
+
+     cursor: pointer;
+
+     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
+
+     transition:
+          transform 0.3s ease,
+          background 0.3s ease;
+}
+
+.ge-offer-close:hover {
+     transform: rotate(90deg);
+     background: #ffc900;
+}
+
+/* Brand */
+
+.ge-offer-brand {
+     position: relative;
+     z-index: 2;
+
+     margin-bottom: 30px;
+
+     color: #092c50;
+}
+
+.ge-offer-brand h2 {
+     margin: 0;
+
+     font-size: 43px;
+     font-weight: 950;
+
+     letter-spacing: -2px;
+}
+
+.ge-offer-brand span {
+     display: block;
+
+     font-size: 17px;
+     font-weight: 750;
+}
+
+/* Megaphone */
+
+.ge-offer-megaphone {
+     position: absolute;
+
+     top: 115px;
+     left: 28px;
+
+     z-index: 3;
+
+     font-size: 76px;
+
+     transform: rotate(-12deg);
+
+     animation: geMegaphone 2.5s ease-in-out infinite;
+}
+
+/* Main heading */
+
+.ge-offer-heading {
+     position: relative;
+     z-index: 2;
+
+     margin: 0 auto;
+
+     max-width: 590px;
+
+     padding: 15px 10px 22px;
+
+     background: #092c50;
+
+     border-radius: 30px;
+
+     transform: rotate(-3deg);
+}
+
+.ge-offer-get {
+     display: inline-block;
+
+     padding: 5px 40px;
+
+     margin-top: -38px;
+
+     background: #ffc900;
+     color: #092c50;
+
+     border-radius: 20px;
+
+     font-size: 37px;
+     font-weight: 950;
+
+     font-style: italic;
+}
+
+.ge-offer-heading h1 {
+     margin: 0;
+
+     color: #ffffff;
+
+     font-size: clamp(55px, 8vw, 95px);
+     font-weight: 1000;
+
+     font-style: italic;
+     letter-spacing: -5px;
+
+     line-height: 1.1;
+
+     text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.12);
+}
+
+.ge-offer-heading h1 span {
+     color: #ffc900;
+}
+
+/* Description */
+
+.ge-offer-description {
+     position: relative;
+     z-index: 2;
+
+     margin: 35px 0 30px;
+
+     color: #092c50;
+
+     font-size: 28px;
+     font-weight: 800;
+
+     line-height: 1.4;
+}
+
+.ge-offer-description strong {
+     display: inline-block;
+
+     padding: 0 8px;
+
+     background: #ffc900;
+
+     border-radius: 15px;
+}
+
+/* Benefits */
+
+.ge-offer-benefits {
+     position: relative;
+     z-index: 2;
+
+     display: grid;
+     grid-template-columns: repeat(3, 1fr);
+
+     margin-top: 35px;
+}
+
+.ge-offer-benefit {
+     padding: 0 12px;
+
+     border-right: 2px solid #d5d9df;
+}
+
+.ge-offer-benefit:last-child {
+     border-right: none;
+}
+
+.ge-offer-icon {
+     min-height: 60px;
+
+     display: flex;
+     justify-content: center;
+     align-items: center;
+
+     color: #092c50;
+
+     font-size: 46px;
+}
+
+.ge-offer-benefit p {
+     margin: 8px 0 0;
+
+     color: #092c50;
+
+     font-size: 18px;
+     font-weight: 800;
+
+     line-height: 1.45;
+}
+
+.ge-upi-icon {
+     font-size: 37px;
+     font-weight: 950;
+     font-style: italic;
+}
+
+.ge-upi-icon span {
+     color: #159b58;
+     font-size: 23px;
+}
+
+/* Bottom decoration */
+
+.ge-offer-bottom-strip {
+     position: absolute;
+
+     bottom: 0;
+     left: 0;
+
+     width: 60%;
+     height: 40px;
+
+     background: #092c50;
+
+     clip-path: ellipse(60% 100% at 50% 100%);
+}
+
+/* Animations */
+
+@keyframes geOverlayFade {
+     from {
+          opacity: 0;
+     }
+
+     to {
+          opacity: 1;
+     }
+}
+
+@keyframes gePopupEnter {
+     from {
+          opacity: 0;
+          transform: translateY(35px) scale(0.92);
+     }
+
+     to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+     }
+}
+
+@keyframes geMegaphone {
+
+     0%,
+     100% {
+          transform: rotate(-12deg) scale(1);
+     }
+
+     50% {
+          transform: rotate(-5deg) scale(1.08);
+     }
+}
+
+/* =====================================
+   TABLET
+===================================== */
+
+@media (max-width: 768px) {
+     .ge-offer-popup {
+          max-width: 550px;
+          min-height: auto;
+
+          padding: 25px 25px 55px;
+
+          border-radius: 28px;
+     }
+
+     .ge-offer-brand h2 {
+          font-size: 34px;
+     }
+
+     .ge-offer-megaphone {
+          top: 105px;
+          left: 8px;
+
+          font-size: 55px;
+     }
+
+     .ge-offer-heading {
+          max-width: 430px;
+     }
+
+     .ge-offer-get {
+          font-size: 28px;
+     }
+
+     .ge-offer-heading h1 {
+          font-size: clamp(48px, 10vw, 70px);
+     }
+
+     .ge-offer-description {
+          font-size: 22px;
+     }
+
+     .ge-offer-benefit p {
+          font-size: 15px;
+     }
+
+     .ge-offer-icon {
+          font-size: 37px;
+     }
+}
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 480px) {
+     .ge-offer-overlay {
+          padding: 14px;
+     }
+
+     .ge-offer-popup {
+          max-width: 100%;
+
+          min-height: auto;
+
+          padding: 24px 15px 45px;
+
+          border-radius: 25px;
+     }
+
+     .ge-offer-close {
+          top: 10px;
+          right: 10px;
+
+          width: 38px;
+          height: 38px;
+
+          font-size: 29px;
+     }
+
+     .ge-offer-brand {
+          margin-bottom: 24px;
+     }
+
+     .ge-offer-brand h2 {
+          font-size: 29px;
+     }
+
+     .ge-offer-brand span {
+          font-size: 13px;
+     }
+
+     .ge-offer-megaphone {
+          top: 90px;
+          left: 2px;
+
+          font-size: 39px;
+     }
+
+     .ge-offer-heading {
+          padding: 12px 5px 15px;
+
+          border-radius: 20px;
+     }
+
+     .ge-offer-get {
+          padding: 4px 25px;
+
+          font-size: 23px;
+     }
+
+     .ge-offer-heading h1 {
+          font-size: clamp(43px, 12vw, 57px);
+          letter-spacing: -3px;
+     }
+
+     .ge-offer-description {
+          margin: 25px 0 20px;
+
+          font-size: 19px;
+     }
+
+     .ge-offer-benefits {
+          margin-top: 25px;
+     }
+
+     .ge-offer-benefit {
+          padding: 0 5px;
+     }
+
+     .ge-offer-icon {
+          min-height: 45px;
+          font-size: 30px;
+     }
+
+     .ge-upi-icon {
+          font-size: 25px;
+     }
+
+     .ge-offer-benefit p {
+          font-size: 12px;
+          line-height: 1.5;
+     }
+
+     .ge-offer-corner {
+          width: 85px;
+          height: 65px;
+     }
+
+     .ge-offer-corner-bottom {
+          width: 150px;
+          height: 70px;
+     }
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+
+     .ge-offer-overlay,
+     .ge-offer-popup,
+     .ge-offer-megaphone {
+          animation: none !important;
+     }
+}

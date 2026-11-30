@@ -501,19 +501,39 @@
 }
 
 @keyframes ge-congrats-pop {
-     from { opacity: 0; transform: scale(0.85); }
-     to { opacity: 1; transform: scale(1); }
+     from {
+          opacity: 0;
+          transform: scale(0.85);
+     }
+
+     to {
+          opacity: 1;
+          transform: scale(1);
+     }
 }
 
 @keyframes ge-congrats-wiggle {
-     0%, 100% { transform: rotate(0); }
-     25% { transform: rotate(-15deg) scale(1.15); }
-     75% { transform: rotate(15deg) scale(1.15); }
+
+     0%,
+     100% {
+          transform: rotate(0);
+     }
+
+     25% {
+          transform: rotate(-15deg) scale(1.15);
+     }
+
+     75% {
+          transform: rotate(15deg) scale(1.15);
+     }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
      .ge-upi-congrats,
-     .ge-upi-congrats-icon { animation: none; }
+     .ge-upi-congrats-icon {
+          animation: none;
+     }
 }
 
 .ge-payment-option input {
@@ -837,6 +857,7 @@
           font-size: 11px;
      }
 }
+
 /* COD advance: pay now / pay on delivery split */
 .ge-cod-split {
      display: grid;
@@ -903,7 +924,7 @@
      animation: ge-congrats-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
-.ge-pay-perks > strong {
+.ge-pay-perks>strong {
      display: block;
      font-size: 15px;
 }
@@ -929,4 +950,322 @@
      font-size: 11px;
      font-weight: 600;
      opacity: 0.75;
+}
+
+
+/* =========================================================
+   GADGETÉ CHECKOUT — FEATURED PAYMENT METHOD
+   Scoped only to the Payment Method card.
+========================================================= */
+
+.ge-payment-card--featured {
+     position: relative;
+     isolation: isolate;
+     overflow: hidden;
+     padding: 27px 27px 25px;
+     border: 2px solid rgba(239, 240, 76, 0.9);
+     border-radius: 18px;
+     box-shadow: 0 12px 32px rgba(9, 48, 72, 0.18);
+}
+
+.ge-payment-card--featured::before {
+     position: absolute;
+     z-index: -1;
+     inset: 0;
+     background:
+          radial-gradient(circle at 8% 8%, rgba(239, 240, 76, .13), transparent 28%),
+          radial-gradient(circle at 95% 90%, rgba(239, 240, 76, .10), transparent 25%);
+     content: "";
+     pointer-events: none;
+}
+
+.ge-payment-heading--animated {
+     position: relative;
+     align-items: center;
+     margin-bottom: 22px;
+     animation: ge-payment-heading-in .7s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.ge-payment-heading--animated h2 {
+     font-size: clamp(30px, 3vw, 43px);
+     letter-spacing: .2px;
+}
+
+.ge-payment-heading--animated small {
+     padding: 9px 12px;
+     border-radius: 999px;
+     background: var(--ge-cream);
+     color: var(--ge-blue);
+     font-size: 10px;
+     letter-spacing: 1.3px;
+}
+
+.ge-payment-option--upi {
+     min-height: 78px;
+     margin-top: 13px;
+     padding: 13px 16px;
+     border-width: 2px;
+     border-radius: 13px;
+     transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.ge-payment-option--upi.selected {
+     border-color: var(--ge-yellow);
+     background: var(--ge-yellow);
+     color: var(--ge-black);
+     box-shadow: 0 0 0 3px rgba(239, 240, 76, .12), 0 0 22px rgba(239, 240, 76, .28);
+     animation: ge-payment-highlight-in .55s cubic-bezier(.2, 1.3, .4, 1) both;
+}
+
+.ge-payment-option--upi.selected .ge-custom-radio {
+     border-color: var(--ge-blue);
+     background: var(--ge-blue);
+}
+
+.ge-payment-option--upi.selected .ge-custom-radio::after {
+     background: var(--ge-yellow);
+}
+
+.ge-payment-option--upi.selected .ge-payment-option-text strong {
+     font-size: 17px;
+}
+
+.ge-payment-option--upi.selected .ge-payment-option-text small {
+     font-size: 12px;
+     font-weight: 600;
+}
+
+.ge-payment-option--upi:hover,
+.ge-payment-option--cod:hover {
+     transform: translateY(-2px);
+}
+
+.ge-upi-offer--featured {
+     min-height: 86px;
+     align-items: center;
+     margin-top: 13px;
+     padding: 15px 17px;
+     border: 2px solid rgba(239, 240, 76, .55);
+     border-radius: 13px;
+     background: var(--ge-cream);
+     color: var(--ge-black);
+     opacity: 1;
+     animation: ge-payment-content-in .65s .12s both;
+}
+
+.ge-upi-offer--featured.selected {
+     border-color: var(--ge-cream);
+     background: var(--ge-cream);
+}
+
+.ge-upi-offer--featured>svg {
+     width: 30px;
+     height: 30px;
+     color: var(--ge-blue);
+}
+
+.ge-upi-offer--featured strong {
+     margin-bottom: 4px;
+     font-size: 16px;
+}
+
+.ge-upi-offer--featured small {
+     margin-top: 4px;
+     font-size: 13px;
+     line-height: 1.45;
+}
+
+.ge-upi-congrats--featured {
+     min-height: 82px;
+     margin-top: 13px;
+     padding: 15px 17px;
+     border: 1px solid rgba(255, 255, 255, .2);
+     border-radius: 13px;
+     background: var(--ge-yellow);
+     box-shadow: 0 0 22px rgba(239, 240, 76, .22);
+     animation: ge-savings-banner-in .65s cubic-bezier(.2, 1.2, .3, 1) both;
+}
+
+.ge-upi-congrats--featured strong {
+     font-size: 16px;
+     line-height: 1.35;
+}
+
+.ge-upi-congrats--featured small {
+     margin-top: 5px;
+     font-size: 13px;
+}
+
+.ge-upi-congrats--featured .ge-upi-congrats-icon {
+     font-size: 34px;
+}
+
+.ge-payment-option--cod {
+     min-height: 72px;
+     margin-top: 13px;
+     padding: 12px 16px;
+     border-radius: 13px;
+}
+
+.ge-payment-option--cod .ge-payment-option-text strong {
+     font-size: 15px;
+}
+
+.ge-payment-option--cod .ge-payment-option-text small {
+     font-size: 12px;
+}
+
+.ge-payment-submit {
+     min-height: 68px;
+     margin-top: 17px;
+     border: 2px solid var(--ge-yellow);
+     border-radius: 13px;
+     font-size: 16px;
+     box-shadow: 0 7px 20px rgba(239, 240, 76, .16);
+     transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
+}
+
+.ge-payment-submit:hover:not(:disabled) {
+     transform: translateY(-2px);
+     background: #fff;
+     box-shadow: 0 10px 25px rgba(239, 240, 76, .25);
+}
+
+@keyframes ge-payment-heading-in {
+     from {
+          opacity: 0;
+          transform: translateX(-22px);
+     }
+
+     to {
+          opacity: 1;
+          transform: translateX(0);
+     }
+}
+
+@keyframes ge-payment-highlight-in {
+     from {
+          opacity: .55;
+          transform: translateY(10px) scale(.985);
+     }
+
+     to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+     }
+}
+
+@keyframes ge-payment-content-in {
+     from {
+          opacity: 0;
+          transform: translateY(16px);
+     }
+
+     to {
+          opacity: 1;
+          transform: translateY(0);
+     }
+}
+
+@keyframes ge-savings-banner-in {
+     0% {
+          opacity: 0;
+          transform: scale(.94) translateY(12px);
+     }
+
+     70% {
+          opacity: 1;
+          transform: scale(1.015) translateY(0);
+     }
+
+     100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+     }
+}
+
+@media (max-width: 650px) {
+     .ge-payment-card--featured {
+          padding: 22px 15px 19px;
+     }
+
+     .ge-payment-heading--animated {
+          gap: 12px;
+          margin-bottom: 16px;
+     }
+
+     .ge-payment-heading--animated h2 {
+          font-size: 29px;
+          white-space: normal;
+     }
+
+     .ge-payment-heading--animated small {
+          font-size: 8px;
+          padding: 7px 9px;
+     }
+
+     .ge-payment-option--upi {
+          min-height: 72px;
+          padding: 10px;
+     }
+
+     .ge-payment-option--upi.selected .ge-payment-option-text strong {
+          font-size: 13px;
+     }
+
+     .ge-payment-option--upi.selected .ge-payment-option-text small {
+          font-size: 10px;
+     }
+
+     .ge-upi-offer--featured {
+          min-height: 0;
+          padding: 12px;
+     }
+
+     .ge-upi-offer--featured strong {
+          font-size: 13px;
+     }
+
+     .ge-upi-offer--featured small {
+          font-size: 11px;
+     }
+
+     .ge-upi-congrats--featured {
+          min-height: 0;
+          padding: 12px;
+     }
+
+     .ge-upi-congrats--featured strong {
+          font-size: 13px;
+     }
+
+     .ge-upi-congrats--featured small {
+          font-size: 11px;
+     }
+
+     .ge-payment-option--cod {
+          min-height: 65px;
+          padding: 10px;
+     }
+
+     .ge-payment-submit {
+          min-height: 59px;
+          font-size: 13px;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+     .ge-payment-heading--animated,
+     .ge-payment-option--upi.selected,
+     .ge-upi-offer--featured,
+     .ge-upi-congrats--featured {
+          animation: none !important;
+     }
+
+     .ge-payment-option--upi,
+     .ge-payment-option--cod,
+     .ge-payment-submit {
+          transition: none !important;
+     }
 }

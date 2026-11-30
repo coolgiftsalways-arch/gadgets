@@ -1,5 +1,11 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef } from "react";
-import { BrowserRouter, Routes, Route, useLocation, useNavigationType } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  useLocation,
+  useNavigationType,
+} from "react-router-dom";
 
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,6 +21,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import HomeSections from "./components/HomeSections";
 import OfferGiftBox from "./components/OfferGiftBox";
+import OfferPopup from "./components/OfferPopup";
 import HomeVideos from "./components/HomeVideos";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -24,8 +31,6 @@ import { usePageMeta } from "./usePageMeta";
 // PUBLIC WEBSITE PAGES
 // ==========================================
 
-// Pages people land on from ads load straight away; the rest load when
-// first opened, so the home and product pages open faster.
 import Shop from "./Pages/Shop";
 import { ToastHost } from "./components/Toast";
 import ProductDetails from "./Pages/ProductDetails";
@@ -37,14 +42,17 @@ const TrackOrder = lazy(() => import("./Pages/TrackOrder"));
 const Checkout = lazy(() => import("./Pages/Checkout"));
 const OrderSuccess = lazy(() => import("./Pages/OrderSuccess"));
 const OrderResult = lazy(() => import("./Pages/OrderResult"));
-const legal = (name) => lazy(() => import("./Pages/Legal").then((module) => ({ default: module[name] })));
+const legal = (name) =>
+  lazy(() =>
+    import("./Pages/Legal").then((module) => ({ default: module[name] })),
+  );
 const PrivacyPolicy = legal("PrivacyPolicy");
 const Terms = legal("Terms");
 const ShippingPolicy = legal("ShippingPolicy");
 const CancellationPolicy = legal("CancellationPolicy");
 
 // ==========================================
-// ADMIN (loaded only when you open /admin)
+// ADMIN
 // ==========================================
 
 const AdminLayout = lazy(() => import("./Admin/AdminLayout"));
@@ -91,7 +99,6 @@ function PageLoader() {
       },
     });
 
-    // The loader should never block clicks.
     gsap.set(loader, {
       xPercent: 0,
       autoAlpha: 1,
@@ -242,6 +249,7 @@ function PageLoader() {
 // ==========================================
 
 const SCROLL_KEY = "gadgete_scroll_positions";
+
 const scrollPositions = (() => {
   try {
     return JSON.parse(sessionStorage.getItem(SCROLL_KEY) || "{}");
@@ -293,28 +301,32 @@ function ScrollManager() {
     };
   }, []);
 
-  // Remember how far down each visited page was scrolled, so pressing Back
-  // returns to the same spot instead of the top.
   const navigationType = useNavigationType();
   const currentKey = useRef(location.key);
 
   useEffect(() => {
-    if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual";
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
 
     let frame = 0;
+
     const save = () => {
       cancelAnimationFrame(frame);
+
       frame = requestAnimationFrame(() => {
         scrollPositions[currentKey.current] = window.scrollY;
+
         try {
           sessionStorage.setItem(SCROLL_KEY, JSON.stringify(scrollPositions));
         } catch {
-          /* storage full or blocked — positions still kept in memory */
+          /* storage full or blocked */
         }
       });
     };
 
     window.addEventListener("scroll", save, { passive: true });
+
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", save);
@@ -331,24 +343,35 @@ function ScrollManager() {
     let secondFrame;
     let retryTimer;
 
-    // Back / forward: go back to where this page was left.
     const saved = scrollPositions[location.key];
-    if (navigationType === "POP" && typeof saved === "number" && saved > 0 && !location.hash) {
+
+    if (
+      navigationType === "POP" &&
+      typeof saved === "number" &&
+      saved > 0 &&
+      !location.hash
+    ) {
       let tries = 0;
+
       const restore = () => {
-        const reachable = document.documentElement.scrollHeight - window.innerHeight >= saved - 4;
+        const reachable =
+          document.documentElement.scrollHeight - window.innerHeight >=
+          saved - 4;
+
         if (reachable || tries >= 40) {
           lenis.scrollTo(saved, { immediate: true, force: true });
           ScrollTrigger.refresh();
           return;
         }
-        // Page content (e.g. products) still loading — wait a moment.
+
         tries += 1;
         retryTimer = setTimeout(restore, 50);
       };
+
       firstFrame = requestAnimationFrame(() => {
         secondFrame = requestAnimationFrame(restore);
       });
+
       return () => {
         if (firstFrame) cancelAnimationFrame(firstFrame);
         if (secondFrame) cancelAnimationFrame(secondFrame);
@@ -360,7 +383,6 @@ function ScrollManager() {
       secondFrame = requestAnimationFrame(() => {
         if (location.hash) {
           const targetId = decodeURIComponent(location.hash.substring(1));
-
           const target = document.getElementById(targetId);
 
           if (target) {
@@ -395,24 +417,34 @@ function ScrollManager() {
 
 function Home() {
   usePageMeta("", "");
+
   return (
     <div className="gadgete-app">
+      {/* GADGETÉ FIRST ONLINE PAYMENT OFFER POPUP */}
+      <OfferPopup />
+
       <Navbar />
+
       <main>
         <Hero />
         <OfferGiftBox />
         <HomeVideos />
         <HomeSections />
       </main>
+
       <Footer />
     </div>
   );
 }
 
 function ShopPage() {
-  // A new ?q= / ?category= link re-opens the shop with that filter.
   const { search } = useLocation();
-  usePageMeta("Shop All Gadgets", "Browse every gadget we sell — lamps, terrariums, colour-changing mugs, bike lights and more. Cash on Delivery available.");
+
+  usePageMeta(
+    "Shop All Gadgets",
+    "Browse every gadget we sell — lamps, terrariums, colour-changing mugs, bike lights and more. Cash on Delivery available.",
+  );
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -426,6 +458,7 @@ function ShopPage() {
 
 function OrderSuccessPage() {
   usePageMeta("Order Confirmed", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -439,6 +472,7 @@ function OrderSuccessPage() {
 
 function AboutPage() {
   usePageMeta("About Us", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -452,6 +486,7 @@ function AboutPage() {
 
 function Contact() {
   usePageMeta("Customer Care", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -487,6 +522,7 @@ function ProductPage() {
 
 function TrackOrderPage() {
   usePageMeta("Track Your Order", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -500,6 +536,7 @@ function TrackOrderPage() {
 
 function CartPage() {
   usePageMeta("Your Cart", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -513,6 +550,7 @@ function CartPage() {
 
 function CheckoutPage() {
   usePageMeta("Checkout", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
@@ -525,24 +563,28 @@ function CheckoutPage() {
 }
 
 // ==========================================
-// TEMPORARY ADMIN PAGE CONTENT
-// These are placeholders until each section
-// is connected to its real admin functionality.
+// 404 PAGE
 // ==========================================
 
 function NotFoundPage() {
   usePageMeta("Page not found", "");
+
   return (
     <div className="gadgete-app">
       <Navbar />
+
       <main className="not-found-page">
         <span>ERROR 404</span>
+
         <h1>
           PAGE NOT <em>FOUND.</em>
         </h1>
+
         <p>The page you're looking for has moved or doesn't exist.</p>
+
         <a href="/shop">BROWSE ALL GADGETS →</a>
       </main>
+
       <Footer />
     </div>
   );
@@ -556,65 +598,96 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollManager />
+
       <PageLoader />
+
       <ToastHost />
 
       <WhatsAppButton />
 
       <Suspense fallback={<div className="route-loading" aria-busy="true" />}>
-      <Routes>
-        {/* PUBLIC WEBSITE ROUTES */}
+        <Routes>
+          {/* PUBLIC WEBSITE ROUTES */}
 
-        <Route path="/" element={<Home />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/product/:id" element={<ProductPage />} />
-        <Route path="/about" element={<AboutPage />} />
-        <Route path="/contact" element={<Contact />} />
-        <Route path="/track-order" element={<TrackOrderPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/privacy-policy" element={<LegalPage><PrivacyPolicy /></LegalPage>} />
-        <Route path="/terms" element={<LegalPage><Terms /></LegalPage>} />
-        <Route path="/shipping-policy" element={<LegalPage><ShippingPolicy /></LegalPage>} />
-        <Route path="/cancellation-policy" element={<LegalPage><CancellationPolicy /></LegalPage>} />
+          <Route path="/" element={<Home />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/product/:id" element={<ProductPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<Contact />} />
+          <Route path="/track-order" element={<TrackOrderPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
 
-        {/* ORDER SUCCESS - KEEP OUTSIDE ADMIN */}
+          <Route
+            path="/privacy-policy"
+            element={
+              <LegalPage>
+                <PrivacyPolicy />
+              </LegalPage>
+            }
+          />
 
-        <Route
-          path="/order-success"
-          element={<OrderSuccessPage />}
-        />
+          <Route
+            path="/terms"
+            element={
+              <LegalPage>
+                <Terms />
+              </LegalPage>
+            }
+          />
 
-        <Route
-          path="/order-failed"
-          element={
-            <div className="gadgete-app">
-              <Navbar />
-              <main>
-                <OrderResult />
-              </main>
-              <Footer />
-            </div>
-          }
-        />
+          <Route
+            path="/shipping-policy"
+            element={
+              <LegalPage>
+                <ShippingPolicy />
+              </LegalPage>
+            }
+          />
 
-        {/* ADMIN ROUTES */}
+          <Route
+            path="/cancellation-policy"
+            element={
+              <LegalPage>
+                <CancellationPolicy />
+              </LegalPage>
+            }
+          />
 
-        <Route path="/admin/login" element={<AdminLogin />} />
+          {/* ORDER SUCCESS */}
 
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<AdminDashboard />} />
-          <Route path="orders" element={<AdminOrders />} />
-          <Route path="products" element={<AdminProducts />} />
-          <Route path="coupons" element={<AdminCoupons />} />
-          <Route path="abandoned" element={<AdminAbandoned />} />
-          <Route path="reviews" element={<AdminReviews />} />
-        </Route>
+          <Route path="/order-success" element={<OrderSuccessPage />} />
 
-        {/* ANYTHING ELSE */}
-        <Route path="*" element={<NotFoundPage />} />
+          <Route
+            path="/order-failed"
+            element={
+              <div className="gadgete-app">
+                <Navbar />
+                <main>
+                  <OrderResult />
+                </main>
+                <Footer />
+              </div>
+            }
+          />
 
-      </Routes>
+          {/* ADMIN ROUTES */}
+
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="orders" element={<AdminOrders />} />
+            <Route path="products" element={<AdminProducts />} />
+            <Route path="coupons" element={<AdminCoupons />} />
+            <Route path="abandoned" element={<AdminAbandoned />} />
+            <Route path="reviews" element={<AdminReviews />} />
+          </Route>
+
+          {/* ANYTHING ELSE */}
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
       </Suspense>
     </BrowserRouter>
   );
