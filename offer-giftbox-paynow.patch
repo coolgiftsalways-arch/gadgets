@@ -1,0 +1,578 @@
+From fee75a0c37e71d8c000a2ac3df6d68960d3ce5eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 30 Nov 2026 06:50:10 +0000
+Subject: [PATCH] Show the prepaid offer on Pay Now and a gift-box reveal on
+ the home page
+
+- Pay Now: box with the % saved, surprise gift and next-order voucher
+- Home: gift box after the intro that opens on scroll (or tap) and
+  reveals the UPI offer; hidden when the campaign is off
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01HALAYwNcUuAVN7rDoamyac
+---
+ frontend/src/App.jsx                     |   2 +
+ frontend/src/Pages/Checkout.jsx          |  32 +++
+ frontend/src/Style/Checkout.css          |  40 ++++
+ frontend/src/Style/OfferGiftBox.css      | 286 +++++++++++++++++++++++
+ frontend/src/components/OfferGiftBox.jsx | 128 ++++++++++
+ 5 files changed, 488 insertions(+)
+ create mode 100644 frontend/src/Style/OfferGiftBox.css
+ create mode 100644 frontend/src/components/OfferGiftBox.jsx
+
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index 216137f..c3c191d 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
+ import Navbar from "./components/Navbar";
+ import Hero from "./components/Hero";
+ import HomeSections from "./components/HomeSections";
++import OfferGiftBox from "./components/OfferGiftBox";
+ import HomeVideos from "./components/HomeVideos";
+ import Footer from "./components/Footer";
+ import WhatsAppButton from "./components/WhatsAppButton";
+@@ -399,6 +400,7 @@ function Home() {
+       <Navbar />
+       <main>
+         <Hero />
++        <OfferGiftBox />
+         <HomeVideos />
+         <HomeSections />
+       </main>
+diff --git a/frontend/src/Pages/Checkout.jsx b/frontend/src/Pages/Checkout.jsx
+index 31c1cbd..ba99025 100644
+--- a/frontend/src/Pages/Checkout.jsx
++++ b/frontend/src/Pages/Checkout.jsx
+@@ -22,6 +22,7 @@ import {
+ } from "../shopApi";
+ import "../Style/Checkout.css";
+ import SavingsCelebration from "../components/SavingsCelebration";
++import { loadStoreConfig } from "../storeConfig";
+ import { STATES } from "../data/indianStates";
+ 
+ 
+@@ -439,8 +440,21 @@ function UpiPayment({ order, onCancel }) {
+   const payNow = order.payNow ?? order.total;
+   const [checking, setChecking] = useState(false);
+   const [message, setMessage] = useState("");
++  const [campaign, setCampaign] = useState(null);
+   const qrBox = useRef(null);
+ 
++  // Prepaid offer (gift + voucher) to remind the shopper what paying now gets them.
++  useEffect(() => {
++    let alive = true;
++    loadStoreConfig().then((config) => {
++      if (alive) setCampaign(config?.campaign || null);
++    });
++    return () => {
++      alive = false;
++    };
++  }, []);
++  const showPerks = !isCodAdvance && (order.discount > 0 || campaign?.gift || campaign?.voucher);
++
+   // Saves the QR as a PNG (with store name, order number and amount) so the
+   // customer can open it from their gallery in any UPI app.
+   const downloadQr = () => {
+@@ -516,6 +530,24 @@ function UpiPayment({ order, onCancel }) {
+             The remaining <strong>{formatPrice(order.payOnDelivery)}</strong> is paid in cash on delivery.
+           </p>
+         )}
++        {showPerks && (
++          <div className="ge-pay-perks" role="status">
++            <strong>🎉 Pay now and get:</strong>
++            <ul>
++              {order.discount > 0 && (
++                <li>
++                  <b>{order.discountPercent}% OFF</b> — you save {formatPrice(order.discount)}
++                  {order.subtotal ? <s>{formatPrice(order.subtotal)}</s> : null}
++                </li>
++              )}
++              {campaign?.gift && <li>🎁 <b>FREE surprise gift</b> in your parcel</li>}
++              {campaign?.voucher && (
++                <li>🎟️ <b>{formatPrice(campaign.voucher.amount)} voucher</b> for your next order (sent with your confirmation)</li>
++              )}
++            </ul>
++            <small>Offer is for UPI / online payments only.</small>
++          </div>
++        )}
+         <p style={{ marginBottom: 14 }}>Scan with your phone camera or any UPI app, or tap the button below.</p>
+         <div ref={qrBox} style={{ display: "inline-block", padding: 14, background: "#fff", borderRadius: 12 }}>
+           <QRCodeCanvas value={order.paymentUrl} size={230} level="M" />
+diff --git a/frontend/src/Style/Checkout.css b/frontend/src/Style/Checkout.css
+index e44a076..0bfcad2 100644
+--- a/frontend/src/Style/Checkout.css
++++ b/frontend/src/Style/Checkout.css
+@@ -890,3 +890,43 @@
+      font-size: 12px;
+      font-weight: 600;
+ }
++
++/* PAY NOW: what paying online gets the shopper */
++
++.ge-pay-perks {
++     margin: 0 0 16px;
++     padding: 14px 16px;
++     border-radius: 12px;
++     background: var(--ge-yellow);
++     color: var(--ge-black);
++     text-align: left;
++     animation: ge-congrats-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both;
++}
++
++.ge-pay-perks > strong {
++     display: block;
++     font-size: 15px;
++}
++
++.ge-pay-perks ul {
++     margin: 8px 0 6px;
++     padding: 0;
++     list-style: none;
++}
++
++.ge-pay-perks li {
++     margin: 4px 0;
++     font-size: 13.5px;
++     line-height: 1.4;
++}
++
++.ge-pay-perks s {
++     margin-left: 6px;
++     opacity: 0.6;
++}
++
++.ge-pay-perks small {
++     font-size: 11px;
++     font-weight: 600;
++     opacity: 0.75;
++}
+diff --git a/frontend/src/Style/OfferGiftBox.css b/frontend/src/Style/OfferGiftBox.css
+new file mode 100644
+index 0000000..491df75
+--- /dev/null
++++ b/frontend/src/Style/OfferGiftBox.css
+@@ -0,0 +1,286 @@
++/* =========================================
++   HOME — PREPAID OFFER GIFT BOX
++========================================= */
++
++.ogb {
++     --ogb-blue: #164e74;
++     --ogb-yellow: #eff04c;
++     --ogb-cream: #f4edda;
++     --ogb-black: #10100e;
++
++     position: relative;
++     overflow: hidden;
++     padding: 90px 5% 100px;
++     background: var(--ogb-blue);
++     color: var(--ogb-cream);
++     font-family: "Space Grotesk", sans-serif;
++     text-align: center;
++}
++
++.ogb-eyebrow {
++     margin: 0 0 12px;
++     font-size: 12px;
++     font-weight: 700;
++     letter-spacing: 2px;
++     color: var(--ogb-yellow);
++}
++
++.ogb-title {
++     margin: 0;
++     font-family: "Anton", sans-serif;
++     font-size: clamp(44px, 8vw, 110px);
++     font-weight: 400;
++     line-height: 0.95;
++     letter-spacing: 1px;
++}
++
++.ogb-title span {
++     color: var(--ogb-yellow);
++}
++
++/* ---------- stage ---------- */
++
++.ogb-stage {
++     position: relative;
++     display: grid;
++     place-items: center;
++     min-height: 460px;
++     margin-top: 40px;
++}
++
++/* ---------- the box ---------- */
++
++.ogb-box {
++     position: relative;
++     width: 230px;
++     height: 230px;
++     padding: 0;
++     border: 0;
++     background: none;
++     cursor: pointer;
++     transform-origin: 50% 100%;
++}
++
++.ogb-box:focus-visible {
++     outline: 3px solid var(--ogb-yellow);
++     outline-offset: 10px;
++     border-radius: 12px;
++}
++
++.ogb-body {
++     position: absolute;
++     left: 10px;
++     right: 10px;
++     bottom: 0;
++     height: 165px;
++     border: 3px solid var(--ogb-black);
++     border-radius: 6px;
++     background:
++          linear-gradient(90deg, transparent 43%, var(--ogb-black) 43%, var(--ogb-black) 57%, transparent 57%),
++          var(--ogb-yellow);
++     box-shadow: 0 24px 40px rgba(0, 0, 0, 0.3);
++}
++
++.ogb-lid {
++     position: absolute;
++     z-index: 2;
++     left: 0;
++     right: 0;
++     top: 18px;
++     height: 54px;
++     border: 3px solid var(--ogb-black);
++     border-radius: 6px;
++     background:
++          linear-gradient(90deg, transparent 43%, var(--ogb-black) 43%, var(--ogb-black) 57%, transparent 57%),
++          var(--ogb-yellow);
++     transform-origin: 20% 100%;
++}
++
++/* bow: two loops on top of the lid */
++.ogb-bow {
++     position: absolute;
++     left: 50%;
++     top: -36px;
++     width: 0;
++     height: 0;
++}
++
++.ogb-bow::before,
++.ogb-bow::after {
++     content: "";
++     position: absolute;
++     top: 0;
++     width: 46px;
++     height: 36px;
++     border: 9px solid var(--ogb-black);
++     border-radius: 50% 50% 8px 50%;
++}
++
++.ogb-bow::before {
++     right: 0;
++     transform: rotate(-20deg);
++     transform-origin: 100% 100%;
++}
++
++.ogb-bow::after {
++     left: 0;
++     border-radius: 50% 50% 50% 8px;
++     transform: rotate(20deg);
++     transform-origin: 0 100%;
++}
++
++/* idle wiggle until opened */
++.ogb:not(.is-open) .ogb-box {
++     animation: ogb-idle 2.6s ease-in-out infinite;
++}
++
++@keyframes ogb-idle {
++     0%, 80%, 100% { transform: rotate(0); }
++     84% { transform: rotate(-3deg); }
++     88% { transform: rotate(3deg); }
++     92% { transform: rotate(-2deg); }
++}
++
++.ogb-spark {
++     position: absolute;
++     z-index: 1;
++     left: 50%;
++     top: 70px;
++     width: 14px;
++     height: 14px;
++     margin: -7px 0 0 -7px;
++     background: var(--ogb-yellow);
++     clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
++     opacity: 0;
++     pointer-events: none;
++}
++
++.ogb-spark:nth-child(odd) {
++     background: var(--ogb-cream);
++}
++
++/* ---------- the reveal card ---------- */
++
++.ogb-card {
++     position: absolute;
++     z-index: 3;
++     top: 0;
++     left: 50%;
++     width: min(420px, 100%);
++     margin-left: max(-210px, -50%);
++     padding: 24px 24px 20px;
++     border: 3px solid var(--ogb-black);
++     border-radius: 14px;
++     background: var(--ogb-cream);
++     color: var(--ogb-black);
++     box-shadow: 10px 10px 0 var(--ogb-black);
++     text-align: left;
++     opacity: 0;
++     pointer-events: none;
++}
++
++.ogb.is-open .ogb-card {
++     opacity: 1;
++     pointer-events: auto;
++}
++
++.ogb-card-tag {
++     display: inline-block;
++     padding: 4px 9px;
++     border-radius: 4px;
++     background: var(--ogb-blue);
++     color: var(--ogb-yellow);
++     font-size: 10px;
++     font-weight: 700;
++     letter-spacing: 1.4px;
++}
++
++.ogb-card-head {
++     display: block;
++     margin: 12px 0 6px;
++     font-family: "Anton", sans-serif;
++     font-size: 32px;
++     font-weight: 400;
++     line-height: 1.05;
++     letter-spacing: 0.5px;
++}
++
++.ogb-card ul {
++     margin: 0 0 18px;
++     padding: 0;
++     list-style: none;
++}
++
++.ogb-card li {
++     padding: 9px 0;
++     border-bottom: 1px dashed rgba(16, 16, 14, 0.3);
++     font-size: 15px;
++}
++
++.ogb-card li::before {
++     content: "✦ ";
++     color: var(--ogb-blue);
++}
++
++.ogb-cta {
++     display: flex;
++     align-items: center;
++     justify-content: center;
++     gap: 8px;
++     min-height: 50px;
++     border-radius: 9px;
++     background: var(--ogb-yellow);
++     border: 2px solid var(--ogb-black);
++     color: var(--ogb-black);
++     font-size: 14px;
++     font-weight: 700;
++     letter-spacing: 1.5px;
++     text-decoration: none;
++}
++
++.ogb-cta:hover {
++     background: var(--ogb-black);
++     color: var(--ogb-yellow);
++}
++
++.ogb-card small {
++     display: block;
++     margin-top: 10px;
++     font-size: 11px;
++     font-weight: 600;
++     opacity: 0.7;
++}
++
++/* once open, the box sits behind the card */
++.ogb.is-open .ogb-box {
++     opacity: 0.25;
++     cursor: default;
++}
++
++.ogb-hint {
++     margin: 10px 0 0;
++     font-size: 12px;
++     font-weight: 600;
++     letter-spacing: 1.2px;
++     opacity: 0.7;
++}
++
++@media (max-width: 480px) {
++     .ogb {
++          padding: 64px 16px 72px;
++     }
++
++     .ogb-stage {
++          min-height: 470px;
++     }
++
++     .ogb-card-head {
++          font-size: 27px;
++     }
++}
++
++@media (prefers-reduced-motion: reduce) {
++     .ogb:not(.is-open) .ogb-box {
++          animation: none;
++     }
++}
+diff --git a/frontend/src/components/OfferGiftBox.jsx b/frontend/src/components/OfferGiftBox.jsx
+new file mode 100644
+index 0000000..e44ebac
+--- /dev/null
++++ b/frontend/src/components/OfferGiftBox.jsx
+@@ -0,0 +1,128 @@
++// Home page: a gift box that opens as you scroll to it, revealing the prepaid
++// (UPI) offer — % off, surprise gift and next-order voucher. Only shown while
++// the campaign is switched on in backend/.env (CAMPAIGN_ENABLED=true).
++import { useEffect, useLayoutEffect, useRef, useState } from "react";
++import { Link } from "react-router-dom";
++import { ArrowUpRight } from "lucide-react";
++import gsap from "gsap";
++import { ScrollTrigger } from "gsap/ScrollTrigger";
++import { loadStoreConfig } from "../storeConfig";
++import "../Style/OfferGiftBox.css";
++
++gsap.registerPlugin(ScrollTrigger);
++
++const SPARKS = Array.from({ length: 10 }, (_, i) => i);
++
++export default function OfferGiftBox() {
++  const [campaign, setCampaign] = useState(null);
++  // Reduced motion: no animation, the offer is shown already open.
++  const [reduceMotion] = useState(() => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
++  const [opened, setOpened] = useState(reduceMotion);
++  const root = useRef(null);
++  const timeline = useRef(null);
++
++  useEffect(() => {
++    let alive = true;
++    loadStoreConfig().then((config) => {
++      if (alive) setCampaign(config?.campaign || null);
++    });
++    return () => {
++      alive = false;
++    };
++  }, []);
++
++  const show = Boolean(campaign && (campaign.gift || campaign.percent > 0 || campaign.voucher));
++
++  useLayoutEffect(() => {
++    if (!show || reduceMotion || !root.current) return undefined;
++
++    const ctx = gsap.context(() => {
++      const tl = gsap.timeline({
++        paused: true,
++        onComplete: () => setOpened(true),
++      });
++      tl.to(".ogb-box", { rotation: -4, duration: 0.08, yoyo: true, repeat: 5, ease: "power1.inOut" })
++        .to(".ogb-box", { rotation: 0, duration: 0.08 })
++        .to(".ogb-lid", { y: -120, rotation: -22, x: -40, duration: 0.55, ease: "back.out(1.6)" })
++        .fromTo(
++          ".ogb-spark",
++          { scale: 0, opacity: 1, x: 0, y: 0 },
++          {
++            scale: 1,
++            opacity: 0,
++            x: (i) => Math.cos((i / SPARKS.length) * Math.PI * 2) * 170,
++            y: (i) => Math.sin((i / SPARKS.length) * Math.PI * 2) * 130 - 70,
++            duration: 0.8,
++            ease: "power2.out",
++            stagger: 0.02,
++          },
++          "<",
++        )
++        .fromTo(".ogb-card", { y: 80, opacity: 0, scale: 0.7 }, { y: 0, opacity: 1, scale: 1, duration: 0.6, ease: "back.out(1.4)" }, "<0.1")
++        .fromTo(".ogb-perk", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.12 }, "-=0.2");
++      timeline.current = tl;
++
++      ScrollTrigger.create({
++        trigger: root.current,
++        start: "top 55%",
++        once: true,
++        onEnter: () => tl.play(),
++      });
++    }, root);
++
++    return () => ctx.revert();
++  }, [show, reduceMotion]);
++
++  if (!show) return null;
++
++  const open = () => timeline.current && !timeline.current.isActive() && timeline.current.play();
++
++  return (
++    <section className={`ogb ${opened ? "is-open" : ""}`} ref={root} aria-label="Prepaid offer">
++      <p className="ogb-eyebrow">● SOMETHING&apos;S COMING FOR YOU</p>
++      <h2 className="ogb-title">
++        A GIFT <span>IN EVERY BOX.</span>
++      </h2>
++
++      <div className="ogb-stage">
++        <button type="button" className="ogb-box" onClick={open} aria-label="Open the gift box">
++          <span className="ogb-lid">
++            <span className="ogb-bow" />
++          </span>
++          <span className="ogb-body" />
++          {SPARKS.map((i) => (
++            <span key={i} className="ogb-spark" />
++          ))}
++        </button>
++
++        <div className="ogb-card">
++          <span className="ogb-card-tag">FOR UPI / PREPAID ORDERS</span>
++          <strong className="ogb-card-head">🎁 SURPRISE GIFT UNLOCKED</strong>
++          <ul>
++            {campaign.percent > 0 && (
++              <li className="ogb-perk">
++                <b>FLAT {campaign.percent}% OFF</b> on any item
++              </li>
++            )}
++            {campaign.gift && (
++              <li className="ogb-perk">
++                <b>FREE surprise gift</b> packed in your parcel
++              </li>
++            )}
++            {campaign.voucher && (
++              <li className="ogb-perk">
++                <b>₹{campaign.voucher.amount.toLocaleString("en-IN")} voucher</b> for your next order
++              </li>
++            )}
++          </ul>
++          <Link to="/shop" className="ogb-cta">
++            SHOP THE OFFER <ArrowUpRight size={18} />
++          </Link>
++          <small>Applied automatically when you pay by UPI. Not on Cash on Delivery.</small>
++        </div>
++      </div>
++
++      {!opened && <p className="ogb-hint">Scroll or tap the box to open</p>}
++    </section>
++  );
++}
+-- 
+2.43.0
+
