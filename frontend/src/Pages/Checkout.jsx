@@ -22,6 +22,7 @@ import {
 } from "../shopApi";
 import "../Style/Checkout.css";
 import SavingsCelebration from "../components/SavingsCelebration";
+import { loadStoreConfig } from "../storeConfig";
 import { STATES } from "../data/indianStates";
 
 
@@ -439,7 +440,20 @@ function UpiPayment({ order, onCancel }) {
   const payNow = order.payNow ?? order.total;
   const [checking, setChecking] = useState(false);
   const [message, setMessage] = useState("");
+  const [campaign, setCampaign] = useState(null);
   const qrBox = useRef(null);
+
+  // Prepaid offer (gift + voucher) to remind the shopper what paying now gets them.
+  useEffect(() => {
+    let alive = true;
+    loadStoreConfig().then((config) => {
+      if (alive) setCampaign(config?.campaign || null);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const showPerks = !isCodAdvance && (order.discount > 0 || campaign?.gift || campaign?.voucher);
 
   // Saves the QR as a PNG (with store name, order number and amount) so the
   // customer can open it from their gallery in any UPI app.
@@ -515,6 +529,24 @@ function UpiPayment({ order, onCancel }) {
             <br />
             The remaining <strong>{formatPrice(order.payOnDelivery)}</strong> is paid in cash on delivery.
           </p>
+        )}
+        {showPerks && (
+          <div className="ge-pay-perks" role="status">
+            <strong>🎉 Pay now and get:</strong>
+            <ul>
+              {order.discount > 0 && (
+                <li>
+                  <b>{order.discountPercent}% OFF</b> — you save {formatPrice(order.discount)}
+                  {order.subtotal ? <s>{formatPrice(order.subtotal)}</s> : null}
+                </li>
+              )}
+              {campaign?.gift && <li>🎁 <b>FREE surprise gift</b> in your parcel</li>}
+              {campaign?.voucher && (
+                <li>🎟️ <b>{formatPrice(campaign.voucher.amount)} voucher</b> for your next order (sent with your confirmation)</li>
+              )}
+            </ul>
+            <small>Offer is for UPI / online payments only.</small>
+          </div>
         )}
         <p style={{ marginBottom: 14 }}>Scan with your phone camera or any UPI app, or tap the button below.</p>
         <div ref={qrBox} style={{ display: "inline-block", padding: 14, background: "#fff", borderRadius: 12 }}>

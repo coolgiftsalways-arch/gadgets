@@ -14,6 +14,7 @@ gsap.registerPlugin(ScrollTrigger);
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import HomeSections from "./components/HomeSections";
+import OfferGiftBox from "./components/OfferGiftBox";
 import HomeVideos from "./components/HomeVideos";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -399,6 +400,7 @@ function Home() {
       <Navbar />
       <main>
         <Hero />
+        <OfferGiftBox />
         <HomeVideos />
         <HomeSections />
       </main>

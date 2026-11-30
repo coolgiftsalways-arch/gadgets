@@ -1,0 +1,286 @@
+/* =========================================
+   HOME — PREPAID OFFER GIFT BOX
+========================================= */
+
+.ogb {
+     --ogb-blue: #164e74;
+     --ogb-yellow: #eff04c;
+     --ogb-cream: #f4edda;
+     --ogb-black: #10100e;
+
+     position: relative;
+     overflow: hidden;
+     padding: 90px 5% 100px;
+     background: var(--ogb-blue);
+     color: var(--ogb-cream);
+     font-family: "Space Grotesk", sans-serif;
+     text-align: center;
+}
+
+.ogb-eyebrow {
+     margin: 0 0 12px;
+     font-size: 12px;
+     font-weight: 700;
+     letter-spacing: 2px;
+     color: var(--ogb-yellow);
+}
+
+.ogb-title {
+     margin: 0;
+     font-family: "Anton", sans-serif;
+     font-size: clamp(44px, 8vw, 110px);
+     font-weight: 400;
+     line-height: 0.95;
+     letter-spacing: 1px;
+}
+
+.ogb-title span {
+     color: var(--ogb-yellow);
+}
+
+/* ---------- stage ---------- */
+
+.ogb-stage {
+     position: relative;
+     display: grid;
+     place-items: center;
+     min-height: 460px;
+     margin-top: 40px;
+}
+
+/* ---------- the box ---------- */
+
+.ogb-box {
+     position: relative;
+     width: 230px;
+     height: 230px;
+     padding: 0;
+     border: 0;
+     background: none;
+     cursor: pointer;
+     transform-origin: 50% 100%;
+}
+
+.ogb-box:focus-visible {
+     outline: 3px solid var(--ogb-yellow);
+     outline-offset: 10px;
+     border-radius: 12px;
+}
+
+.ogb-body {
+     position: absolute;
+     left: 10px;
+     right: 10px;
+     bottom: 0;
+     height: 165px;
+     border: 3px solid var(--ogb-black);
+     border-radius: 6px;
+     background:
+          linear-gradient(90deg, transparent 43%, var(--ogb-black) 43%, var(--ogb-black) 57%, transparent 57%),
+          var(--ogb-yellow);
+     box-shadow: 0 24px 40px rgba(0, 0, 0, 0.3);
+}
+
+.ogb-lid {
+     position: absolute;
+     z-index: 2;
+     left: 0;
+     right: 0;
+     top: 18px;
+     height: 54px;
+     border: 3px solid var(--ogb-black);
+     border-radius: 6px;
+     background:
+          linear-gradient(90deg, transparent 43%, var(--ogb-black) 43%, var(--ogb-black) 57%, transparent 57%),
+          var(--ogb-yellow);
+     transform-origin: 20% 100%;
+}
+
+/* bow: two loops on top of the lid */
+.ogb-bow {
+     position: absolute;
+     left: 50%;
+     top: -36px;
+     width: 0;
+     height: 0;
+}
+
+.ogb-bow::before,
+.ogb-bow::after {
+     content: "";
+     position: absolute;
+     top: 0;
+     width: 46px;
+     height: 36px;
+     border: 9px solid var(--ogb-black);
+     border-radius: 50% 50% 8px 50%;
+}
+
+.ogb-bow::before {
+     right: 0;
+     transform: rotate(-20deg);
+     transform-origin: 100% 100%;
+}
+
+.ogb-bow::after {
+     left: 0;
+     border-radius: 50% 50% 50% 8px;
+     transform: rotate(20deg);
+     transform-origin: 0 100%;
+}
+
+/* idle wiggle until opened */
+.ogb:not(.is-open) .ogb-box {
+     animation: ogb-idle 2.6s ease-in-out infinite;
+}
+
+@keyframes ogb-idle {
+     0%, 80%, 100% { transform: rotate(0); }
+     84% { transform: rotate(-3deg); }
+     88% { transform: rotate(3deg); }
+     92% { transform: rotate(-2deg); }
+}
+
+.ogb-spark {
+     position: absolute;
+     z-index: 1;
+     left: 50%;
+     top: 70px;
+     width: 14px;
+     height: 14px;
+     margin: -7px 0 0 -7px;
+     background: var(--ogb-yellow);
+     clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+     opacity: 0;
+     pointer-events: none;
+}
+
+.ogb-spark:nth-child(odd) {
+     background: var(--ogb-cream);
+}
+
+/* ---------- the reveal card ---------- */
+
+.ogb-card {
+     position: absolute;
+     z-index: 3;
+     top: 0;
+     left: 50%;
+     width: min(420px, 100%);
+     margin-left: max(-210px, -50%);
+     padding: 24px 24px 20px;
+     border: 3px solid var(--ogb-black);
+     border-radius: 14px;
+     background: var(--ogb-cream);
+     color: var(--ogb-black);
+     box-shadow: 10px 10px 0 var(--ogb-black);
+     text-align: left;
+     opacity: 0;
+     pointer-events: none;
+}
+
+.ogb.is-open .ogb-card {
+     opacity: 1;
+     pointer-events: auto;
+}
+
+.ogb-card-tag {
+     display: inline-block;
+     padding: 4px 9px;
+     border-radius: 4px;
+     background: var(--ogb-blue);
+     color: var(--ogb-yellow);
+     font-size: 10px;
+     font-weight: 700;
+     letter-spacing: 1.4px;
+}
+
+.ogb-card-head {
+     display: block;
+     margin: 12px 0 6px;
+     font-family: "Anton", sans-serif;
+     font-size: 32px;
+     font-weight: 400;
+     line-height: 1.05;
+     letter-spacing: 0.5px;
+}
+
+.ogb-card ul {
+     margin: 0 0 18px;
+     padding: 0;
+     list-style: none;
+}
+
+.ogb-card li {
+     padding: 9px 0;
+     border-bottom: 1px dashed rgba(16, 16, 14, 0.3);
+     font-size: 15px;
+}
+
+.ogb-card li::before {
+     content: "✦ ";
+     color: var(--ogb-blue);
+}
+
+.ogb-cta {
+     display: flex;
+     align-items: center;
+     justify-content: center;
+     gap: 8px;
+     min-height: 50px;
+     border-radius: 9px;
+     background: var(--ogb-yellow);
+     border: 2px solid var(--ogb-black);
+     color: var(--ogb-black);
+     font-size: 14px;
+     font-weight: 700;
+     letter-spacing: 1.5px;
+     text-decoration: none;
+}
+
+.ogb-cta:hover {
+     background: var(--ogb-black);
+     color: var(--ogb-yellow);
+}
+
+.ogb-card small {
+     display: block;
+     margin-top: 10px;
+     font-size: 11px;
+     font-weight: 600;
+     opacity: 0.7;
+}
+
+/* once open, the box sits behind the card */
+.ogb.is-open .ogb-box {
+     opacity: 0.25;
+     cursor: default;
+}
+
+.ogb-hint {
+     margin: 10px 0 0;
+     font-size: 12px;
+     font-weight: 600;
+     letter-spacing: 1.2px;
+     opacity: 0.7;
+}
+
+@media (max-width: 480px) {
+     .ogb {
+          padding: 64px 16px 72px;
+     }
+
+     .ogb-stage {
+          min-height: 470px;
+     }
+
+     .ogb-card-head {
+          font-size: 27px;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .ogb:not(.is-open) .ogb-box {
+          animation: none;
+     }
+}
