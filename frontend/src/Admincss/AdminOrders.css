@@ -878,6 +878,15 @@
      line-height: 1.5;
 }
 
+.gad-order-offer {
+     background: rgba(29, 122, 58, .1);
+     border-color: rgba(29, 122, 58, .35);
+}
+
+.gad-order-offer svg {
+     color: #1d7a3a !important;
+}
+
 .gad-order-warning svg {
      flex: 0 0 auto;
      margin-top: 2px;

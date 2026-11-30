@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { Link, useLocation } from "react-router-dom";
+import { loadStoreConfig } from "../storeConfig";
 import "../Style/Navbar.css";
 
 const CART_KEY = "gadgete_cart";
@@ -35,6 +36,18 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [cartCount, setCartCount] = useState(getCartCount);
+  const [offerBanner, setOfferBanner] = useState("");
+
+  // Prepaid offer campaign text (set in backend/.env), shown in the top strip.
+  useEffect(() => {
+    let alive = true;
+    loadStoreConfig().then((config) => {
+      if (alive) setOfferBanner(config?.campaign?.banner || "");
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const location = useLocation();
 
@@ -110,10 +123,16 @@ const Navbar = () => {
   return (
     <header className="ge-navbar">
       {/* TOP ANNOUNCEMENT BAR */}
-      <div className="ge-top-strip">
-        <span className="ge-top-message">
-          GADGETÉ® — OBJECTS FOR THE NEXT GENERATION
-        </span>
+      <div className={`ge-top-strip ${offerBanner ? "ge-top-strip-offer" : ""}`}>
+        {offerBanner ? (
+          <Link to="/shop" className="ge-top-message ge-top-offer">
+            🎁 {offerBanner}
+          </Link>
+        ) : (
+          <span className="ge-top-message">
+            GADGETÉ® — OBJECTS FOR THE NEXT GENERATION
+          </span>
+        )}
 
         <span className="ge-top-right">
           EST. 2026

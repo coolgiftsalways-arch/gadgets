@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   RefreshCw,
   Download,
+  Gift,
 } from "lucide-react";
 import {
   api,
@@ -357,6 +358,23 @@ const Checkout = () => {
                   </small>
                 </span>
               </label>
+            )}
+
+            {quote?.options?.upi?.enabled && quote?.campaign && (quote.campaign.gift || quote.campaign.voucher) && (
+              <div className={`ge-upi-offer ${paymentMethod === "upi" ? "selected" : ""}`}>
+                <Gift size={18} />
+                <span>
+                  <strong>
+                    {paymentMethod === "upi" ? "Included with your UPI order:" : "Pay by UPI and also get:"}
+                  </strong>
+                  {quote.campaign.gift && <small>🎁 A FREE surprise gift in your parcel</small>}
+                  {quote.campaign.voucher && (
+                    <small>
+                      🎟️ A {formatPrice(quote.campaign.voucher.amount)} voucher for your next order (sent with your order confirmation)
+                    </small>
+                  )}
+                </span>
+              </div>
             )}
 
             {paymentMethod === "upi" && upiSaving > 0 && (

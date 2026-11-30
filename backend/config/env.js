@@ -107,6 +107,18 @@ export const env = {
     lowStockThreshold: clamp(int("LOW_STOCK_THRESHOLD", 5), 0, 1000),
   },
 
+  // Prepaid (UPI) offer campaign — e.g. "50% off + surprise gift + ₹500 voucher".
+  // The % off itself is UPI_DISCOUNT_PERCENT; these add the banner, gift and voucher.
+  campaign: {
+    enabled: bool("CAMPAIGN_ENABLED", false),
+    endsAt: str("CAMPAIGN_ENDS"), // optional, e.g. 2026-12-31 (offer stops after that day, India time)
+    banner: str("CAMPAIGN_BANNER"), // top-of-site text; built from the settings when empty
+    gift: bool("CAMPAIGN_GIFT", true), // a surprise gift goes in every prepaid parcel
+    voucherCode: str("CAMPAIGN_VOUCHER_CODE").toUpperCase(), // coupon made in Admin → Coupons
+    voucherAmount: clamp(int("CAMPAIGN_VOUCHER_AMOUNT", 0), 0, 100000),
+    voucherMinOrder: clamp(int("CAMPAIGN_VOUCHER_MIN_ORDER", 0), 0, 10000000),
+  },
+
   shipway: {
     email: str("SHIPWAY_EMAIL"),
     // Shipway → Profile → Manage Profile → License Key

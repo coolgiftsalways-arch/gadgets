@@ -10,6 +10,7 @@ import {
   amountDue,
   isCodAvailable,
   isUpiAvailable,
+  activeCampaign,
   priceOrder,
 } from "../config/store.js";
 import { HttpError, badRequest, conflict, notFound } from "../utils/httpError.js";
@@ -213,6 +214,7 @@ export async function quote(req, res) {
       upi: { enabled: isUpiAvailable(), ...optionPrice("upi") },
       cod: { enabled: isCodAvailable(), ...optionPrice("cod") },
     },
+    campaign: activeCampaign(),
   });
 }
 

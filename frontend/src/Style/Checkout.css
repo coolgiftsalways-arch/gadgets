@@ -853,3 +853,40 @@
      justify-content: space-between;
      gap: 10px;
 }
+
+/* PREPAID OFFER CAMPAIGN (gift + voucher on UPI orders) */
+
+.ge-upi-offer {
+     display: flex;
+     align-items: flex-start;
+     gap: 10px;
+     margin-top: 11px;
+     padding: 10px 14px;
+     border: 1px dashed currentColor;
+     border-radius: 10px;
+     font-size: 13px;
+     line-height: 1.45;
+     opacity: 0.85;
+}
+
+.ge-upi-offer.selected {
+     opacity: 1;
+     border-style: solid;
+     border-color: var(--ge-yellow);
+}
+
+.ge-upi-offer svg {
+     flex: none;
+     margin-top: 2px;
+}
+
+.ge-upi-offer strong,
+.ge-upi-offer small {
+     display: block;
+}
+
+.ge-upi-offer small {
+     margin-top: 2px;
+     font-size: 12px;
+     font-weight: 600;
+}

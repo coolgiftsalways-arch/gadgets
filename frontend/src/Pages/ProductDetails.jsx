@@ -439,6 +439,9 @@ export default function ProductDetails() {
                     <Smartphone />
                     <span>
                       <strong>Extra {store.payment.upi.discountPercent}% off</strong> when you pay by UPI
+                      {store.campaign?.gift && " + a FREE surprise gift"}
+                      {store.campaign?.voucher &&
+                        ` + ₹${store.campaign.voucher.amount.toLocaleString("en-IN")} voucher for your next order`}
                     </span>
                   </p>
                 )}

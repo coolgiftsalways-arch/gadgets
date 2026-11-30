@@ -26,6 +26,7 @@ import {
   ShieldCheck,
   MessageCircle,
   Pencil,
+  Gift,
 } from "lucide-react";
 import { STATES } from "../data/indianStates";
 import {
@@ -483,6 +484,18 @@ function OrderDrawer({ id, onClose, onChanged }) {
                 <span>
                   <strong>Check the address.</strong> {order.flags.addressIssue}. Ask the customer for the full address and
                   use EDIT below before shipping.
+                </span>
+              </p>
+            )}
+
+            {(order.offer?.gift || order.offer?.voucherCode) && (
+              <p className="gad-order-warning gad-order-offer">
+                <Gift size={15} />
+                <span>
+                  <strong>Prepaid offer order.</strong>
+                  {order.offer.gift && " Put the surprise gift in the parcel."}
+                  {order.offer.voucherCode &&
+                    ` Customer was sent voucher ${order.offer.voucherCode} (₹${Number(order.offer.voucherAmount || 0).toLocaleString("en-IN")} off the next order).`}
                 </span>
               </p>
             )}
@@ -1112,6 +1125,9 @@ function OrderChips({ order }) {
   const chips = [];
   if (order.flags?.duplicateOf?.length) chips.push(["DUPLICATE?", "danger", `Also ordered: ${order.flags.duplicateOf.join(", ")}`]);
   if (order.flags?.addressIssue) chips.push(["CHECK ADDRESS", "warn", order.flags.addressIssue]);
+  if (order.offer?.gift && !["delivered", "cancelled"].includes(order.status)) {
+    chips.push(["🎁 ADD GIFT", "ok", "Prepaid campaign order — put the surprise gift in the parcel"]);
+  }
   if (["pending", "processing"].includes(order.status)) {
     if (order.codConfirmedAt) chips.push(["CONFIRMED", "ok", "Confirmed with the customer"]);
     else if (order.payment?.method === "cod") chips.push(["NOT CONFIRMED", "muted", "COD order not confirmed yet"]);

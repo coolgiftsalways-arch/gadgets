@@ -5,7 +5,7 @@ import crypto from "node:crypto";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { env } from "../config/env.js";
-import { PLACED_STATUSES } from "../config/store.js";
+import { PLACED_STATUSES, campaignOfferFor } from "../config/store.js";
 import { badRequest, conflict } from "../utils/httpError.js";
 import { generateOrderNumber } from "../utils/orderNumber.js";
 import * as razorpay from "./razorpay.js";
@@ -163,6 +163,8 @@ export async function markPaid(orderId, paymentId = "") {
   if (!current) return null;
   const codAdvance = current.payment.method === "cod";
   const due = current.total - (current.payment.advance || 0);
+  // Prepaid campaign: surprise gift + voucher for the next order (UPI only).
+  const offer = codAdvance ? null : campaignOfferFor("upi", now);
 
   const order = await Order.findOneAndUpdate(
     {
@@ -188,6 +190,7 @@ export async function markPaid(orderId, paymentId = "") {
             "payment.status": "paid",
             "payment.paymentId": paymentId,
             "payment.paidAt": now,
+            ...(offer ? { offer } : {}),
           },
       $push: {
         timeline: {

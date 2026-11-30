@@ -73,6 +73,25 @@
      letter-spacing: 1.5px;
 }
 
+/* Prepaid offer campaign */
+.ge-top-strip-offer {
+     background: var(--ge-yellow);
+     color: var(--ge-black);
+}
+
+.ge-top-offer {
+     color: inherit;
+     text-decoration: none;
+}
+
+.ge-top-offer:hover {
+     text-decoration: underline;
+}
+
+.ge-top-strip-offer .ge-live-dot {
+     background: var(--ge-black);
+}
+
 .ge-top-right {
      display: flex;
      align-items: center;

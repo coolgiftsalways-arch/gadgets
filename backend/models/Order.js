@@ -152,6 +152,14 @@ const orderSchema = new mongoose.Schema(
     attention: { type: String, default: "" },
 
     placedAt: { type: Date, index: true }, // when it became a real order
+
+    // Prepaid campaign perks promised with this order (surprise gift, voucher for next time).
+    offer: {
+      gift: Boolean,
+      voucherCode: String,
+      voucherAmount: Number,
+      voucherMinOrder: Number,
+    },
     codConfirmedAt: Date, // admin confirmed the order with the customer (call / WhatsApp)
     seenByAdmin: { type: Boolean, default: true, index: true },
 

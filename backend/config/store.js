@@ -168,6 +168,44 @@ export function priceOrder(subtotal, method, couponDiscount = 0) {
   };
 }
 
+// The prepaid offer campaign while it is running (null otherwise). UPI orders only.
+export function activeCampaign(now = new Date()) {
+  const c = env.campaign;
+  if (!c.enabled) return null;
+  if (c.endsAt) {
+    const end = new Date(`${c.endsAt}T23:59:59+05:30`);
+    if (!Number.isNaN(end.getTime()) && now > end) return null;
+  }
+  const percent = env.store.upiDiscountPercent;
+  const voucher = c.voucherCode && c.voucherAmount > 0
+    ? { code: c.voucherCode, amount: c.voucherAmount, minOrder: c.voucherMinOrder }
+    : null;
+  const parts = [
+    percent > 0 ? `FLAT ${percent}% OFF` : "",
+    c.gift ? "FREE SURPRISE GIFT" : "",
+    voucher ? `₹${voucher.amount.toLocaleString("en-IN")} VOUCHER FOR YOUR NEXT ORDER` : "",
+  ].filter(Boolean);
+  return {
+    banner: c.banner || (parts.length ? `${parts.join(" + ")} — ON ALL PREPAID (UPI) ORDERS` : ""),
+    percent,
+    gift: c.gift,
+    voucher,
+    endsAt: c.endsAt || "",
+  };
+}
+
+// Saved on a prepaid order placed during the campaign (what the customer was promised).
+export function campaignOfferFor(method, now = new Date()) {
+  const campaign = method === "upi" ? activeCampaign(now) : null;
+  if (!campaign || (!campaign.gift && !campaign.voucher)) return null;
+  return {
+    gift: campaign.gift,
+    voucherCode: campaign.voucher?.code || "",
+    voucherAmount: campaign.voucher?.amount || 0,
+    voucherMinOrder: campaign.voucher?.minOrder || 0,
+  };
+}
+
 // What the storefront needs to know before checkout.
 export function publicStoreConfig() {
   return {
@@ -196,6 +234,7 @@ export function publicStoreConfig() {
       phone: env.store.supportPhone,
       whatsapp: env.store.supportWhatsapp,
     },
+    campaign: activeCampaign(),
     states: INDIAN_STATES,
     categories: PRODUCT_CATEGORIES,
   };

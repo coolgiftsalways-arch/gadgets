@@ -230,6 +230,34 @@ function textSummary(order) {
   ].filter((entry) => entry !== "");
 }
 
+// Prepaid campaign perks (surprise gift + voucher for the next order).
+function offerPanel(order) {
+  const offer = order.offer;
+  if (!offer?.gift && !offer?.voucherCode) return "";
+  const voucher = offer.voucherCode
+    ? `<div style="margin-top:${offer.gift ? "12px" : "0"};font-size:13px;line-height:1.6;">
+        Your <strong>${rupees(offer.voucherAmount)} voucher</strong> for your next order${offer.voucherMinOrder > 0 ? ` (on orders above ${rupees(offer.voucherMinOrder)}, paid by UPI)` : " (paid by UPI)"}:
+        <div style="display:inline-block;margin-top:8px;padding:8px 16px;border:2px dashed ${COLORS.black};border-radius:8px;font-family:${HEADING_FONT};font-size:22px;letter-spacing:2px;">${esc(offer.voucherCode)}</div>
+      </div>`
+    : "";
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;border-radius:10px;background:${COLORS.yellow};">
+    <tr><td style="padding:16px 18px;color:${COLORS.black};">
+      ${offer.gift ? `<div style="font-size:14px;line-height:1.6;">🎁 <strong>A surprise gift is coming with your order</strong> — thank you for paying online!</div>` : ""}
+      ${voucher}
+    </td></tr>
+  </table>`;
+}
+
+function offerText(order) {
+  const offer = order.offer;
+  return [
+    offer?.gift ? "🎁 A surprise gift is coming with your order." : "",
+    offer?.voucherCode
+      ? `Your ${rupees(offer.voucherAmount)} voucher for your next order${offer.voucherMinOrder > 0 ? ` (above ${rupees(offer.voucherMinOrder)}, UPI)` : " (UPI)"}: ${offer.voucherCode}`
+      : "",
+  ].filter(Boolean);
+}
+
 // ---------- customer emails ----------
 
 function confirmation(order) {
@@ -243,7 +271,7 @@ function confirmation(order) {
     intro: cod
       ? `Your order is confirmed and we're getting it ready. Please keep <strong>${rupees(order.total)}</strong> ready to pay in cash when it arrives.`
       : `Your payment was successful and your order is confirmed. We're getting it ready to ship.`,
-    body: `${orderChip(order)}${itemsTable(order)}${infoPanel(order)}
+    body: `${orderChip(order)}${offerPanel(order)}${itemsTable(order)}${infoPanel(order)}
       <div style="height:26px;line-height:26px;">&nbsp;</div>
       ${button("Track your order", trackUrl(order))}`,
     footerNote: "We'll email you again as soon as your order ships.",
@@ -252,6 +280,8 @@ function confirmation(order) {
   const text = [
     `Thank you, ${order.customer.firstName}! Your order is confirmed.`,
     "",
+    ...offerText(order),
+    ...(offerText(order).length ? [""] : []),
     ...textSummary(order),
     eta ? `Estimated delivery: ${eta}` : "",
     "",
@@ -430,7 +460,7 @@ export function newOrderAlert(order) {
     preheader: `${customerName(order)} · ${rupees(order.total)} · ${cod ? "Cash on Delivery" : "Paid online"}`,
     eyebrow: "New order",
     title: `New order — ${rupees(order.total)}`,
-    intro: `<strong>${esc(customerName(order))}</strong> just placed order <strong>${esc(order.orderNumber)}</strong> (${cod ? "Cash on Delivery" : "paid online"}).`,
+    intro: `<strong>${esc(customerName(order))}</strong> just placed order <strong>${esc(order.orderNumber)}</strong> (${cod ? "Cash on Delivery" : "paid online"}).${order.offer?.gift ? "<br><strong>🎁 Put the surprise gift in this parcel.</strong>" : ""}`,
     body: `${itemsTable(order)}${infoPanel(order)}
       <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">Email: <a href="mailto:${esc(order.customer.email)}" style="color:${COLORS.blue};">${esc(order.customer.email)}</a></p>
       <div style="height:22px;line-height:22px;">&nbsp;</div>
@@ -439,6 +469,7 @@ export function newOrderAlert(order) {
 
   const text = [
     `New order ${order.orderNumber} — ${rupees(order.total)} (${cod ? "Cash on Delivery" : "paid online"})`,
+    ...(order.offer?.gift ? ["🎁 Put the surprise gift in this parcel."] : []),
     "",
     `${customerName(order)} · +91 ${order.customer.phone} · ${order.customer.email}`,
     ...addressLines(order),
