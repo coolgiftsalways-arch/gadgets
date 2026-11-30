@@ -1097,3 +1097,55 @@
           font-size: 9px;
      }
 }
+
+/* ---------- stock on product cards ---------- */
+
+.shop-product-stock {
+     margin: 10px 0 8px;
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: .08em;
+}
+
+.shop-product-stock > span {
+     display: inline-flex;
+     align-items: center;
+     gap: 7px;
+}
+
+.shop-stock-dot {
+     width: 7px;
+     height: 7px;
+     border-radius: 50%;
+     background: #1d7a3a;
+}
+
+.shop-stock-in {
+     color: #1d7a3a;
+}
+
+.shop-stock-low {
+     color: #b8620c;
+}
+
+.shop-stock-low .shop-stock-dot {
+     background: #d6781a;
+     animation: shop-stock-pulse 1.4s ease-in-out infinite;
+}
+
+.shop-out-of-stock {
+     padding: 4px 9px;
+     border-radius: 4px;
+     background: #10100e;
+     color: #f4edda;
+}
+
+@keyframes shop-stock-pulse {
+     50% { opacity: .35; }
+}
+
+/* Out of stock: buttons still answer a tap (with a message) but look switched off */
+.shop-product-actions .is-sold-out {
+     opacity: .45;
+     cursor: not-allowed;
+}

@@ -25,6 +25,7 @@ import ProductReviews, { Stars } from "../components/ProductReviews";
 import { loadStoreConfig } from "../storeConfig";
 import { deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
+import { showToast } from "../components/Toast";
 
 const CART_KEY = "gadgete_cart";
 
@@ -215,11 +216,44 @@ export default function ProductDetails() {
     );
   }
 
+  // Stock 0: the product stays in the shop, but can't be added to the bag.
+  const soldOut = product.inStock === false;
+  const stockLeft = Number.isFinite(Number(product.stock)) ? Number(product.stock) : null;
+  const whatsapp = store?.support?.whatsapp || "";
+  const backInStockLink = whatsapp
+    ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi! Please tell me when "${product.name}" is back in stock.`)}`
+    : "";
+
+  const increaseQuantity = () => {
+    if (stockLeft !== null && stockLeft > 0 && quantity >= stockLeft) {
+      showToast(`Only ${stockLeft} in stock.`, { error: true });
+      return;
+    }
+    setQuantity((q) => Math.min(99, q + 1));
+  };
+
+  // Returns true when the product went into the bag.
   const addToCart = () => {
+    if (soldOut) {
+      showToast(`${product.name} is out of stock right now.`, { error: true });
+      return false;
+    }
     const cart = getCart();
     const match = cart.find(
       (item) => String(item.id) === String(product.id) && item.color === color,
     );
+    const inBag = cart
+      .filter((item) => String(item.id) === String(product.id))
+      .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    if (stockLeft !== null && stockLeft > 0 && inBag + quantity > stockLeft) {
+      showToast(
+        inBag > 0
+          ? `Only ${stockLeft} in stock — you already have ${inBag} in your bag.`
+          : `Only ${stockLeft} in stock.`,
+        { error: true, ...(inBag > 0 ? { link: "/cart", linkText: "VIEW BAG" } : {}) },
+      );
+      return false;
+    }
     const updated = match
       ? cart.map((item) =>
           String(item.id) === String(product.id) && item.color === color
@@ -246,11 +280,11 @@ export default function ProductDetails() {
     window.dispatchEvent(new Event("gadgete-cart-updated"));
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
+    return true;
   };
 
   const buyNow = () => {
-    addToCart();
-    navigate("/checkout");
+    if (addToCart()) navigate("/checkout");
   };
 
   return (
@@ -387,26 +421,43 @@ export default function ProductDetails() {
                 <button
                   type="button"
                   aria-label="Increase quantity"
-                  onClick={() => setQuantity((q) => Math.min(99, q + 1))}
+                  onClick={increaseQuantity}
                 >
                   <Plus size={14} />
                 </button>
               </div>
             </div>
 
-            <div className="pd-actions">
+            {stockLeft !== null && (
+              <p className={`pd-stock ${soldOut ? "out" : stockLeft <= 5 ? "low" : ""}`}>
+                <span className="pd-stock-dot" />
+                {soldOut
+                  ? "OUT OF STOCK — restocking soon"
+                  : stockLeft <= 5
+                    ? `ONLY ${stockLeft} LEFT — HURRY!`
+                    : `IN STOCK · ${stockLeft} LEFT`}
+              </p>
+            )}
+
+            <div className={`pd-actions ${soldOut ? "is-sold-out" : ""}`}>
               <button
                 className="pd-add-button"
                 type="button"
+                aria-disabled={soldOut}
                 onClick={addToCart}
               >
                 {added ? <Check size={18} /> : <ShoppingBag size={18} />}
                 {added ? "ADDED TO BAG" : "ADD TO BAG"}
               </button>
-              <button className="pd-buy-button" type="button" onClick={buyNow}>
+              <button className="pd-buy-button" type="button" aria-disabled={soldOut} onClick={buyNow}>
                 BUY NOW <ArrowUpRight size={19} />
               </button>
             </div>
+            {soldOut && backInStockLink && (
+              <a className="pd-back-in-stock" href={backInStockLink} target="_blank" rel="noreferrer">
+                TELL ME ON WHATSAPP WHEN IT&apos;S BACK <ArrowUpRight size={15} />
+              </a>
+            )}
             {added && (
               <p className="pd-added">
                 <Check size={14} /> Added to your GADGETÉ bag.

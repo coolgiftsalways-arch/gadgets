@@ -447,6 +447,64 @@
      border: 1px solid var(--pd-blue);
 }
 
+/* Stock left / out of stock */
+.pd-stock {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     margin: 4px 0 14px;
+     color: #1d7a3a;
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: .1em;
+}
+
+.pd-stock-dot {
+     width: 8px;
+     height: 8px;
+     border-radius: 50%;
+     background: currentColor;
+}
+
+.pd-stock.low {
+     color: #b8620c;
+}
+
+.pd-stock.low .pd-stock-dot {
+     animation: pd-stock-pulse 1.4s ease-in-out infinite;
+}
+
+.pd-stock.out {
+     color: var(--pd-black);
+}
+
+@keyframes pd-stock-pulse {
+     50% { opacity: .35; }
+}
+
+/* Out of stock: buttons still answer a tap (with a message) but look switched off */
+.pd-actions.is-sold-out button {
+     opacity: .45;
+     cursor: not-allowed;
+}
+
+.pd-actions.is-sold-out button:hover {
+     transform: none;
+}
+
+.pd-back-in-stock {
+     display: inline-flex;
+     align-items: center;
+     gap: 6px;
+     margin-top: 12px;
+     color: var(--pd-blue);
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: .08em;
+     text-decoration: underline;
+     text-underline-offset: 3px;
+}
+
 .pd-added {
      display: flex;
      align-items: center;

@@ -32,6 +32,9 @@ import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { apiRequest } from "../api/api";
 import "../Style/Shop.css";
+
+// "Only N left" shows at this stock level or below.
+const LOW_STOCK = 5;
 import { showToast } from "../components/Toast";
 
 // ==========================================
@@ -420,7 +423,12 @@ export default function Shop() {
   // ADD TO CART
   // ==========================================
 
+  // Returns true when the product went into the cart.
   const addToCart = (product) => {
+    if (product.inStock === false) {
+      showToast(`${product.name} is out of stock right now.`, { error: true });
+      return false;
+    }
     try {
       const existingCart = JSON.parse(
         localStorage.getItem("gadgete_cart") || "[]"
@@ -429,6 +437,13 @@ export default function Shop() {
       const existingProduct = existingCart.find(
         (item) => String(item.id) === String(product.id)
       );
+
+      const stock = Number(product.stock);
+      const inCart = Number(existingProduct?.quantity) || 0;
+      if (Number.isFinite(stock) && stock > 0 && inCart + 1 > stock) {
+        showToast(`Only ${stock} in stock — you already have ${inCart} in your cart.`, { error: true, link: "/cart", linkText: "VIEW CART" });
+        return false;
+      }
 
       const updatedCart = existingProduct
         ? existingCart.map((item) =>
@@ -459,9 +474,11 @@ export default function Shop() {
       );
 
       showToast(`${product.name} added to your cart`, { link: "/cart", linkText: "VIEW CART" });
+      return true;
     } catch (error) {
       console.error("Cart error:", error);
       showToast("Couldn't add this product to your cart. Please try again.", { error: true });
+      return false;
     }
   };
 
@@ -471,8 +488,7 @@ export default function Shop() {
 
   // Straight to the checkout form.
   const buyNow = (product) => {
-    addToCart(product);
-    navigate("/checkout");
+    if (addToCart(product)) navigate("/checkout");
   };
 
   // ==========================================
@@ -900,9 +916,13 @@ export default function Shop() {
 
                       <div className="shop-product-stock">
                         {product.inStock ? (
-                          <span>
+                          <span className={Number(product.stock) <= LOW_STOCK ? "shop-stock-low" : "shop-stock-in"}>
                             <span className="shop-stock-dot" />
-                            IN STOCK
+                            {Number(product.stock) > 0
+                              ? Number(product.stock) <= LOW_STOCK
+                                ? `ONLY ${product.stock} LEFT — HURRY!`
+                                : `IN STOCK · ${product.stock} LEFT`
+                              : "IN STOCK"}
                           </span>
                         ) : (
                           <span className="shop-out-of-stock">
@@ -917,8 +937,8 @@ export default function Shop() {
 
                         <button
                           type="button"
-                          className="shop-add-button"
-                          disabled={!product.inStock}
+                          className={`shop-add-button ${product.inStock ? "" : "is-sold-out"}`}
+                          aria-disabled={!product.inStock}
                           onClick={() => addToCart(product)}
                         >
                           <Plus size={14} />
@@ -927,8 +947,8 @@ export default function Shop() {
 
                         <button
                           type="button"
-                          className="shop-buy-button"
-                          disabled={!product.inStock}
+                          className={`shop-buy-button ${product.inStock ? "" : "is-sold-out"}`}
+                          aria-disabled={!product.inStock}
                           onClick={() => buyNow(product)}
                         >
                           BUY NOW
