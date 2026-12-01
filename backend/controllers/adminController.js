@@ -267,7 +267,12 @@ export function system(req, res) {
         delivery: deliveryFor("upi"),
         paymentWindowMinutes: store.paymentWindowMinutes,
       },
-      cod: { enabled: store.codEnabled, delivery: deliveryFor("cod") },
+      cod: {
+        enabled: store.codEnabled,
+        discountPercent: store.codDiscountPercent,
+        advance: store.codAdvance,
+        delivery: deliveryFor("cod"),
+      },
     },
     email: {
       enabled: isSmtpConfigured(),

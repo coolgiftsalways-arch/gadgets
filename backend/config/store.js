@@ -130,7 +130,7 @@ export function deliveryFor(method) {
 }
 
 // All amounts are whole rupees. A coupon comes off the subtotal first, then
-// UPI orders get their discount on what is left. The total can never drop
+// the payment-method discount (UPI_DISCOUNT_PERCENT or COD_DISCOUNT_PERCENT) on what is left. The total can never drop
 // below ₹1 (Razorpay's minimum charge).
 // COD advance: paid online to confirm a COD order (needs Razorpay).
 export const codAdvanceFor = (total) =>
@@ -142,7 +142,8 @@ export const advancePaid = (order) =>
 export const amountDue = (order) => Math.max(0, (order?.total || 0) - advancePaid(order));
 
 export function priceOrder(subtotal, method, couponDiscount = 0) {
-  const discountPercent = method === "upi" ? env.store.upiDiscountPercent : 0;
+  const discountPercent =
+    method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
   const shippingFee = shippingFor(subtotal);
 
   const coupon = Math.max(0, Math.min(couponDiscount, subtotal + shippingFee - 1));
@@ -225,7 +226,8 @@ export function publicStoreConfig() {
       },
       cod: {
         enabled: isCodAvailable(),
-        discountPercent: 0,
+        discountPercent: env.store.codDiscountPercent,
+        advance: codAdvanceFor(Infinity), // ₹ paid online to confirm a COD order (0 = none)
         delivery: deliveryFor("cod"),
       },
     },

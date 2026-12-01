@@ -89,6 +89,8 @@ export const env = {
     // Optional: COD orders pay this much online first (to confirm the order), the rest
     // in cash on delivery. 0 (the default) = no advance — customers just place the order.
     codAdvance: clamp(int("COD_ADVANCE", 0), 0, 100000),
+    // Optional: % off Cash on Delivery orders (UPI orders get UPI_DISCOUNT_PERCENT instead).
+    codDiscountPercent: clamp(int("COD_DISCOUNT_PERCENT", 0), 0, 90),
     upiDelivery: {
       minDays: clamp(int("UPI_DELIVERY_MIN_DAYS", 3), 0, 60),
       maxDays: clamp(int("UPI_DELIVERY_MAX_DAYS", 5), 0, 90),

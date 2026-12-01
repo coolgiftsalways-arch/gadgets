@@ -693,7 +693,7 @@ function OrderDrawer({ id, onClose, onChanged }) {
             <section className="gad-order-total-breakdown">
               <div><span>Subtotal</span><strong>{money(order.subtotal)}</strong></div>
               {order.couponDiscount > 0 && <div><span>Coupon {order.coupon?.code}</span><strong>−{money(order.couponDiscount)}</strong></div>}
-              {order.discount > 0 && <div><span>UPI discount</span><strong>−{money(order.discount)}</strong></div>}
+              {order.discount > 0 && <div><span>{order.payment?.method === "cod" ? "COD" : "UPI"} discount{order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}</span><strong>−{money(order.discount)}</strong></div>}
               <div><span>Shipping</span><strong>{order.shippingFee ? money(order.shippingFee) : "FREE"}</strong></div>
               <div className="grand-total"><span>ORDER TOTAL</span><strong>{money(order.total)}</strong></div>
             </section>

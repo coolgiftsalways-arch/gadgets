@@ -297,7 +297,8 @@ async function existingCheckout(checkoutKey) {
 function describeOrder(order) {
   const list = order.items.map((item) => `${item.name} x${item.quantity}`).join(", ");
   if (order.payment.method === "cod") {
-    return `${env.store.name} order ${order.orderNumber} — COD advance (rest ₹${(order.total - order.payment.advance).toLocaleString("en-IN")} on delivery) — ${list}`;
+    const codNote = order.discount > 0 ? `, ${order.payment.discountPercent}% COD discount applied` : "";
+    return `${env.store.name} order ${order.orderNumber} — COD advance (rest ₹${(order.total - order.payment.advance).toLocaleString("en-IN")} on delivery${codNote}) — ${list}`;
   }
   const note = order.discount > 0 ? ` (${order.payment.discountPercent}% UPI discount applied)` : "";
   return `${env.store.name} order ${order.orderNumber} — ${list}${note}`;

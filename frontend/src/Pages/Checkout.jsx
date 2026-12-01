@@ -495,7 +495,7 @@ const Checkout = () => {
             )}
             {option?.discount > 0 && (
               <div className="ge-checkout-summary-row">
-                <span>UPI discount ({option.discountPercent}%)</span>
+                <span>{paymentMethod === "cod" ? "COD" : "UPI"} discount ({option.discountPercent}%)</span>
                 <strong className="ge-free-shipping">
                   −{formatPrice(option.discount)}
                 </strong>
@@ -630,10 +630,13 @@ const Checkout = () => {
                 <span className="ge-custom-radio" />
                 <Banknote size={30} />
                 <span className="ge-payment-option-text">
-                  <strong>Cash on Delivery (COD)</strong>
+                  <strong>
+                    Cash on Delivery (COD)
+                    {quote.options.cod.discountPercent > 0 && ` — SAVE ${quote.options.cod.discountPercent}%`}
+                  </strong>
                   <small>
                     {quote.options.cod.advance > 0
-                      ? `Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
+                      ? `${formatPrice(quote.options.cod.total)} · Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
                       : `${formatPrice(quote.options.cod.total)} · Pay in cash when your order is delivered`}
                   </small>
                 </span>
@@ -811,6 +814,13 @@ function UpiPayment({ order, onCancel }) {
           >
             Pay <strong>{formatPrice(payNow)}</strong> now to confirm your Cash
             on Delivery order.
+            {order.discount > 0 && (
+              <>
+                <br />
+                🎉 <strong>{order.discountPercent}% COD discount</strong> applied — you save{" "}
+                <strong>{formatPrice(order.discount)}</strong>.
+              </>
+            )}
             <br />
             The remaining <strong>{formatPrice(order.payOnDelivery)}</strong> is
             paid in cash on delivery.
