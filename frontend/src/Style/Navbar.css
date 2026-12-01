@@ -1,50 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-
-/* =========================================
-   GADGETÉ — EDITORIAL NAVBAR
-========================================= */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
      --ge-blue: #477da4;
-     --ge-blue-dark: #244e6d;
+     --ge-blue-dark: #164e74;
      --ge-black: #171714;
      --ge-white: #fffdf4;
      --ge-yellow: #e7ed76;
+     --ge-nav-height: 86px;
+     --ge-top-height: 30px;
 }
 
-/* =========================================
-   MAIN HEADER
-========================================= */
+.ge-navbar,
+.ge-navbar *,
+.ge-mobile-overlay,
+.ge-mobile-overlay * {
+     box-sizing: border-box;
+}
 
 .ge-navbar {
+     position: sticky;
+     top: 0;
+     z-index: 9999;
      width: 100%;
-     position: relative;
-     z-index: 999;
-
-     background: var(--ge-blue);
      color: var(--ge-white);
-
-     font-family: "Space Grotesk", sans-serif;
-
+     background: var(--ge-blue);
      border-bottom: 2px solid var(--ge-black);
-     overflow: visible;
+     box-shadow: 0 8px 25px rgba(0, 0, 0, .12);
+     font-family: "Space Grotesk", sans-serif;
 }
 
-/* GRAIN TEXTURE */
-
 .ge-navbar::before {
-     content: "";
-
      position: absolute;
      inset: 0;
-
-     pointer-events: none;
      z-index: 0;
-
-     opacity: 0.16;
-
+     content: "";
+     opacity: .12;
+     pointer-events: none;
      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E");
-
      background-size: 150px;
 }
 
@@ -53,30 +45,34 @@
      z-index: 1;
 }
 
-/* =========================================
-   TOP ANNOUNCEMENT
-========================================= */
-
-.ge-top-strip {
-     min-height: 29px;
-     padding: 7px 5%;
-
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-
-     background: var(--ge-black);
-     color: var(--ge-white);
-
-     font-size: 9px;
-     font-weight: 700;
-     letter-spacing: 1.5px;
+.ge-navbar button,
+.ge-navbar input {
+     font: inherit;
 }
 
-/* Prepaid offer campaign */
+/* Announcement strip */
+.ge-top-strip {
+     min-height: var(--ge-top-height);
+     padding: 7px 5%;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 14px;
+     color: var(--ge-white);
+     background: var(--ge-black);
+     font-size: 9px;
+     font-weight: 700;
+     letter-spacing: 1.2px;
+}
+
 .ge-top-strip-offer {
-     background: var(--ge-yellow);
      color: var(--ge-black);
+     background: var(--ge-yellow);
+}
+
+.ge-top-message {
+     min-width: 0;
+     line-height: 1.4;
 }
 
 .ge-top-offer {
@@ -88,76 +84,61 @@
      text-decoration: underline;
 }
 
-.ge-top-strip-offer .ge-live-dot {
-     background: var(--ge-black);
-}
-
 .ge-top-right {
      display: flex;
+     flex: 0 0 auto;
      align-items: center;
-     gap: 9px;
+     gap: 8px;
+     white-space: nowrap;
 }
 
 .ge-live-dot {
      width: 7px;
      height: 7px;
-
-     background: var(--ge-yellow);
+     flex: 0 0 7px;
      border-radius: 50%;
+     background: var(--ge-yellow);
+     animation: ge-pulse 1.5s ease-in-out infinite;
+}
 
-     animation: ge-pulse 1.5s infinite;
+.ge-top-strip-offer .ge-live-dot {
+     background: var(--ge-black);
 }
 
 @keyframes ge-pulse {
      50% {
-          opacity: 0.3;
-          transform: scale(0.7);
+          opacity: .35;
+          transform: scale(.72);
      }
 }
 
-/* =========================================
-   MAIN NAVIGATION
-========================================= */
-
+/* Main navigation */
 .ge-nav-main {
-     min-height: 86px;
+     min-height: var(--ge-nav-height);
      padding: 0 5%;
-
      display: flex;
-     justify-content: space-between;
      align-items: center;
-     gap: 30px;
+     justify-content: space-between;
+     gap: clamp(14px, 2.5vw, 34px);
 }
 
-/* =========================================
-   LOGO
-========================================= */
-
 .ge-logo {
+     min-width: max-content;
      display: inline-flex;
+     flex-direction: column;
      align-items: flex-start;
-
      color: var(--ge-white);
      text-decoration: none;
-
      font-family: "Anton", sans-serif;
      font-size: clamp(34px, 4vw, 49px);
      letter-spacing: -2px;
-     line-height: 1;
-
+     line-height: .95;
      white-space: nowrap;
-
-     animation: ge-logo-enter 0.85s cubic-bezier(.16, 1, .3, 1) both;
-
-     transition: transform 0.3s ease;
+     transition: transform .25s ease;
 }
 
 .ge-logo:hover {
-     transform: rotate(-3deg) scale(1.04);
-}
-
-.ge-logo {
-     flex-direction: column;
+     transform: translateY(-2px);
 }
 
 .ge-logo-word {
@@ -169,356 +150,496 @@
      color: var(--ge-yellow);
 }
 
-.ge-logo-by {
-     margin-top: 3px;
-     font-family: "Space Grotesk", sans-serif;
-     font-size: clamp(9px, 0.9vw, 11px);
-     font-weight: 700;
-     letter-spacing: 1.5px;
-     line-height: 1;
-     text-transform: uppercase;
-     opacity: 0.85;
-}
-
 .ge-logo sup {
+     margin: 2px 0 0 3px;
      font-family: "Space Grotesk", sans-serif;
      font-size: 10px;
-     margin: 2px 0 0 3px;
+     letter-spacing: 0;
 }
 
-/* =========================================
-   DESKTOP LINKS
-========================================= */
+.ge-logo-by {
+     margin-top: 5px;
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 10px;
+     font-weight: 700;
+     letter-spacing: 1.35px;
+     line-height: 1;
+     text-transform: uppercase;
+     opacity: .9;
+}
 
 .ge-nav-links {
+     min-width: 0;
      display: flex;
-     justify-content: center;
      align-items: center;
-
-     gap: clamp(15px, 2.5vw, 34px);
+     justify-content: center;
+     gap: clamp(12px, 2.1vw, 30px);
 }
 
 .ge-nav-link {
-     position: relative;
-
-     display: flex;
+     display: inline-flex;
      align-items: center;
-     gap: 5px;
-
+     gap: 6px;
      padding: 12px 0;
-
-     color: rgba(255, 255, 255, 0.85);
+     color: rgba(255, 255, 255, .9);
      text-decoration: none;
-
      font-size: 10px;
      font-weight: 700;
-     letter-spacing: 1px;
-
-     transition: color 0.3s ease;
-
-     opacity: 0;
-     animation: ge-nav-enter 0.65s cubic-bezier(.16, 1, .3, 1) both;
-}
-
-.ge-nav-link:nth-child(1) {
-     animation-delay: 0.15s;
-}
-
-.ge-nav-link:nth-child(2) {
-     animation-delay: 0.25s;
-}
-
-.ge-nav-link:nth-child(3) {
-     animation-delay: 0.35s;
-}
-
-.ge-nav-link:nth-child(4) {
-     animation-delay: 0.45s;
-}
-
-.ge-nav-link:nth-child(5) {
-     animation-delay: 0.55s;
+     letter-spacing: .8px;
+     white-space: nowrap;
+     transition: color .2s ease;
 }
 
 .ge-link-number {
-     font-size: 8px;
      color: var(--ge-yellow);
-     margin-right: 3px;
+     font-size: 8px;
 }
-
-.ge-link-text {
-     position: relative;
-}
-
-/* ARROW HIDDEN BY DEFAULT */
 
 .ge-link-arrow {
      opacity: 0;
-
-     transform: translate(-5px, 5px);
-
-     transition:
-          opacity 0.3s ease,
-          transform 0.3s cubic-bezier(.2, .8, .2, 1);
+     transform: translate(-4px, 4px);
+     transition: opacity .2s ease, transform .2s ease;
 }
 
-/* SHOW ARROW ONLY ON HOVER */
+.ge-nav-link:hover,
+.ge-nav-link.active {
+     color: var(--ge-yellow);
+}
 
 .ge-nav-link:hover .ge-link-arrow {
      opacity: 1;
      transform: translate(0, 0);
 }
 
-/* ACTIVE LINK */
-
-.ge-nav-link.active {
-     color: var(--ge-yellow);
-}
-
-/* ACTIVE LINK DOES NOT SHOW ARROW AUTOMATICALLY */
-
-.ge-nav-link.active .ge-link-arrow {
-     opacity: 0;
-}
-
-.ge-nav-link.active:hover .ge-link-arrow {
-     opacity: 1;
-     transform: translate(0, 0);
-}
-
-/* =========================================
-   RIGHT ACTIONS
-========================================= */
-
 .ge-nav-actions {
+     flex: 0 0 auto;
      display: flex;
      align-items: center;
-     gap: 12px;
-
-     animation: ge-nav-enter 0.7s 0.5s both;
+     gap: 10px;
 }
 
 .ge-icon-button {
-     width: 40px;
-     height: 40px;
-
      position: relative;
-
-     display: flex;
-     justify-content: center;
+     width: 42px;
+     height: 42px;
+     display: inline-flex;
      align-items: center;
-
-     background: transparent;
-
+     justify-content: center;
      color: var(--ge-white);
-     border: 1px solid rgba(255, 255, 255, 0.6);
-
-     cursor: pointer;
+     background: transparent;
+     border: 1px solid rgba(255, 255, 255, .65);
      text-decoration: none;
-
-     transition: all 0.25s ease;
+     cursor: pointer;
+     transition: color .2s ease, background .2s ease, border-color .2s ease;
 }
 
 .ge-icon-button:hover,
 .ge-icon-button.selected {
-     background: var(--ge-yellow);
      color: var(--ge-black);
+     background: var(--ge-yellow);
      border-color: var(--ge-yellow);
+}
 
-     transform: rotate(-5deg);
+.ge-bag-button {
+     margin-right: 5px;
 }
 
 .ge-bag-count {
      position: absolute;
      top: -8px;
      right: -8px;
-
-     width: 18px;
-     height: 18px;
-
+     min-width: 19px;
+     height: 19px;
+     padding: 0 5px;
      display: flex;
-     justify-content: center;
      align-items: center;
-
-     border-radius: 50%;
-
-     background: var(--ge-yellow);
+     justify-content: center;
+     border-radius: 50px;
      color: var(--ge-black);
-
+     background: var(--ge-yellow);
      font-size: 9px;
      font-weight: 700;
+     line-height: 1;
 }
 
-/* MOBILE BUTTON */
-
 .ge-menu-toggle {
+     width: 42px;
+     height: 42px;
      display: none;
-
-     width: 40px;
-     height: 40px;
-
-     justify-content: center;
      align-items: center;
-
-     background: var(--ge-yellow);
+     justify-content: center;
      color: var(--ge-black);
-
+     background: var(--ge-yellow);
      border: 1px solid var(--ge-black);
      cursor: pointer;
 }
 
-/* =========================================
-   SEARCH PANEL
-========================================= */
-
+/* Search panel */
 .ge-search-panel {
+     position: absolute;
+     top: 100%;
+     left: 0;
+     z-index: 20;
+     width: 100%;
      display: grid;
      grid-template-rows: 0fr;
-
-     background: var(--ge-black);
      overflow: hidden;
-
-     transition: grid-template-rows 0.35s ease;
+     color: var(--ge-white);
+     background: var(--ge-black);
+     opacity: 0;
+     visibility: hidden;
+     transition: grid-template-rows .28s ease, opacity .2s ease, visibility .2s ease;
 }
 
 .ge-search-panel.open {
      grid-template-rows: 1fr;
+     opacity: 1;
+     visibility: visible;
 }
 
 .ge-search-panel form {
      min-height: 0;
-     overflow: hidden;
-
+     padding: 0 5%;
      display: flex;
      align-items: center;
-     gap: 18px;
-
-     padding: 0 5%;
-
-     transition: padding 0.35s ease;
+     gap: 16px;
+     overflow: hidden;
+     transition: padding .28s ease;
 }
 
 .ge-search-panel.open form {
-     padding-top: 20px;
-     padding-bottom: 20px;
+     padding-top: 18px;
+     padding-bottom: 18px;
 }
 
 .ge-search-panel input {
      flex: 1;
      min-width: 0;
-
+     padding: 10px 0;
+     color: #fff;
      background: transparent;
-     border: none;
-     outline: none;
-
-     color: white;
-
+     border: 0;
+     outline: 0;
      font-family: "Anton", sans-serif;
-     font-size: clamp(16px, 3vw, 25px);
-     letter-spacing: 1px;
+     font-size: clamp(16px, 2.5vw, 24px);
+     letter-spacing: .8px;
 }
 
 .ge-search-panel input::placeholder {
-     color: rgba(255, 255, 255, 0.5);
+     color: rgba(255, 255, 255, .55);
 }
 
 .ge-search-panel button {
-     display: flex;
+     min-height: 42px;
+     padding: 0 16px;
+     display: inline-flex;
      align-items: center;
+     justify-content: center;
      gap: 8px;
-
-     padding: 12px 18px;
-
-     background: var(--ge-yellow);
      color: var(--ge-black);
-
-     border: none;
-
+     background: var(--ge-yellow);
+     border: 0;
      font-size: 10px;
      font-weight: 700;
-     letter-spacing: 1px;
-
+     letter-spacing: .8px;
      cursor: pointer;
 }
 
-/* =========================================
-   MOBILE MENU
-========================================= */
-
-.ge-mobile-menu {
-     display: none;
+.ge-search-panel button:disabled {
+     cursor: not-allowed;
+     opacity: .5;
 }
 
-/* =========================================
-   ENTRANCE ANIMATIONS
-========================================= */
+/* Full-viewport mobile menu rendered directly under document.body */
+.ge-mobile-overlay {
+     position: fixed;
+     inset: 0;
+     z-index: 2147483000;
+     width: 100%;
+     height: 100vh;
+     height: 100dvh;
+     display: flex;
+     flex-direction: column;
+     overflow: hidden;
+     color: var(--ge-white);
+     background: var(--ge-blue-dark);
+     font-family: "Space Grotesk", sans-serif;
+     isolation: isolate;
+     padding-bottom: env(safe-area-inset-bottom);
+     animation: ge-overlay-in .22s ease both;
+}
 
-@keyframes ge-logo-enter {
+@keyframes ge-overlay-in {
      from {
-          opacity: 0;
-          transform: translateY(-25px) rotate(-8deg);
+          opacity: .75;
      }
 
      to {
           opacity: 1;
-          transform: translateY(0) rotate(0);
      }
 }
 
-@keyframes ge-nav-enter {
-     from {
-          opacity: 0;
-          transform: translateY(-15px);
-     }
-
-     to {
-          opacity: 1;
-          transform: translateY(0);
-     }
+.ge-overlay-top-strip {
+     min-height: 42px;
+     padding: 7px 4%;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 8px;
+     color: var(--ge-black);
+     background: var(--ge-yellow);
+     font-size: 8px;
+     font-weight: 700;
+     letter-spacing: .5px;
 }
 
-/* =========================================
-   TABLET
-========================================= */
+.ge-overlay-offer-text {
+     min-width: 0;
+     max-width: 78%;
+     line-height: 1.35;
+}
 
+.ge-overlay-online {
+     flex: 0 0 auto;
+     display: inline-flex;
+     align-items: center;
+     gap: 5px;
+     font-size: 7px;
+     white-space: nowrap;
+}
+
+.ge-overlay-online i {
+     width: 7px;
+     height: 7px;
+     display: inline-block;
+     border-radius: 50%;
+     background: var(--ge-black);
+}
+
+.ge-overlay-nav-bar {
+     min-height: 74px;
+     padding: 0 4%;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 10px;
+     background: var(--ge-blue);
+     border-bottom: 2px solid var(--ge-black);
+}
+
+.ge-overlay-close,
+.ge-overlay-icon {
+     position: relative;
+     width: 39px;
+     height: 39px;
+     flex: 0 0 39px;
+     display: inline-flex;
+     align-items: center;
+     justify-content: center;
+     color: var(--ge-white);
+     background: transparent;
+     border: 1px solid rgba(255, 255, 255, .55);
+     cursor: pointer;
+}
+
+.ge-overlay-close {
+     color: var(--ge-black);
+     background: var(--ge-yellow);
+     border-color: var(--ge-black);
+}
+
+.ge-overlay-logo {
+     min-width: 0;
+     margin-right: auto;
+     margin-left: 8px;
+     font-size: clamp(30px, 8vw, 38px);
+}
+
+.ge-overlay-logo .ge-logo-by {
+     font-size: 8px;
+     letter-spacing: 1px;
+}
+
+.ge-overlay-actions {
+     display: flex;
+     align-items: center;
+     gap: 7px;
+}
+
+.ge-overlay-cart {
+     color: var(--ge-white);
+     text-decoration: none;
+}
+
+.ge-overlay-cart span {
+     position: absolute;
+     top: -7px;
+     right: -7px;
+     min-width: 18px;
+     height: 18px;
+     padding: 0 4px;
+     display: grid;
+     place-items: center;
+     border-radius: 50%;
+     color: var(--ge-black);
+     background: var(--ge-yellow);
+     font-size: 9px;
+     font-weight: 700;
+}
+
+.ge-mobile-menu-content {
+     width: 100%;
+     max-width: 720px;
+     min-height: 0;
+     flex: 1;
+     margin: 0 auto;
+     padding: 25px 6% max(22px, env(safe-area-inset-bottom));
+     display: flex;
+     flex-direction: column;
+     overflow-y: auto;
+     overscroll-behavior: contain;
+     -webkit-overflow-scrolling: touch;
+}
+
+.ge-mobile-menu-heading {
+     padding: 4px 0 18px;
+     display: flex;
+     justify-content: space-between;
+     gap: 12px;
+     border-bottom: 1px solid rgba(255, 255, 255, .35);
+     font-size: 9px;
+     font-weight: 700;
+     letter-spacing: 1.2px;
+}
+
+.ge-mobile-menu-content nav {
+     margin-top: 8px;
+}
+
+.ge-mobile-link {
+     min-height: clamp(66px, 10vh, 86px);
+     padding: 8px;
+     display: flex;
+     align-items: center;
+     gap: 16px;
+     color: var(--ge-white);
+     border-bottom: 1px solid rgba(255, 255, 255, .3);
+     text-decoration: none;
+     font-family: "Anton", sans-serif;
+     font-size: clamp(28px, 7vw, 42px);
+     letter-spacing: .5px;
+     transition: color .2s ease, padding .2s ease, background .2s ease;
+}
+
+.ge-mobile-number {
+     min-width: 28px;
+     color: var(--ge-yellow);
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 12px;
+     font-weight: 700;
+}
+
+.ge-mobile-link>svg {
+     margin-left: auto;
+     flex: 0 0 auto;
+     transition: transform .2s ease;
+}
+
+.ge-mobile-link:hover,
+.ge-mobile-link.active {
+     padding-right: 14px;
+     padding-left: 14px;
+     color: var(--ge-black);
+     background: var(--ge-yellow);
+}
+
+.ge-mobile-link:hover .ge-mobile-number,
+.ge-mobile-link.active .ge-mobile-number {
+     color: var(--ge-black);
+}
+
+.ge-mobile-link:hover>svg,
+.ge-mobile-link.active>svg {
+     transform: translateX(4px);
+}
+
+.ge-mobile-bottom {
+     margin-top: auto;
+     padding-top: 28px;
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+     gap: 12px;
+     font-size: 10px;
+     font-weight: 700;
+     letter-spacing: 1px;
+}
+
+.ge-mobile-bottom b,
+.ge-mobile-bottom svg {
+     color: var(--ge-yellow);
+}
+
+.ge-mobile-bottom svg {
+     flex: 0 0 auto;
+}
+
+/* Tablet */
 @media (max-width: 1050px) {
-
      .ge-nav-main {
-          gap: 20px;
+          gap: 18px;
      }
 
      .ge-nav-links {
-          gap: 14px;
+          gap: 12px;
      }
 
      .ge-nav-link {
           font-size: 9px;
      }
+
+     .ge-logo {
+          font-size: 38px;
+     }
 }
 
-/* =========================================
-   MOBILE
-========================================= */
-
+/* Mobile */
 @media (max-width: 800px) {
+     :root {
+          --ge-nav-height: 72px;
+          --ge-top-height: 42px;
+     }
 
      .ge-top-strip {
-          padding: 8px 5%;
+          min-height: var(--ge-top-height);
+          padding: 7px 4%;
+          gap: 8px;
           font-size: 8px;
+          letter-spacing: .55px;
      }
 
      .ge-top-message {
-          max-width: 65%;
-          line-height: 1.4;
+          max-width: 72%;
+     }
+
+     .ge-top-right {
+          gap: 5px;
+          font-size: 7px;
      }
 
      .ge-nav-main {
-          min-height: 72px;
-          padding: 0 5%;
+          min-height: var(--ge-nav-height);
+          padding: 0 4%;
+          gap: 10px;
      }
 
      .ge-logo {
-          font-size: 39px;
+          font-size: clamp(30px, 8vw, 38px);
+     }
+
+     .ge-logo-by {
+          font-size: 8px;
+          letter-spacing: 1px;
      }
 
      .ge-nav-links {
@@ -526,254 +647,69 @@
      }
 
      .ge-nav-actions {
-          gap: 9px;
-     }
-
-     .ge-icon-button {
-          width: 36px;
-          height: 36px;
-     }
-
-     .ge-menu-toggle {
-          display: flex;
-     }
-
-     /* MOBILE MENU */
-
-     .ge-mobile-menu {
-          position: absolute;
-
-          display: block;
-
-          top: 100%;
-          left: 0;
-
-          width: 100%;
-          height: calc(100dvh - 102px);
-
-          padding: 30px 6% 25px;
-
-          background: var(--ge-blue-dark);
-
-          border-top: 2px solid var(--ge-black);
-
-          /* Hidden menu stays in place (fades/slides down) so it never
-             widens the page and causes sideways scrolling on phones. */
-          transform: translateY(-12px);
-          opacity: 0;
-          visibility: hidden;
-          pointer-events: none;
-          overflow-y: auto;
-
-          transition:
-               transform 0.35s cubic-bezier(.77, 0, .18, 1),
-               opacity 0.35s ease,
-               visibility 0.35s;
-
-          overflow-y: auto;
-          z-index: 1000;
-     }
-
-     .ge-mobile-menu.open {
-          transform: translateY(0);
-          opacity: 1;
-          visibility: visible;
-          pointer-events: auto;
-     }
-
-     .ge-mobile-menu-heading {
-          display: flex;
-          justify-content: space-between;
-
-          padding-bottom: 22px;
-
-          border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-
-          font-size: 9px;
-          letter-spacing: 1.5px;
-          font-weight: 700;
-     }
-
-     .ge-mobile-menu nav {
-          margin-top: 15px;
-     }
-
-     .ge-mobile-link {
-          min-height: 75px;
-
-          display: flex;
-          align-items: center;
-          gap: 15px;
-
-          color: var(--ge-white);
-          text-decoration: none;
-
-          border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-
-          font-family: "Anton", sans-serif;
-          font-size: clamp(28px, 8vw, 43px);
-          letter-spacing: 1px;
-
-          transition: all 0.25s ease;
-     }
-
-     .ge-mobile-link:hover,
-     .ge-mobile-link.active {
-          color: var(--ge-yellow);
-          padding-left: 10px;
-     }
-
-     .ge-mobile-number {
-          font-family: "Space Grotesk", sans-serif;
-          font-size: 10px;
-          color: var(--ge-yellow);
-     }
-
-     .ge-mobile-link svg {
-          margin-left: auto;
-     }
-
-     .ge-mobile-bottom {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-
-          margin-top: 35px;
-
-          font-size: 9px;
-          letter-spacing: 1.3px;
-          font-weight: 700;
-     }
-
-     .ge-mobile-bottom svg {
-          color: var(--ge-yellow);
-     }
-}
-
-/* =========================================
-   SMALL MOBILE
-========================================= */
-
-@media (max-width: 480px) {
-
-     .ge-top-strip {
-          min-height: 28px;
-          font-size: 7px;
-          letter-spacing: 0.8px;
-     }
-
-     .ge-top-right {
-          gap: 5px;
-     }
-
-     .ge-nav-main {
-          min-height: 66px;
-     }
-
-     .ge-logo {
-          font-size: 35px;
-     }
-
-     .ge-nav-actions {
           gap: 7px;
      }
 
      .ge-icon-button {
-          width: 33px;
-          height: 33px;
+          width: 38px;
+          height: 38px;
      }
 
-     .ge-icon-button svg {
-          width: 17px;
+     .ge-menu-toggle {
+          width: 40px;
+          height: 40px;
+          display: inline-flex;
+     }
+}
+
+@media (max-width: 420px) {
+     :root {
+          --ge-nav-height: 66px;
+          --ge-top-height: 48px;
+     }
+
+     .ge-top-strip {
+          padding: 6px 3%;
+          font-size: 7px;
+          letter-spacing: .25px;
+     }
+
+     .ge-top-message {
+          max-width: 68%;
+          line-height: 1.35;
+     }
+
+     .ge-top-right {
+          gap: 4px;
+          font-size: 6px;
+     }
+
+     .ge-est {
+          display: none;
+     }
+
+     .ge-nav-actions {
+          gap: 6px;
+     }
+
+     .ge-icon-button {
+          width: 34px;
+          height: 34px;
      }
 
      .ge-menu-toggle {
           width: 37px;
           height: 37px;
      }
-
-     .ge-search-panel form {
-          gap: 10px;
-     }
-
-     .ge-search-panel button {
-          padding: 11px;
-          font-size: 9px;
-     }
-
-     .ge-mobile-menu {
-          height: calc(100dvh - 94px);
-     }
 }
-
-/* =========================================
-   REDUCED MOTION
-========================================= */
 
 @media (prefers-reduced-motion: reduce) {
 
      .ge-navbar *,
+     .ge-mobile-overlay *,
      .ge-navbar *::before,
-     .ge-navbar *::after {
-          animation-duration: 0.01ms !important;
-          transition-duration: 0.01ms !important;
+     .ge-mobile-overlay *::before {
+          animation-duration: .01ms !important;
+          transition-duration: .01ms !important;
      }
-}
-
-.ge-navbar {
-     width: 100%;
-     position: sticky;
-     top: 0;
-     left: 0;
-     z-index: 9999;
-
-     background: var(--ge-blue);
-     color: var(--ge-white);
-
-     font-family: "Space Grotesk", sans-serif;
-
-     border-bottom: 2px solid var(--ge-black);
-     overflow: visible;
-
-     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
-}
-
-/* =====================================
-   LIVE SHOPPING BAG COUNTER
-===================================== */
-
-.ge-bag-button {
-     position: relative;
-}
-
-.ge-bag-count {
-     position: absolute;
-     top: -8px;
-     right: -8px;
-
-     min-width: 19px;
-     height: 19px;
-     padding: 0 5px;
-
-     display: flex;
-     align-items: center;
-     justify-content: center;
-
-     border-radius: 50px;
-
-     background: var(--ge-yellow);
-     color: var(--ge-black);
-
-     font-size: 9px;
-     font-weight: 700;
-
-     line-height: 1;
-     z-index: 5;
-
-     transition: background 0.2s ease;
-}
-
-.ge-bag-count.has-items {
-     background: var(--ge-yellow);
-     color: var(--ge-black);
 }

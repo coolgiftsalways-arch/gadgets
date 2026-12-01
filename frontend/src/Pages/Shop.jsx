@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useLayoutEffect,
@@ -26,6 +25,10 @@ import {
   Home,
   RefreshCw,
   AlertCircle,
+  Heart,
+  Play,
+  ShoppingCart,
+  Star,
 } from "lucide-react";
 
 import { Link, useNavigate } from "react-router-dom";
@@ -111,7 +114,10 @@ const filtersFromUrl = () => {
   const category = params.get("category");
   const search = params.get("q");
   if (!category && !search) return null;
-  return { category: category ? category.toUpperCase() : "ALL PRODUCTS", search: search || "" };
+  return {
+    category: category ? category.toUpperCase() : "ALL PRODUCTS",
+    search: search || "",
+  };
 };
 
 const readFilters = () => {
@@ -131,10 +137,13 @@ export default function Shop() {
   const savedFilters = useRef(filtersFromUrl() || readFilters()).current;
 
   const [products, setProducts] = useState(cachedProducts || []);
-  const [activeCategory, setActiveCategory] = useState(savedFilters.category || "ALL PRODUCTS");
+  const [activeCategory, setActiveCategory] = useState(
+    savedFilters.category || "ALL PRODUCTS",
+  );
   const [searchQuery, setSearchQuery] = useState(savedFilters.search || "");
   const [searchOpen, setSearchOpen] = useState(Boolean(savedFilters.search));
   const [sortOrder, setSortOrder] = useState(savedFilters.sort || "featured");
+  const [wishlist, setWishlist] = useState(() => new Set());
 
   const [loading, setLoading] = useState(!cachedProducts);
   const [error, setError] = useState("");
@@ -144,7 +153,11 @@ export default function Shop() {
     try {
       sessionStorage.setItem(
         FILTERS_KEY,
-        JSON.stringify({ category: activeCategory, search: searchQuery, sort: sortOrder }),
+        JSON.stringify({
+          category: activeCategory,
+          search: searchQuery,
+          sort: sortOrder,
+        }),
       );
     } catch {
       /* not important */
@@ -178,10 +191,7 @@ export default function Shop() {
         console.error("Product loading error:", err);
 
         if (!cancelled) {
-          setError(
-            err.message ||
-              "Unable to load products. Please try again."
-          );
+          setError(err.message || "Unable to load products. Please try again.");
         }
       } finally {
         if (!cancelled) {
@@ -203,17 +213,12 @@ export default function Shop() {
 
   const categories = useMemo(() => {
     const databaseCategories = products
-      .map((product) =>
-        String(product.category || "Other").toUpperCase()
-      )
+      .map((product) => String(product.category || "Other").toUpperCase())
       .filter(Boolean);
 
     const uniqueCategories = [...new Set(databaseCategories)];
 
-    return [
-      "ALL PRODUCTS",
-      ...uniqueCategories.sort(),
-    ];
+    return ["ALL PRODUCTS", ...uniqueCategories.sort()];
   }, [products]);
 
   // ==========================================
@@ -226,8 +231,7 @@ export default function Shop() {
     if (activeCategory !== "ALL PRODUCTS") {
       result = result.filter(
         (product) =>
-          String(product.category || "Other").toUpperCase() ===
-          activeCategory
+          String(product.category || "Other").toUpperCase() === activeCategory,
       );
     }
 
@@ -238,9 +242,7 @@ export default function Shop() {
         const name = String(product.name || "").toLowerCase();
         const category = String(product.category || "").toLowerCase();
         const description = String(
-          product.shortDescription ||
-            product.description ||
-            ""
+          product.shortDescription || product.description || "",
         ).toLowerCase();
 
         const sku = String(product.sku || "").toLowerCase();
@@ -263,9 +265,7 @@ export default function Shop() {
     }
 
     if (sortOrder === "name") {
-      result.sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
+      result.sort((a, b) => a.name.localeCompare(b.name));
     }
 
     // "Featured" = the order set in Admin → Products (Sr No, lowest first).
@@ -302,7 +302,7 @@ export default function Shop() {
             opacity: 0,
             duration: 0.9,
           },
-          "-=0.3"
+          "-=0.3",
         )
         .from(
           ".shop-hero-description",
@@ -311,7 +311,7 @@ export default function Shop() {
             opacity: 0,
             duration: 0.6,
           },
-          "-=0.5"
+          "-=0.5",
         )
         .from(
           ".shop-hero-art",
@@ -321,7 +321,7 @@ export default function Shop() {
             rotation: -10,
             duration: 1,
           },
-          "-=0.7"
+          "-=0.7",
         )
         .from(
           ".shop-toolbar",
@@ -330,7 +330,7 @@ export default function Shop() {
             opacity: 0,
             duration: 0.6,
           },
-          "-=0.3"
+          "-=0.3",
         );
     }, root);
 
@@ -346,9 +346,7 @@ export default function Shop() {
 
     if (!root || loading) return undefined;
 
-    const cards = Array.from(
-      root.querySelectorAll(".shop-product-card")
-    );
+    const cards = Array.from(root.querySelectorAll(".shop-product-card"));
 
     const cleanups = cards.map((card) => {
       const icon = card.querySelector(".shop-product-icon");
@@ -410,9 +408,7 @@ export default function Shop() {
         card.removeEventListener("mouseenter", enter);
         card.removeEventListener("mouseleave", leave);
 
-        gsap.killTweensOf(
-          [card, icon, glow].filter(Boolean)
-        );
+        gsap.killTweensOf([card, icon, glow].filter(Boolean));
       };
     });
 
@@ -431,17 +427,20 @@ export default function Shop() {
     }
     try {
       const existingCart = JSON.parse(
-        localStorage.getItem("gadgete_cart") || "[]"
+        localStorage.getItem("gadgete_cart") || "[]",
       );
 
       const existingProduct = existingCart.find(
-        (item) => String(item.id) === String(product.id)
+        (item) => String(item.id) === String(product.id),
       );
 
       const stock = Number(product.stock);
       const inCart = Number(existingProduct?.quantity) || 0;
       if (Number.isFinite(stock) && stock > 0 && inCart + 1 > stock) {
-        showToast(`Only ${stock} in stock — you already have ${inCart} in your cart.`, { error: true, link: "/cart", linkText: "VIEW CART" });
+        showToast(
+          `Only ${stock} in stock — you already have ${inCart} in your cart.`,
+          { error: true, link: "/cart", linkText: "VIEW CART" },
+        );
         return false;
       }
 
@@ -452,7 +451,7 @@ export default function Shop() {
                   ...item,
                   quantity: (item.quantity || 1) + 1,
                 }
-              : item
+              : item,
           )
         : [
             ...existingCart,
@@ -462,22 +461,24 @@ export default function Shop() {
             },
           ];
 
-      localStorage.setItem(
-        "gadgete_cart",
-        JSON.stringify(updatedCart)
-      );
+      localStorage.setItem("gadgete_cart", JSON.stringify(updatedCart));
 
       window.dispatchEvent(
         new CustomEvent("gadgete-cart-updated", {
           detail: updatedCart,
-        })
+        }),
       );
 
-      showToast(`${product.name} added to your cart`, { link: "/cart", linkText: "VIEW CART" });
+      showToast(`${product.name} added to your cart`, {
+        link: "/cart",
+        linkText: "VIEW CART",
+      });
       return true;
     } catch (error) {
       console.error("Cart error:", error);
-      showToast("Couldn't add this product to your cart. Please try again.", { error: true });
+      showToast("Could not add this product to your cart. Please try again.", {
+        error: true,
+      });
       return false;
     }
   };
@@ -489,6 +490,15 @@ export default function Shop() {
   // Straight to the checkout form.
   const buyNow = (product) => {
     if (addToCart(product)) navigate("/checkout");
+  };
+
+  const toggleWishlist = (productId) => {
+    setWishlist((current) => {
+      const next = new Set(current);
+      if (next.has(String(productId))) next.delete(String(productId));
+      else next.add(String(productId));
+      return next;
+    });
   };
 
   // ==========================================
@@ -532,13 +542,10 @@ export default function Shop() {
 
   return (
     <main className="shop-page" ref={shopRef}>
-
       {/* HERO SECTION */}
 
       <section className="shop-hero">
-
         <div className="shop-hero-content">
-
           <div className="shop-eyebrow">
             <span className="shop-live-dot" />
             THE GADGETÉ COLLECTION
@@ -551,20 +558,17 @@ export default function Shop() {
           </h1>
 
           <p className="shop-hero-description">
-            Discover technology that makes everyday life
-            extraordinary. Curated essentials. Timeless design.
-            Limitless possibilities.
+            Discover technology that makes everyday life extraordinary. Curated
+            essentials. Timeless design. Limitless possibilities.
           </p>
 
           <a href="#shop-products" className="shop-hero-link">
             EXPLORE COLLECTION
             <ArrowUpRight size={17} />
           </a>
-
         </div>
 
         <div className="shop-hero-art">
-
           <div className="shop-hero-shape" />
 
           <div className="shop-hero-headphone">
@@ -577,25 +581,19 @@ export default function Shop() {
           </div>
 
           <div className="shop-hero-art-number">01</div>
-
         </div>
 
         <div className="shop-hero-bottom">
           <span>CURATED TECHNOLOGY</span>
           <span>DESIGNED FOR EVERYDAY</span>
-          <span>
-            {String(products.length).padStart(2, "0")} PRODUCTS
-          </span>
+          <span>{String(products.length).padStart(2, "0")} PRODUCTS</span>
         </div>
-
       </section>
 
       {/* TOOLBAR */}
 
       <section className="shop-toolbar">
-
         <div className="shop-categories">
-
           {categories.map((category) => (
             <button
               key={category}
@@ -608,65 +606,46 @@ export default function Shop() {
               {category}
             </button>
           ))}
-
         </div>
 
         <div className="shop-toolbar-right">
-
           <button
             type="button"
             className="shop-search-toggle"
             onClick={toggleSearch}
             aria-label="Toggle product search"
           >
-            {searchOpen ? (
-              <X size={17} />
-            ) : (
-              <Search size={17} />
-            )}
+            {searchOpen ? <X size={17} /> : <Search size={17} />}
           </button>
 
           <div className="shop-sort">
-
             <SlidersHorizontal size={15} />
 
             <select
               value={sortOrder}
-              onChange={(event) =>
-                setSortOrder(event.target.value)
-              }
+              onChange={(event) => setSortOrder(event.target.value)}
               aria-label="Sort products"
             >
               <option value="featured">FEATURED</option>
-              <option value="low-high">
-                PRICE: LOW TO HIGH
-              </option>
-              <option value="high-low">
-                PRICE: HIGH TO LOW
-              </option>
+              <option value="low-high">PRICE: LOW TO HIGH</option>
+              <option value="high-low">PRICE: HIGH TO LOW</option>
               <option value="name">NAME</option>
             </select>
-
           </div>
-
         </div>
-
       </section>
 
       {/* SEARCH PANEL */}
 
       {searchOpen && (
         <div className="shop-search-panel">
-
           <Search size={19} />
 
           <input
             type="text"
             placeholder="Search your favourite gadgets..."
             value={searchQuery}
-            onChange={(event) =>
-              setSearchQuery(event.target.value)
-            }
+            onChange={(event) => setSearchQuery(event.target.value)}
             autoFocus
           />
 
@@ -679,16 +658,13 @@ export default function Shop() {
               <X size={17} />
             </button>
           )}
-
         </div>
       )}
 
       {/* PRODUCTS SECTION */}
 
       <section className="shop-products" id="shop-products">
-
         <div className="shop-section-heading">
-
           <div>
             <span className="shop-section-eyebrow">
               FIND YOUR NEXT FAVOURITE
@@ -704,25 +680,17 @@ export default function Shop() {
             <br />
             LIVE DATABASE COLLECTION
           </p>
-
         </div>
 
         {/* LOADING */}
 
         {loading && (
           <div className="shop-empty">
-
-            <RefreshCw
-              size={35}
-              className="shop-loading-icon"
-            />
+            <RefreshCw size={35} className="shop-loading-icon" />
 
             <h3>LOADING PRODUCTS.</h3>
 
-            <p>
-              Connecting to the GADGETÉ collection...
-            </p>
-
+            <p>Connecting to the GADGETÉ collection...</p>
           </div>
         )}
 
@@ -730,21 +698,16 @@ export default function Shop() {
 
         {!loading && error && (
           <div className="shop-empty">
-
             <AlertCircle size={35} />
 
             <h3>UNABLE TO LOAD PRODUCTS.</h3>
 
             <p>{error}</p>
 
-            <button
-              type="button"
-              onClick={retryProducts}
-            >
+            <button type="button" onClick={retryProducts}>
               TRY AGAIN
               <RefreshCw size={15} />
             </button>
-
           </div>
         )}
 
@@ -752,230 +715,235 @@ export default function Shop() {
 
         {!loading && !error && products.length === 0 && (
           <div className="shop-empty">
-
             <Package size={35} />
 
             <h3>NO PRODUCTS AVAILABLE.</h3>
 
             <p>
-              Your database currently has no active products.
-              Add products through your admin panel.
+              Your database currently has no active products. Add products
+              through your admin panel.
             </p>
-
           </div>
         )}
 
         {/* PRODUCT GRID */}
 
-        {!loading &&
-          !error &&
-          filteredProducts.length > 0 && (
+        {!loading && !error && filteredProducts.length > 0 && (
+          <div className="shop-product-grid">
+            {filteredProducts.map((product, index) => {
+              const ProductIcon = getProductIcon(product.icon);
 
-            <div className="shop-product-grid">
+              const image = getProductImage(product);
+              const video = product.videos?.[0] || "";
 
-              {filteredProducts.map((product, index) => {
+              const productId = product.id || product._id;
 
-                const ProductIcon = getProductIcon(product.icon);
+              const productName = product.name || "GADGETÉ Product";
 
-                const image = getProductImage(product);
-                const video = product.videos?.[0] || "";
+              const productSlug = product.slug || productId;
 
-                const productId = product.id || product._id;
+              const description =
+                product.shortDescription ||
+                product.label ||
+                product.description ||
+                "Discover something extraordinary.";
 
-                const productName =
-                  product.name || "GADGETÉ Product";
+              const discount =
+                Number(product.discountPercent) ||
+                (Number(product.compareAtPrice) > Number(product.price)
+                  ? Math.round(
+                      ((Number(product.compareAtPrice) -
+                        Number(product.price)) /
+                        Number(product.compareAtPrice)) *
+                        100,
+                    )
+                  : 0);
+              const rating = Number(product.rating);
+              const reviewCount = Number(
+                product.reviewCount || product.reviewsCount || 0,
+              );
+              const isWishlisted = wishlist.has(String(productId));
 
-                const productSlug =
-                  product.slug || productId;
+              return (
+                <article
+                  className={`shop-product-card ${product.featured ? "shop-product-highlight" : ""}`}
+                  key={productId}
+                >
+                  <Link
+                    to={`/product/${productSlug}`}
+                    className="shop-card-navigation"
+                    aria-label={`View ${productName} details`}
+                    tabIndex={-1}
+                  />
 
-                const description =
-                  product.shortDescription ||
-                  product.label ||
-                  product.description ||
-                  "Discover something extraordinary.";
-
-                return (
-
-                  <article
-                    className={`shop-product-card ${
-                      product.featured
-                        ? "shop-product-highlight"
-                        : ""
-                    }`}
-                    key={productId}
-                  >
-
-                    {/* CARD NAVIGATION */}
-
-                    <Link
-                      to={`/product/${productSlug}`}
-                      className="shop-card-navigation"
-                      aria-label={`View ${productName} details`}
-                      tabIndex={-1}
-                    />
-
-                    {/* PRODUCT TOP */}
-
-                    <div className="shop-product-top">
-
-                      <span className="shop-product-number">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-
-                      <span className="shop-product-top-label">
-                        {String(product.category || "OTHER").toUpperCase()}
-                      </span>
-
-                      {product.featured ? (
-                        <span className="shop-product-badge">
-                          ★
-                        </span>
-                      ) : (
-                        <ArrowUpRight size={17} />
-                      )}
-
-                    </div>
-
-                    {/* PRODUCT IMAGE / ICON */}
-
-                    <div className={`shop-product-visual ${video || image ? "has-media" : ""}`}>
-
-                      {!video && !image && <div className="shop-product-glow" />}
-
-                      {video ? (
-                        <video
-                          src={video}
-                          poster={image || undefined}
-                          className="shop-product-media"
-                          muted
-                          loop
-                          autoPlay
-                          playsInline
-                          preload="metadata"
-                          aria-label={productName}
-                        />
-                      ) : image ? (
-                        <img
-                          src={image}
-                          alt={productName}
-                          className="shop-product-media"
-                          loading="lazy"
-                          onError={(event) => {
-                            event.currentTarget.style.display = "none";
-                          }}
-                        />
-                      ) : (
+                  <div className="shop-product-visual shop-product-media-wrap">
+                    {video ? (
+                      <video
+                        src={video}
+                        poster={image || undefined}
+                        className="shop-product-media"
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        preload="metadata"
+                        aria-label={productName}
+                      />
+                    ) : image ? (
+                      <img
+                        src={image}
+                        alt={productName}
+                        className="shop-product-media"
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.style.display = "none";
+                        }}
+                      />
+                    ) : (
+                      <>
+                        <div className="shop-product-glow" />
                         <ProductIcon
                           className="shop-product-icon"
                           strokeWidth={1.1}
                         />
-                      )}
+                      </>
+                    )}
 
-                      <span className="shop-product-index">
-                        GADGETÉ / {String(index + 1).padStart(2, "0")}
+                    {discount > 0 && (
+                      <span className="shop-image-discount">
+                        <Zap size={12} fill="currentColor" />
+                        {discount}% OFF
                       </span>
+                    )}
 
+                    <button
+                      type="button"
+                      className={`shop-wishlist-button ${isWishlisted ? "is-active" : ""}`}
+                      aria-label={
+                        isWishlisted
+                          ? "Remove from wishlist"
+                          : "Add to wishlist"
+                      }
+                      aria-pressed={isWishlisted}
+                      onClick={() => toggleWishlist(productId)}
+                    >
+                      <Heart
+                        size={21}
+                        fill={isWishlisted ? "currentColor" : "none"}
+                      />
+                    </button>
+
+                    {video && (
+                      <button
+                        type="button"
+                        className="shop-video-control"
+                        aria-label="Play or pause product video"
+                        onClick={(event) => {
+                          const videoElement = event.currentTarget
+                            .closest(".shop-product-visual")
+                            ?.querySelector("video");
+                          if (!videoElement) return;
+                          if (videoElement.paused) videoElement.play();
+                          else videoElement.pause();
+                        }}
+                      >
+                        <Play size={17} fill="currentColor" />
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="shop-product-details">
+                    <div className="shop-product-category">
+                      {product.label ||
+                        String(product.category || "GADGETÉ").toUpperCase()}
                     </div>
 
-                    {/* PRODUCT DETAILS */}
+                    <div className="shop-product-title-row">
+                      <h3>{productName}</h3>
+                      <strong>{formatPrice(product.price)}</strong>
+                    </div>
 
-                    <div className="shop-product-details">
-
-                      <div className="shop-product-category">
-                        {product.label ||
-                          String(product.category || "GADGETÉ").toUpperCase()}
+                    {Number(product.compareAtPrice) > Number(product.price) && (
+                      <div className="shop-product-original-price">
+                        <span>{formatPrice(product.compareAtPrice)}</span>
+                        {discount > 0 && <span>{discount}% OFF</span>}
                       </div>
+                    )}
 
-                      <div className="shop-product-title-row">
-
-                        <h3>{productName}</h3>
-
-                        <strong>
-                          {formatPrice(product.price)}
-                        </strong>
-
-                      </div>
-
-                      {product.compareAtPrice > product.price && (
-                        <div className="shop-product-original-price">
-                          <span>
-                            {formatPrice(product.compareAtPrice)}
-                          </span>
-
-                          {product.discountPercent > 0 && (
-                            <span>
-                              {product.discountPercent}% OFF
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      <p>{description}</p>
-
-                      {/* STOCK STATUS */}
-
-                      <div className="shop-product-stock">
-                        {product.inStock ? (
-                          <span className={Number(product.stock) <= LOW_STOCK ? "shop-stock-low" : "shop-stock-in"}>
-                            <span className="shop-stock-dot" />
-                            {Number(product.stock) > 0
-                              ? Number(product.stock) <= LOW_STOCK
-                                ? `ONLY ${product.stock} LEFT — HURRY!`
-                                : `IN STOCK · ${product.stock} LEFT`
-                              : "IN STOCK"}
-                          </span>
-                        ) : (
-                          <span className="shop-out-of-stock">
-                            OUT OF STOCK
-                          </span>
+                    {Number.isFinite(rating) && rating > 0 && (
+                      <div className="shop-product-rating">
+                        <span
+                          className="shop-rating-stars"
+                          aria-label={`${rating} out of 5 stars`}
+                        >
+                          {Array.from({ length: 5 }, (_, starIndex) => (
+                            <Star
+                              key={starIndex}
+                              size={14}
+                              fill={
+                                starIndex < Math.round(rating)
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                            />
+                          ))}
+                        </span>
+                        {reviewCount > 0 && (
+                          <span>({reviewCount} Reviews)</span>
                         )}
                       </div>
+                    )}
 
-                      {/* ACTION BUTTONS */}
+                    <p>{description}</p>
 
-                      <div className="shop-product-actions">
-
-                        <button
-                          type="button"
-                          className={`shop-add-button ${product.inStock ? "" : "is-sold-out"}`}
-                          aria-disabled={!product.inStock}
-                          onClick={() => addToCart(product)}
+                    <div className="shop-product-stock">
+                      {product.inStock ? (
+                        <span
+                          className={
+                            Number(product.stock) > 0 &&
+                            Number(product.stock) <= LOW_STOCK
+                              ? "shop-stock-low"
+                              : "shop-stock-in"
+                          }
                         >
-                          <Plus size={14} />
-                          ADD TO CART
-                        </button>
-
-                        <button
-                          type="button"
-                          className={`shop-buy-button ${product.inStock ? "" : "is-sold-out"}`}
-                          aria-disabled={!product.inStock}
-                          onClick={() => buyNow(product)}
-                        >
-                          BUY NOW
-                          <ArrowUpRight size={14} />
-                        </button>
-
-                      </div>
-
+                          <span className="shop-stock-dot" />
+                          {Number(product.stock) > 0
+                            ? Number(product.stock) <= LOW_STOCK
+                              ? `ONLY ${product.stock} LEFT — HURRY!`
+                              : `IN STOCK · ${product.stock} LEFT`
+                            : "IN STOCK"}
+                        </span>
+                      ) : (
+                        <span className="shop-out-of-stock">OUT OF STOCK</span>
+                      )}
                     </div>
 
-                    {/* CARD FOOTER */}
-
-                    <div className="shop-product-footer">
-                      <span>GADGETÉ ORIGINALS</span>
-
-                      <span>
-                        #{String(index + 1).padStart(2, "0")}
-                      </span>
+                    <div className="shop-product-actions">
+                      <button
+                        type="button"
+                        className={`shop-add-button ${product.inStock ? "" : "is-sold-out"}`}
+                        aria-disabled={!product.inStock}
+                        onClick={() => addToCart(product)}
+                      >
+                        <ShoppingCart size={15} />
+                        <span>ADD TO CART</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`shop-buy-button ${product.inStock ? "" : "is-sold-out"}`}
+                        aria-disabled={!product.inStock}
+                        onClick={() => buyNow(product)}
+                      >
+                        <span>BUY NOW</span>
+                        <ArrowUpRight size={15} />
+                      </button>
                     </div>
-
-                  </article>
-
-                );
-              })}
-
-            </div>
-          )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
 
         {/* FILTERED EMPTY */}
 
@@ -983,16 +951,12 @@ export default function Shop() {
           !error &&
           products.length > 0 &&
           filteredProducts.length === 0 && (
-
             <div className="shop-empty">
-
               <Search size={35} />
 
               <h3>NO PRODUCTS FOUND.</h3>
 
-              <p>
-                Try searching for something else.
-              </p>
+              <p>Try searching for something else.</p>
 
               <button
                 type="button"
@@ -1003,27 +967,20 @@ export default function Shop() {
               >
                 VIEW ALL PRODUCTS
               </button>
-
             </div>
           )}
-
       </section>
 
       {/* BOTTOM STRIP */}
 
       <section className="shop-bottom-strip">
-
-        <span>
-          GOOD TECHNOLOGY. BETTER EVERYDAY.
-        </span>
+        <span>GOOD TECHNOLOGY. BETTER EVERYDAY.</span>
 
         <a href="#shop-products">
           BACK TO COLLECTION
           <ArrowUpRight size={18} />
         </a>
-
       </section>
-
     </main>
   );
 }
