@@ -159,6 +159,14 @@ export async function adminUpdateReview(req, res) {
     data.name = line(body.name, 60);
     if (data.name.length < 2) throw badRequest("Please enter the customer's name.");
   }
+  if (body.product !== undefined) {
+    if (!isObjectId(body.product)) throw badRequest("Please choose a product.");
+    const product = await Product.findById(body.product).select("_id name slug");
+    if (!product) throw badRequest("That product no longer exists.");
+    data.product = product._id;
+    data.productName = product.name;
+    data.productSlug = product.slug;
+  }
   if (body.city !== undefined) data.city = line(body.city, 60);
   if (body.text !== undefined) data.text = text(body.text, 1500);
   if (body.rating !== undefined) data.rating = cleanRating(body.rating);
