@@ -127,8 +127,9 @@ function applyContact(order, rawAddress, rawPhone) {
   if (rawAddress === undefined && rawPhone === undefined) return;
 
   const ship = order.shipping || {};
-  if (ship.provider === "shipway" && ship.awb && !ship.testMode && order.status !== "cancelled") {
-    throw conflict("This order is already booked with a courier in Shipway. Change the address in the Shipway panel instead.");
+  if (["shipway", "shiprocket"].includes(ship.provider) && ship.awb && !ship.testMode && order.status !== "cancelled") {
+    const name = ship.provider === "shiprocket" ? "Shiprocket" : "Shipway";
+    throw conflict(`This order is already booked with a courier in ${name}. Change the address in the ${name} panel instead.`);
   }
 
   const changes = [];

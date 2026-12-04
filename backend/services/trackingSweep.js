@@ -1,4 +1,4 @@
-// Keeps Shipway tracking up to date without a webhook.
+// Keeps Shipway / Shiprocket tracking up to date without a webhook.
 //
 // Every 3 hours the server asks Shipway about each order that is on its
 // way. When the courier reports a change (picked up, out for delivery,
@@ -6,7 +6,14 @@
 import Order from "../models/Order.js";
 import { isDbReady } from "../config/db.js";
 import * as shipway from "./shipway.js";
+import * as shiprocket from "./shiprocket.js";
 import { refreshTracking, syncFromShipway } from "./shippingService.js";
+import { syncFromShiprocket } from "./shiprocketShipping.js";
+
+const readyProviders = () => [
+  ...(shipway.isConfigured() ? ["shipway"] : []),
+  ...(shiprocket.isConfigured() ? ["shiprocket"] : []),
+];
 
 const SWEEP_EVERY_MS = 3 * 60 * 60 * 1000; // 3 hours
 const STALE_AFTER_MS = 2 * 60 * 60 * 1000; // skip orders checked in the last 2 hours
@@ -17,7 +24,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 // Orders worth asking Shipway about.
 export const trackableFilter = () => ({
   status: { $in: ["processing", "shipped", "out_for_delivery"] },
-  "shipping.provider": "shipway",
+  "shipping.provider": { $in: readyProviders() },
   "shipping.awb": { $nin: ["", null] },
   "shipping.testMode": { $in: [null, ""] },
 });
@@ -25,7 +32,7 @@ export const trackableFilter = () => ({
 let running = false;
 
 export async function sweepTracking() {
-  if (running || !isDbReady() || !shipway.isConfigured()) return { checked: 0 };
+  if (running || !isDbReady() || !readyProviders().length) return { checked: 0 };
   running = true;
   let checked = 0;
 
@@ -43,16 +50,17 @@ export async function sweepTracking() {
     // Orders sent to Shipway whose courier was booked in the Shipway dashboard.
     const waiting = await Order.find({
       status: { $in: ["pending", "processing"] },
-      "shipping.provider": "shipway",
+      "shipping.provider": { $in: readyProviders() },
       "shipping.pushedAt": { $ne: null },
       "shipping.awb": { $in: ["", null] },
       "shipping.testMode": { $in: [null, ""] },
     }).limit(100);
     for (const order of waiting) {
       try {
-        await syncFromShipway(order);
+        if (order.shipping.provider === "shiprocket") await syncFromShiprocket(order);
+        else await syncFromShipway(order);
       } catch (error) {
-        console.warn(`Shipway sync failed for ${order.orderNumber}: ${error.message}`);
+        console.warn(`${order.shipping.provider} sync failed for ${order.orderNumber}: ${error.message}`);
       }
       await sleep(PAUSE_BETWEEN_MS);
     }

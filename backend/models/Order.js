@@ -172,10 +172,14 @@ const orderSchema = new mongoose.Schema(
       deliveredAt: Date,
 
       // Shipway (filled in by "Ship with Shipway" in the admin panel)
-      provider: String, // "shipway"
+      provider: String, // "shipway" or "shiprocket"
       shipwayOrderId: String, // order number in Shipway if different (GAD-XXXX-R1 after a resend)
-      carrierId: String, // Shipway courier id
-      pushedAt: Date, // when the order was sent to Shipway
+      // Shiprocket (filled in by the SHIPROCKET section in the admin panel)
+      shiprocketOrderNo: String, // order number in Shiprocket if different (GAD-XXXX-R1 after a resend)
+      srOrderId: String, // Shiprocket's own order id
+      srShipmentId: String, // Shiprocket shipment id (needed to book the courier)
+      carrierId: String, // Shipway / Shiprocket courier id
+      pushedAt: Date, // when the order was sent to Shipway / Shiprocket
       manifestId: String,
       labelUrl: String,
       pickupDate: String,

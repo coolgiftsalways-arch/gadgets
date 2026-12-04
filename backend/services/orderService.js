@@ -14,6 +14,7 @@ import { customerOrderEmail, newOrderAlert } from "./emailTemplates.js";
 import { runInBackground } from "./background.js";
 import { countCouponUse } from "./couponService.js";
 import * as shipway from "./shipway.js";
+import * as shiprocket from "./shiprocket.js";
 
 // Statuses the admin can move a placed order between.
 export const ADMIN_STATUSES = PLACED_STATUSES;
@@ -338,6 +339,14 @@ export async function changeOrderStatus(order, nextStatus, { reason = "", notify
         order.shipping.lastError = `Couldn't cancel in Shipway: ${error.message}`;
       }
     }
+    if (order.shipping?.provider === "shiprocket" && order.shipping.pushedAt && !order.shipping.testMode && shiprocket.isConfigured()) {
+      try {
+        await shiprocket.cancel({ awb: order.shipping.awb, srOrderId: order.shipping.srOrderId });
+        order.shipping.providerStatus = "CANCELLED";
+      } catch (error) {
+        order.shipping.lastError = `Couldn't cancel in Shiprocket: ${error.message}`;
+      }
+    }
     if (order.stockReserved) {
       await releaseStock(order.items);
       order.stockReserved = false;
@@ -430,10 +439,11 @@ export async function setRefunded(order, refunded) {
 export async function deleteOrder(order) {
   const ship = order.shipping || {};
   const liveShipment =
-    ship.provider === "shipway" && ship.awb && !ship.testMode && order.status !== "cancelled";
+    ["shipway", "shiprocket"].includes(ship.provider) && ship.awb && !ship.testMode && order.status !== "cancelled";
   if (liveShipment) {
+    const name = ship.provider === "shiprocket" ? "Shiprocket" : "Shipway";
     throw conflict(
-      `This order has a live Shipway shipment (AWB ${ship.awb}). Set its status to Cancelled first — that cancels the courier too — then delete it.`,
+      `This order has a live ${name} shipment (AWB ${ship.awb}). Set its status to Cancelled first — that cancels the courier too — then delete it.`,
     );
   }
 

@@ -11,7 +11,7 @@ import { env } from "./config/env.js";
 import { health } from "./controllers/storeController.js";
 import { serveMedia } from "./controllers/mediaController.js";
 import { razorpayWebhook } from "./controllers/orderController.js";
-import { shipwayWebhook } from "./controllers/shippingController.js";
+import { shiprocketWebhook, shipwayWebhook } from "./controllers/shippingController.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js";
 import { apiLimiter } from "./middleware/rateLimiters.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -117,6 +117,7 @@ export function createApp() {
     }),
     shipwayWebhook,
   );
+  app.post("/api/delivery/courier-updates", shiprocketWebhook);
 
   app.use("/api", apiLimiter);
   app.use("/api/store", storeRoutes);
