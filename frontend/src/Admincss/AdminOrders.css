@@ -1093,6 +1093,11 @@
           grid-area: view;
           justify-self: end;
      }
+
+     .gad-order-ship {
+          justify-items: end;
+          text-align: right;
+     }
 }
 
 /* Courier picker in the Shipway section */
@@ -1210,4 +1215,24 @@
      background: transparent !important;
      border: 1px solid currentColor !important;
      color: inherit !important;
+}
+
+/* ---------- Orders list: SHIPPING column (Shiprocket / Shipway / not sent) ---------- */
+.gad-order-ship {
+     display: grid;
+     gap: 3px;
+     justify-items: start;
+     margin-top: 7px;
+}
+
+.gad-order-ship small {
+     max-width: 150px;
+     font-size: 11px;
+     line-height: 1.3;
+     color: var(--gad-admin-muted);
+     overflow-wrap: anywhere;
+}
+
+.gad-order-ship-none {
+     color: var(--gad-admin-muted);
 }

@@ -30,6 +30,17 @@ function buildFilter(query) {
   const payment = line(query.payment, 10);
   if (PAYMENT_METHODS.includes(payment)) filter["payment.method"] = payment;
 
+  // Shipping: not sent to any courier service yet / in Shipway / in Shiprocket.
+  const shipping = line(query.shipping, 20);
+  if (shipping === "none") {
+    filter["shipping.awb"] = { $in: ["", null] };
+    filter["shipping.pushedAt"] = null;
+  } else if (["shipway", "shiprocket"].includes(shipping)) {
+    filter["shipping.provider"] = shipping;
+    filter["shipping.testMode"] = { $ne: "mock" };
+    filter.$or = [{ "shipping.pushedAt": { $ne: null } }, { "shipping.awb": { $nin: ["", null] } }];
+  }
+
   // Every word typed must match the order number, name, email, phone or city.
   const terms = line(query.q, 80).split(" ").filter(Boolean).slice(0, 5);
   if (terms.length) {
@@ -60,7 +71,7 @@ const SORTS = {
 };
 
 const LIST_FIELDS =
-  "orderNumber customer shippingAddress items.quantity items.name items.color items.product total payment.method payment.status payment.advance payment.advancePaidAt status placedAt createdAt seenByAdmin attention source codConfirmedAt offer";
+  "orderNumber customer shippingAddress items.quantity items.name items.color items.product total payment.method payment.status payment.advance payment.advancePaidAt status placedAt createdAt seenByAdmin attention source codConfirmedAt offer shipping.provider shipping.pushedAt shipping.awb shipping.courier shipping.testMode shipping.providerStatus";
 
 // GET /api/admin/orders?status=&payment=&q=&sort=&page=&limit=
 export async function listOrders(req, res) {

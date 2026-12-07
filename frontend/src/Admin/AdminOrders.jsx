@@ -53,6 +53,7 @@ const AdminOrders = () => {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
+  const [shippingFilter, setShippingFilter] = useState("");
   const [sortBy, setSortBy] = useState("newest");
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
@@ -63,8 +64,9 @@ const AdminOrders = () => {
     if (query.trim()) qs.set("q", query.trim());
     if (statusFilter) qs.set("status", statusFilter);
     if (paymentFilter) qs.set("payment", paymentFilter);
+    if (shippingFilter) qs.set("shipping", shippingFilter);
     return qs;
-  }, [query, statusFilter, paymentFilter, sortBy]);
+  }, [query, statusFilter, paymentFilter, shippingFilter, sortBy]);
 
   const load = useCallback(() => {
     const qs = filters();
@@ -178,6 +180,16 @@ const AdminOrders = () => {
             <ChevronDown size={14} />
           </label>
 
+          <label className="gad-orders-filter">
+            <select value={shippingFilter} onChange={(event) => { setShippingFilter(event.target.value); setPage(1); }}>
+              <option value="">All shipping</option>
+              <option value="none">Not sent to courier yet</option>
+              <option value="shiprocket">In Shiprocket</option>
+              <option value="shipway">In Shipway</option>
+            </select>
+            <ChevronDown size={14} />
+          </label>
+
           <label className="gad-orders-filter gad-orders-sort">
             <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
               <option value="newest">Newest first</option>
@@ -261,6 +273,7 @@ const AdminOrders = () => {
                       <span className={`gad-order-status-pill ${statusClass(order.status)}`}>
                         {statusLabel(order.status)}
                       </span>
+                      <ShippingTag order={order} />
                     </td>
                     <td className="gad-order-view-cell">
                       <button type="button" className="gad-order-view-button" aria-label={`View ${order.orderNumber}`}>
@@ -1134,6 +1147,38 @@ function AddressLines({ order }) {
         {a.city}, {a.state} – {a.pincode}
       </small>
     </>
+  );
+}
+
+// Orders list: is this order with Shiprocket / Shipway yet, and is a courier booked?
+const SHIP_SERVICES = { shiprocket: "SHIPROCKET", shipway: "SHIPWAY" };
+function ShippingTag({ order }) {
+  const ship = order.shipping || {};
+  const service = SHIP_SERVICES[ship.provider];
+  // Courier's short name ("Xpressbees Surface 2kg" -> "Xpressbees"); the AWB is in the tooltip.
+  const courier = (ship.courier || "").split(/\s+/)[0];
+  const tip = [ship.courier, ship.awb && `AWB ${ship.awb}`, ship.providerStatus].filter(Boolean).join(" · ");
+  let label;
+  let tone;
+  let detail;
+  if (service && ship.testMode) {
+    [label, tone] = [`${service} TEST`, "muted"];
+  } else if (service && ship.awb) {
+    [label, tone, detail] = [service, "ok", courier];
+  } else if (service && ship.pushedAt) {
+    [label, tone, detail] = [`IN ${service}`, "warn", "not booked"];
+  } else if (ship.awb) {
+    [label, tone, detail] = ["MANUAL", "ok", courier];
+  } else if (["pending", "processing", "shipped"].includes(order.status)) {
+    [label, tone] = ["NOT SENT", "danger"];
+  } else {
+    return null;
+  }
+  return (
+    <span className="gad-order-ship" title={tip || "Not sent to Shiprocket or Shipway yet"}>
+      <span className={`gad-order-chip ${tone}`}>{label}</span>
+      {detail && <small>{detail}</small>}
+    </span>
   );
 }
 
