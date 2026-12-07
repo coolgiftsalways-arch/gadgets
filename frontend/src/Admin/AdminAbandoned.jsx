@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, MessageCircle, RotateCcw, Send, ShoppingBag, X } from "lucide-react";
 import { adminFetch, formatDateTime, money } from "./api";
 import { BUSINESS } from "../data/business";
+import { loadStoreConfig } from "../storeConfig";
 import "../Admincss/AdminProducts.css";
 
 const FILTERS = [
@@ -35,19 +36,61 @@ function firstName(name) {
   return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
 }
 
+// "Rs.1,799" — plain "Rs." because some WhatsApp clients mangle the rupee sign.
+const rs = (amount) => `Rs.${Math.round(amount).toLocaleString("en-IN")}`;
+
+// Total for one payment method, worked out the same way as the checkout
+// (store discount % off the products, then shipping).
+function totalFor(subtotal, percent, config) {
+  const fee = config?.shipping?.fee || 0;
+  const freeAbove = config?.shipping?.freeAbove || 0;
+  const shipping = fee && !(freeAbove > 0 && subtotal >= freeAbove) ? fee : 0;
+  const discount = Math.round((subtotal * (percent || 0)) / 100);
+  return subtotal - discount + shipping;
+}
+
 // Default reminder text for one shopper (the admin reviews / edits it before sending).
-function draftMessage(row) {
+// Lists each product with its price, then the UPI (discounted) and COD totals.
+function draftMessage(row, config) {
   const items = row.items || [];
   const item = items[0];
-  const extra = items.length - 1;
-  const what = item ? `the ${item.name}${extra > 0 ? ` and ${extra} more item${extra > 1 ? "s" : ""}` : ""}` : "some items";
   const link =
-    item && extra === 0 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
+    item && items.length === 1 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
+  const lines = items.map(
+    (i) => `- ${i.name}${i.quantity > 1 ? ` x${i.quantity}` : ""}: ${rs(i.price * i.quantity)}`,
+  );
+  const subtotal = items.reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 1), 0);
+
+  const upi = config?.payment?.upi;
+  const cod = config?.payment?.cod;
+  const prices = [];
+  if (subtotal > 0 && upi?.enabled) {
+    const upiTotal = totalFor(subtotal, upi.discountPercent, config);
+    const codTotal = totalFor(subtotal, cod?.enabled ? cod.discountPercent : 0, config);
+    const extras = config?.campaign?.gift ? " + a FREE surprise gift" : "";
+    prices.push(
+      upi.discountPercent > 0
+        ? `Pay online (UPI) and get ${upi.discountPercent}% OFF${extras}: only ${rs(upiTotal)}`
+        : `Pay online (UPI): ${rs(upiTotal)}`,
+    );
+    if (cod?.enabled) {
+      prices.push(`Cash on Delivery: ${rs(codTotal)}`);
+      if (codTotal > upiTotal) prices.push(`You save ${rs(codTotal - upiTotal)} by paying online.`);
+    }
+  } else if (cod?.enabled) {
+    prices.push("Cash on Delivery is available.");
+  }
+
   return plainText(
-    `Hi ${firstName(row.name)}, this is ${BUSINESS.tradeName}. ` +
-      `You left ${what} in your cart and it's still available.\n` +
-      `Complete your order here: ${link}\n` +
-      `Cash on Delivery is available. Any questions? Just reply to this message.`
+    [
+      `Hi ${firstName(row.name)}, this is ${BUSINESS.tradeName}. ` +
+        (items.length ? `You left these in your cart and they're still available:` : "You left some items in your cart."),
+      ...lines,
+      ...(prices.length ? ["", ...prices] : []),
+      "",
+      `Complete your order here: ${link}`,
+      "Any questions? Just reply to this message.",
+    ].join("\n"),
   );
 }
 
@@ -62,6 +105,11 @@ const AdminAbandoned = () => {
   const [error, setError] = useState("");
   // Message being reviewed before it goes out: { row, text } or null.
   const [review, setReview] = useState(null);
+  // Store prices settings (UPI / COD discount) for the message text.
+  const [config, setConfig] = useState(null);
+  useEffect(() => {
+    loadStoreConfig().then(setConfig);
+  }, []);
 
   const load = useCallback(() => {
     adminFetch("/abandoned")
@@ -85,7 +133,7 @@ const AdminAbandoned = () => {
     });
   };
 
-  const openReview = (row) => setReview({ row, text: draftMessage(row) });
+  const openReview = (row) => setReview({ row, text: draftMessage(row, config) });
 
   // Send the reviewed message, mark the shopper contacted and (optionally) move
   // straight on to reviewing the next shopper in the list.
@@ -98,7 +146,7 @@ const AdminAbandoned = () => {
     if (row.status === "open") setStatus(row, "contacted");
     const list = rows.filter((r) => r.status === filter);
     const next = goNext ? list[list.findIndex((r) => r.phone === row.phone) + 1] : null;
-    setReview(next ? { row: next, text: draftMessage(next) } : null);
+    setReview(next ? { row: next, text: draftMessage(next, config) } : null);
   };
 
   const shown = rows.filter((row) => row.status === filter);
@@ -276,7 +324,7 @@ const AdminAbandoned = () => {
                 Plain text only - emojis and special symbols are removed automatically so the shopper never sees broken "?" symbols.
               </small>
               <div className="gad-product-form-actions">
-                <button type="button" className="secondary" onClick={() => setReview({ ...review, text: draftMessage(review.row) })}>
+                <button type="button" className="secondary" onClick={() => setReview({ ...review, text: draftMessage(review.row, config) })}>
                   RESET
                 </button>
                 <button type="button" className="secondary" onClick={() => sendReviewed(true)} disabled={!plainText(review.text)}>
