@@ -64,8 +64,11 @@ export async function sendOrderEmail(orderId, type) {
   const order = await Order.findById(orderId);
   if (!order) return { ok: false, error: "Order not found." };
 
-  const { subject, html, text } = customerOrderEmail(order, type);
   const to = order.customer.email;
+  // Email is optional at checkout: nothing to send to.
+  if (!to) return { ok: false, skipped: true, error: "This customer didn't give an email address." };
+
+  const { subject, html, text } = customerOrderEmail(order, type);
   const result = await sendMail({ to, subject, html, text });
 
   await logEmail(order._id, { type, to, ok: result.ok, error: result.ok ? "" : result.error });
@@ -91,7 +94,7 @@ async function sendAdminAlert(orderId) {
     subject,
     html,
     text,
-    replyTo: order.customer.email,
+    replyTo: order.customer.email || undefined,
   });
 
   await logEmail(order._id, {

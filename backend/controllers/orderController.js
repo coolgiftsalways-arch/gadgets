@@ -425,7 +425,7 @@ export async function checkout(req, res) {
       description: describeOrder(order),
       customer: {
         name: `${order.customer.firstName} ${order.customer.lastName}`.trim(),
-        email: order.customer.email,
+        ...(order.customer.email ? { email: order.customer.email } : {}),
         contact: `+91${order.customer.phone}`,
       },
       expiresAt,

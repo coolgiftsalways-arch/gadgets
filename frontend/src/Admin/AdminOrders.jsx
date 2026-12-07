@@ -601,7 +601,7 @@ function OrderDrawer({ id, onClose, onChanged }) {
                 )}
               </h3>
               <div className="gad-order-customer-detail"><strong>{customerName(order.customer)}</strong></div>
-              <p><Mail size={15} /> <a href={`mailto:${order.customer.email}`}>{order.customer.email}</a></p>
+              {order.customer.email && <p><Mail size={15} /> <a href={`mailto:${order.customer.email}`}>{order.customer.email}</a></p>}
               {!editing ? (
                 <>
                   <p><Phone size={15} /> <a href={`tel:+91${order.customer.phone}`}>+91 {order.customer.phone}</a></p>

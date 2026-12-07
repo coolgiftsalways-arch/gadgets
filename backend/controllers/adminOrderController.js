@@ -247,6 +247,8 @@ export async function resendEmail(req, res) {
     throw conflict("This checkout was never paid, so there is nothing to email.");
   }
 
+  if (!order.customer.email) throw badRequest("This customer didn't give an email address.");
+
   const result = await sendOrderEmail(order._id, type);
   if (!result.ok) throw new HttpError(502, result.error || "The email could not be sent.");
 

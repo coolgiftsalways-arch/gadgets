@@ -462,7 +462,7 @@ export function newOrderAlert(order) {
     title: `New order — ${rupees(order.total)}`,
     intro: `<strong>${esc(customerName(order))}</strong> just placed order <strong>${esc(order.orderNumber)}</strong> (${cod ? "Cash on Delivery" : "paid online"}).${order.offer?.gift ? "<br><strong>🎁 Put the surprise gift in this parcel.</strong>" : ""}`,
     body: `${itemsTable(order)}${infoPanel(order)}
-      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">Email: <a href="mailto:${esc(order.customer.email)}" style="color:${COLORS.blue};">${esc(order.customer.email)}</a></p>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">Email: ${order.customer.email ? `<a href="mailto:${esc(order.customer.email)}" style="color:${COLORS.blue};">${esc(order.customer.email)}</a>` : "not given"}</p>
       <div style="height:22px;line-height:22px;">&nbsp;</div>
       ${button("Open in admin panel", adminUrl)}`,
   });
@@ -471,7 +471,7 @@ export function newOrderAlert(order) {
     `New order ${order.orderNumber} — ${rupees(order.total)} (${cod ? "Cash on Delivery" : "paid online"})`,
     ...(order.offer?.gift ? ["🎁 Put the surprise gift in this parcel."] : []),
     "",
-    `${customerName(order)} · +91 ${order.customer.phone} · ${order.customer.email}`,
+    [customerName(order), `+91 ${order.customer.phone}`, order.customer.email].filter(Boolean).join(" · "),
     ...addressLines(order),
     "",
     ...textSummary(order),

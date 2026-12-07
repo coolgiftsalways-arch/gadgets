@@ -59,16 +59,18 @@ const orderSchema = new mongoose.Schema(
         trim: true,
         maxlength: 60,
       },
+      // Optional at checkout (fewer fields = fewer people leaving).
       lastName: {
         type: String,
-        required: [true, "Please enter your last name."],
         trim: true,
         maxlength: 60,
+        default: "",
       },
+      // Optional: without it the order emails are simply skipped.
       email: {
         type: String,
-        required: [true, "Please enter your email address."],
         trim: true,
+        default: "",
         lowercase: true,
         match: [EMAIL_PATTERN, "Please enter a valid email address."],
       },
