@@ -322,6 +322,7 @@ function OrderDrawer({ id, onClose, onChanged }) {
 
   const [editing, setEditing] = useState(false);
   const [contact, setContact] = useState(null);
+  const [sendConfirmation, setSendConfirmation] = useState(false);
 
   // Some replies (e.g. Shipway) don't include warnings; keep the last ones.
   const apply = (fresh) => {
@@ -424,6 +425,7 @@ function OrderDrawer({ id, onClose, onChanged }) {
   const startEdit = () => {
     const addr = order.shippingAddress || {};
     setContact({
+      email: order.customer.email || "",
       phone: order.customer.phone || "",
       line1: addr.line1 || "",
       line2: addr.line2 || "",
@@ -431,20 +433,27 @@ function OrderDrawer({ id, onClose, onChanged }) {
       state: addr.state || "",
       pincode: addr.pincode || "",
     });
+    // Customer had no email yet: send them the confirmation once it's added.
+    setSendConfirmation(!order.customer.email);
     setEditing(true);
   };
 
   const saveContact = async (event) => {
     event.preventDefault();
-    const { phone, ...address } = contact;
+    const { phone, email, ...address } = contact;
+    const emailTrimmed = email.trim();
+    const willSend = sendConfirmation && placed && Boolean(emailTrimmed);
     setBusy(true);
     setError("");
     setMessage("");
     try {
-      const result = await adminFetch(`/orders/${id}`, { method: "PATCH", body: { phone, address } });
+      const result = await adminFetch(`/orders/${id}`, {
+        method: "PATCH",
+        body: { phone, email: emailTrimmed, address, sendConfirmation: willSend },
+      });
       apply(result.order);
       setEditing(false);
-      setMessage("Address saved.");
+      setMessage(result.message || "Customer details saved.");
       onChanged();
     } catch (err) {
       setError(err.message);
@@ -614,7 +623,16 @@ function OrderDrawer({ id, onClose, onChanged }) {
                 )}
               </h3>
               <div className="gad-order-customer-detail"><strong>{customerName(order.customer)}</strong></div>
-              {order.customer.email && <p><Mail size={15} /> <a href={`mailto:${order.customer.email}`}>{order.customer.email}</a></p>}
+              {!editing && (order.customer.email ? (
+                <p><Mail size={15} /> <a href={`mailto:${order.customer.email}`}>{order.customer.email}</a></p>
+              ) : (
+                <p>
+                  <Mail size={15} /> <span style={{ opacity: 0.7 }}>No email given at checkout.</span>{" "}
+                  <button type="button" className="gad-order-edit-link" onClick={startEdit}>
+                    <Pencil size={13} /> ADD EMAIL
+                  </button>
+                </p>
+              ))}
               {!editing ? (
                 <>
                   <p><Phone size={15} /> <a href={`tel:+91${order.customer.phone}`}>+91 {order.customer.phone}</a></p>
@@ -624,6 +642,27 @@ function OrderDrawer({ id, onClose, onChanged }) {
                 </>
               ) : (
                 <form className="gad-order-edit-form" onSubmit={saveContact}>
+                  <label>
+                    Email (optional, e.g. sent on WhatsApp)
+                    <input
+                      type="email"
+                      value={contact.email}
+                      placeholder="customer@example.com"
+                      autoComplete="off"
+                      onChange={(e) => setContact({ ...contact, email: e.target.value })}
+                    />
+                  </label>
+                  {placed && contact.email.trim() && (
+                    <label style={{ display: "flex", alignItems: "center", gap: 8, flexDirection: "row" }}>
+                      <input
+                        type="checkbox"
+                        checked={sendConfirmation}
+                        onChange={(e) => setSendConfirmation(e.target.checked)}
+                        style={{ width: "auto" }}
+                      />
+                      Send the order confirmation email to this address now
+                    </label>
+                  )}
                   <label>
                     Mobile number
                     <input value={contact.phone} inputMode="numeric" onChange={(e) => setContact({ ...contact, phone: e.target.value })} />
@@ -654,13 +693,16 @@ function OrderDrawer({ id, onClose, onChanged }) {
                   </label>
                   <div style={{ display: "flex", gap: 8 }}>
                     <button type="submit" className="gad-orders-export" disabled={busy}>
-                      <Save size={15} /> SAVE ADDRESS
+                      <Save size={15} /> {sendConfirmation && placed && contact.email.trim() ? "SAVE & SEND EMAIL" : "SAVE"}
                     </button>
                     <button type="button" className="gad-orders-export" disabled={busy} onClick={() => setEditing(false)} style={{ background: "transparent", color: "inherit" }}>
                       CANCEL
                     </button>
                   </div>
-                  <p style={{ fontSize: 12, opacity: 0.7 }}>The customer isn't emailed. Save before sending it to Shipway or Shiprocket.</p>
+                  <p style={{ fontSize: 12, opacity: 0.7 }}>
+                    Saving the email also sends the shipped / delivered emails to it later. Address changes don't email the
+                    customer; save them before sending the order to Shipway or Shiprocket.
+                  </p>
                 </form>
               )}
             </section>
