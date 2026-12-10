@@ -142,6 +142,25 @@ export function createApp() {
       .send(await renderSitemap(req));
   });
 
+
+    // ---------- PRODUCT VIDEOS ----------
+  // Videos are uploaded to a "videos" folder on the server (Hostinger File Manager),
+  // outside the app so redeploys don't delete them. VIDEOS_DIR can point to it directly.
+  const VIDEOS_DIR = [
+    process.env.VIDEOS_DIR,
+    path.resolve(__dirname, "..", "videos"),
+    path.resolve(__dirname, "..", "..", "videos"),
+    path.resolve(__dirname, "..", "..", "..", "videos"),
+    path.resolve(__dirname, "..", "..", "..", "..", "videos"),
+  ].find((dir) => dir && fs.existsSync(dir));
+
+  if (VIDEOS_DIR) {
+    console.log("Videos folder:", VIDEOS_DIR);
+    app.use("/videos", express.static(VIDEOS_DIR, { index: false, maxAge: "30d" }));
+  } else {
+    console.warn("Videos folder not found - product videos will not play.");
+  }
+
   // ---------- FRONTEND ----------
   if (fs.existsSync(path.join(FRONTEND_DIST, "index.html"))) {
     console.log("Frontend build found:", FRONTEND_DIST);
