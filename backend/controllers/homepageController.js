@@ -3,6 +3,7 @@
 import Meta from "../models/Meta.js";
 import { badRequest } from "../utils/httpError.js";
 import { boolean, line } from "../utils/validate.js";
+import { LOCAL_VIDEO_PATTERN } from "../config/videos.js";
 
 const KEY = "homepage";
 const MAX_VIDEOS = 12;
@@ -44,7 +45,9 @@ export async function saveHomepage(req, res) {
 
   const cleanVideos = videos.map((video) => {
     const url = line(video?.url, 600);
-    if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) throw badRequest("Each video must be an uploaded https:// address.");
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(url) && !LOCAL_VIDEO_PATTERN.test(url)) {
+      throw badRequest("Each video must be uploaded here or be a full https:// address.");
+    }
     return {
       url,
       caption: line(video?.caption, 80),

@@ -35,7 +35,7 @@ import {
   listSubscribers,
   updateMessage,
 } from "../controllers/adminInboxController.js";
-import { cloudinarySignature, uploadMedia } from "../controllers/mediaController.js";
+import { cloudinarySignature, uploadMedia, uploadVideo } from "../controllers/mediaController.js";
 import { getHomepageAdmin, saveHomepage } from "../controllers/homepageController.js";
 import {
   couriers,
@@ -109,6 +109,7 @@ router.put("/products/order", reorderProducts);
 router.patch("/products/:id", updateProduct);
 router.delete("/products/:id", deleteProduct);
 router.post("/media", uploadMedia);
+router.post("/media/video", uploadVideo);
 router.post("/media/cloudinary-signature", cloudinarySignature);
 
 router.get("/abandoned", listAbandoned);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Film, Plus, Save, X, ArrowUp, ArrowDown } from "lucide-react";
-import { adminFetch, uploadToCloudinary } from "./api";
+import { adminFetch, uploadVideo } from "./api";
 import "../Admincss/AdminProducts.css";
 
 const MAX_VIDEOS = 12;
@@ -59,10 +59,7 @@ const AdminHomepage = () => {
         if (!file.type.startsWith("video/")) throw new Error(`${file.name} isn't a video.`);
         if (file.size > 100 * 1024 * 1024) throw new Error(`${file.name} is over 100 MB.`);
         setProgress(`${index + 1}/${files.length} · 0`);
-        const url = await uploadToCloudinary(file, "video", (pct) =>
-          setProgress(`${index + 1}/${files.length} · ${pct}`),
-        );
-        if (!url) throw new Error("Video upload needs Cloudinary — add the CLOUDINARY_* settings to the server.");
+        const url = await uploadVideo(file, (pct) => setProgress(`${index + 1}/${files.length} · ${pct}`));
         videos = [...videos, { url, caption: "", productSlug: "" }];
         set({ videos });
       }

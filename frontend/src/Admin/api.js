@@ -91,6 +91,43 @@ export async function uploadToCloudinary(file, kind, onProgress) {
   });
 }
 
+// Uploads one video: Cloudinary when it's set up, otherwise the server's
+// videos folder. Returns the video's address.
+export async function uploadVideo(file, onProgress) {
+  const url = await uploadToCloudinary(file, "video", onProgress);
+  if (url) return url;
+
+  const body = new FormData();
+  body.append("video", file);
+
+  // XMLHttpRequest (not fetch) so big videos can show upload progress.
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `${API}/admin/media/video`);
+    xhr.setRequestHeader("Authorization", `Bearer ${getToken()}`);
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && onProgress) onProgress(Math.round((event.loaded / event.total) * 100));
+    };
+    xhr.onload = () => {
+      if (xhr.status === 401) {
+        logout();
+        return reject(new Error("Your session has expired. Please log in again."));
+      }
+      let data = {};
+      try {
+        data = JSON.parse(xhr.responseText);
+      } catch {
+        /* keep empty */
+      }
+      if (xhr.status === 413) reject(new Error("That video is too big for the server. Please compress it first."));
+      else if (xhr.status >= 200 && xhr.status < 300 && data.url) resolve(data.url);
+      else reject(new Error(data.message || "Video upload failed. Please try again."));
+    };
+    xhr.onerror = () => reject(new Error("Upload failed — check your internet connection."));
+    xhr.send(body);
+  });
+}
+
 // Shrinks a photo in the browser (max 1600px, JPEG) so uploads are quick.
 export function shrinkImage(file) {
   return new Promise((resolve, reject) => {

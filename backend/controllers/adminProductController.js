@@ -1,6 +1,7 @@
 // Admin: add, edit and remove products.
 import Product from "../models/Product.js";
 import { MEDIA_URL_PATTERN } from "../models/Media.js";
+import { LOCAL_VIDEO_PATTERN } from "../config/videos.js";
 import { PRODUCT_CATEGORIES, PRODUCT_ICONS } from "../config/store.js";
 import { env } from "../config/env.js";
 import { badRequest, conflict, notFound } from "../utils/httpError.js";
@@ -55,7 +56,9 @@ function cleanVideos(value) {
   for (const entry of value) {
     const url = line(entry, 600);
     if (!url) continue;
-    if (!/^https:\/\/[^\s"'<>]+$/i.test(url)) throw badRequest("Videos must be a full https:// address.");
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(url) && !LOCAL_VIDEO_PATTERN.test(url)) {
+      throw badRequest("Videos must be uploaded here or be a full https:// address.");
+    }
     if (!videos.includes(url)) videos.push(url);
   }
   return videos;
