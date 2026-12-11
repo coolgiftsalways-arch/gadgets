@@ -35,9 +35,19 @@ import {
   listSubscribers,
   updateMessage,
 } from "../controllers/adminInboxController.js";
-import { cloudinarySignature, uploadMedia } from "../controllers/mediaController.js";
+import { cloudinarySignature, uploadMedia, uploadVideo } from "../controllers/mediaController.js";
 import { getHomepageAdmin, saveHomepage } from "../controllers/homepageController.js";
-import { couriers, send, ship, sync, track } from "../controllers/shippingController.js";
+import {
+  couriers,
+  send,
+  ship,
+  shiprocketCouriers,
+  shiprocketSend,
+  shiprocketShip,
+  shiprocketSync,
+  sync,
+  track,
+} from "../controllers/shippingController.js";
 import {
   createCoupon,
   deleteCoupon,
@@ -80,6 +90,10 @@ router.post("/orders/:id/ship", ship);
 router.post("/orders/:id/send", send);
 router.post("/orders/:id/sync", sync);
 router.post("/orders/:id/tracking", track);
+router.get("/orders/:id/shiprocket/couriers", shiprocketCouriers);
+router.post("/orders/:id/shiprocket/ship", shiprocketShip);
+router.post("/orders/:id/shiprocket/send", shiprocketSend);
+router.post("/orders/:id/shiprocket/sync", shiprocketSync);
 
 router.get("/coupons", listCoupons);
 router.post("/coupons", createCoupon);
@@ -95,6 +109,7 @@ router.put("/products/order", reorderProducts);
 router.patch("/products/:id", updateProduct);
 router.delete("/products/:id", deleteProduct);
 router.post("/media", uploadMedia);
+router.post("/media/video", uploadVideo);
 router.post("/media/cloudinary-signature", cloudinarySignature);
 
 router.get("/abandoned", listAbandoned);

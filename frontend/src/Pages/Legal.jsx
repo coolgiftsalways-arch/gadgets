@@ -163,7 +163,7 @@ export function PrivacyPolicy() {
           <p>We do not sell your personal information. We share it only with service providers who help us run the store, and only what they need:</p>
           <ul>
             <li><strong>Payment partner</strong> (Razorpay) — to take online / UPI payments securely.</li>
-            <li><strong>Shipping partners</strong> (Shipway and the courier companies it works with) — your name, phone number and delivery address, so your parcel can be delivered and tracked.</li>
+            <li><strong>Shipping partners</strong> (Shipway, Shiprocket and the courier companies they work with) — your name, phone number and delivery address, so your parcel can be delivered and tracked.</li>
             <li><strong>Hosting, database and email providers</strong> — to store orders and send you order emails.</li>
             <li><strong>Analytics and advertising</strong> (Google, Meta) — usage data collected by cookies, as described below.</li>
             <li><strong>Authorities</strong> — when the law requires it, or to protect our rights or prevent fraud.</li>

@@ -3,7 +3,7 @@ import Order from "../models/Order.js";
 import { INDIAN_STATES, ORDER_STATUSES, PAYMENT_METHODS, PLACED_STATUSES, STATUS_LABELS } from "../config/store.js";
 import { env } from "../config/env.js";
 import { HttpError, badRequest, conflict, notFound } from "../utils/httpError.js";
-import { boolean, escapeRegex, isObjectId, line, phone as cleanPhone, pincode as cleanPincode, text } from "../utils/validate.js";
+import { boolean, email as cleanEmail, escapeRegex, isObjectId, line, phone as cleanPhone, pincode as cleanPincode, text } from "../utils/validate.js";
 import { flagOrders, withFlags } from "../services/orderFlags.js";
 import { parcelFor } from "../services/parcel.js";
 import { CUSTOMER_EMAIL_TYPES } from "../services/emailTemplates.js";
@@ -29,6 +29,17 @@ function buildFilter(query) {
 
   const payment = line(query.payment, 10);
   if (PAYMENT_METHODS.includes(payment)) filter["payment.method"] = payment;
+
+  // Shipping: not sent to any courier service yet / in Shipway / in Shiprocket.
+  const shipping = line(query.shipping, 20);
+  if (shipping === "none") {
+    filter["shipping.awb"] = { $in: ["", null] };
+    filter["shipping.pushedAt"] = null;
+  } else if (["shipway", "shiprocket"].includes(shipping)) {
+    filter["shipping.provider"] = shipping;
+    filter["shipping.testMode"] = { $ne: "mock" };
+    filter.$or = [{ "shipping.pushedAt": { $ne: null } }, { "shipping.awb": { $nin: ["", null] } }];
+  }
 
   // Every word typed must match the order number, name, email, phone or city.
   const terms = line(query.q, 80).split(" ").filter(Boolean).slice(0, 5);
@@ -60,7 +71,7 @@ const SORTS = {
 };
 
 const LIST_FIELDS =
-  "orderNumber customer shippingAddress items.quantity items.name items.color items.product total payment.method payment.status payment.advance payment.advancePaidAt status placedAt createdAt seenByAdmin attention source codConfirmedAt offer";
+  "orderNumber customer shippingAddress items.quantity items.name items.color items.product total payment.method payment.status payment.advance payment.advancePaidAt status placedAt createdAt seenByAdmin attention source codConfirmedAt offer shipping.provider shipping.pushedAt shipping.awb shipping.courier shipping.testMode shipping.providerStatus";
 
 // GET /api/admin/orders?status=&payment=&q=&sort=&page=&limit=
 export async function listOrders(req, res) {
@@ -126,11 +137,6 @@ const note = (order, message) => order.timeline.push({ status: order.status, mes
 function applyContact(order, rawAddress, rawPhone) {
   if (rawAddress === undefined && rawPhone === undefined) return;
 
-  const ship = order.shipping || {};
-  if (ship.provider === "shipway" && ship.awb && !ship.testMode && order.status !== "cancelled") {
-    throw conflict("This order is already booked with a courier in Shipway. Change the address in the Shipway panel instead.");
-  }
-
   const changes = [];
   if (rawAddress && typeof rawAddress === "object") {
     const next = {
@@ -161,7 +167,34 @@ function applyContact(order, rawAddress, rawPhone) {
     }
   }
 
-  if (changes.length) note(order, `Delivery ${changes.join(" and ")} updated by admin.`);
+  if (!changes.length) return;
+
+  // Only a real change is blocked once a courier is booked, so the same form
+  // can still be used to add the customer's email.
+  const ship = order.shipping || {};
+  if (["shipway", "shiprocket"].includes(ship.provider) && ship.awb && !ship.testMode && order.status !== "cancelled") {
+    const name = ship.provider === "shiprocket" ? "Shiprocket" : "Shipway";
+    throw conflict(`This order is already booked with a courier in ${name}. Change the address in the ${name} panel instead.`);
+  }
+
+  note(order, `Delivery ${changes.join(" and ")} updated by admin.`);
+}
+
+// Add or fix the customer's email (e.g. they skipped it at checkout and sent it
+// on WhatsApp). An empty value removes it. Returns true when it changed.
+function applyEmail(order, rawEmail) {
+  if (rawEmail === undefined) return false;
+
+  const raw = line(rawEmail, 254);
+  const next = raw ? cleanEmail(raw) : "";
+  if (raw && !next) throw badRequest("Please enter a valid email address.");
+
+  const before = order.customer.email || "";
+  if (next === before) return false;
+
+  order.customer.email = next;
+  note(order, next ? `Customer email ${before ? "changed" : "added"} by admin: ${next}.` : "Customer email removed by admin.");
+  return true;
 }
 
 function applyShipping(order, raw) {
@@ -202,6 +235,7 @@ export async function updateOrder(req, res) {
   if (body.adminNote !== undefined) order.adminNote = text(body.adminNote, 2000);
 
   applyContact(order, body.address, body.phone);
+  applyEmail(order, body.email);
 
   if (body.confirmed !== undefined) {
     const confirmed = boolean(body.confirmed);
@@ -225,7 +259,23 @@ export async function updateOrder(req, res) {
     await order.save();
   }
 
-  res.json({ order: await withFlags(order) });
+  // "Save and send confirmation": emails the full order details (items, total,
+  // address, tracking link) to the address that was just saved.
+  let message = "";
+  let fresh = order;
+  if (boolean(body.sendConfirmation) && order.customer.email) {
+    if (!PLACED_STATUSES.includes(order.status)) {
+      message = "Saved. No confirmation sent: this checkout was never paid.";
+    } else {
+      const result = await sendOrderEmail(order._id, "confirmation");
+      message = result.ok
+        ? `Saved. Order confirmation sent to ${order.customer.email}.`
+        : `Saved, but the confirmation email failed: ${result.error || "unknown error"}.`;
+      fresh = (await Order.findById(order._id)) || order;
+    }
+  }
+
+  res.json({ order: await withFlags(fresh), message });
 }
 
 // DELETE /api/admin/orders/:id — permanently removes the order
@@ -245,6 +295,8 @@ export async function resendEmail(req, res) {
   if (!PLACED_STATUSES.includes(order.status)) {
     throw conflict("This checkout was never paid, so there is nothing to email.");
   }
+
+  if (!order.customer.email) throw badRequest("This customer didn't give an email address.");
 
   const result = await sendOrderEmail(order._id, type);
   if (!result.ok) throw new HttpError(502, result.error || "The email could not be sent.");

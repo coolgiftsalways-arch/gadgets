@@ -19,6 +19,8 @@ import { email, integer, isObjectId, line, phone, pincode } from "../utils/valid
 import * as razorpay from "../services/razorpay.js";
 import { checkCoupon, couponDiscountFor } from "../services/couponService.js";
 import * as shipway from "../services/shipway.js";
+import * as shiprocket from "../services/shiprocket.js";
+import { syncFromShiprocket } from "../services/shiprocketShipping.js";
 import { catchUpFromScans, refreshTracking, syncFromShipway } from "../services/shippingService.js";
 import {
   expireOrder,
@@ -297,7 +299,8 @@ async function existingCheckout(checkoutKey) {
 function describeOrder(order) {
   const list = order.items.map((item) => `${item.name} x${item.quantity}`).join(", ");
   if (order.payment.method === "cod") {
-    return `${env.store.name} order ${order.orderNumber} — COD advance (rest ₹${(order.total - order.payment.advance).toLocaleString("en-IN")} on delivery) — ${list}`;
+    const codNote = order.discount > 0 ? `, ${order.payment.discountPercent}% COD discount applied` : "";
+    return `${env.store.name} order ${order.orderNumber} — COD advance (rest ₹${(order.total - order.payment.advance).toLocaleString("en-IN")} on delivery${codNote}) — ${list}`;
   }
   const note = order.discount > 0 ? ` (${order.payment.discountPercent}% UPI discount applied)` : "";
   return `${env.store.name} order ${order.orderNumber} — ${list}${note}`;
@@ -422,7 +425,7 @@ export async function checkout(req, res) {
       description: describeOrder(order),
       customer: {
         name: `${order.customer.firstName} ${order.customer.lastName}`.trim(),
-        email: order.customer.email,
+        ...(order.customer.email ? { email: order.customer.email } : {}),
         contact: `+91${order.customer.phone}`,
       },
       expiresAt,
@@ -724,17 +727,17 @@ export async function trackOrder(req, res) {
   const waitingStale = !waiting.syncedAt || Date.now() - new Date(waiting.syncedAt).getTime() > TRACK_REFRESH_MS;
   if (
     ["pending", "processing"].includes(order.status) &&
-    waiting.provider === "shipway" &&
+    ["shipway", "shiprocket"].includes(waiting.provider) &&
     waiting.pushedAt &&
     !waiting.awb &&
     !waiting.testMode &&
     waitingStale &&
-    shipway.isConfigured()
+    (waiting.provider === "shiprocket" ? shiprocket.isConfigured() : shipway.isConfigured())
   ) {
     try {
-      order = (await syncFromShipway(order)).order;
+      order = (waiting.provider === "shiprocket" ? await syncFromShiprocket(order) : await syncFromShipway(order)).order;
     } catch (error) {
-      console.warn(`Shipway sync failed for ${order.orderNumber}: ${error.message}`);
+      console.warn(`${waiting.provider} sync failed for ${order.orderNumber}: ${error.message}`);
     }
   }
 
@@ -742,7 +745,9 @@ export async function trackOrder(req, res) {
   const ship = order.shipping || {};
   const onTheWay = ["processing", "shipped", "out_for_delivery"].includes(order.status);
   const stale = !ship.syncedAt || Date.now() - new Date(ship.syncedAt).getTime() > TRACK_REFRESH_MS;
-  if (onTheWay && ship.awb && ship.provider === "shipway" && !ship.testMode && stale && shipway.isConfigured()) {
+  const providerReady =
+    (ship.provider === "shipway" && shipway.isConfigured()) || (ship.provider === "shiprocket" && shiprocket.isConfigured());
+  if (onTheWay && ship.awb && providerReady && !ship.testMode && stale) {
     try {
       order = await refreshTracking(order);
     } catch (error) {

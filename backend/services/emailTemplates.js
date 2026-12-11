@@ -182,7 +182,7 @@ function itemsTable(order) {
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:12px;">
     ${line("Subtotal", rupees(order.subtotal))}
     ${order.couponDiscount > 0 ? line(`Coupon ${esc(order.coupon?.code || "")}`, `−${rupees(order.couponDiscount)}`, "color:#1d7a3a;") : ""}
-    ${order.discount > 0 ? line(`UPI discount${order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}`, `−${rupees(order.discount)}`, "color:#1d7a3a;") : ""}
+    ${order.discount > 0 ? line(`${order.payment?.method === "cod" ? "COD" : "UPI"} discount${order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}`, `−${rupees(order.discount)}`, "color:#1d7a3a;") : ""}
     ${line("Shipping", order.shippingFee > 0 ? rupees(order.shippingFee) : "FREE")}
     ${advancePaid(order) && order.payment?.status !== "paid" ? line("Order total", rupees(order.total)) + line("Paid online (advance)", `−${rupees(advancePaid(order))}`, "color:#1d7a3a;") : ""}
     <tr><td style="padding:12px 0 0;border-top:2px solid ${COLORS.black};font-size:17px;font-weight:700;">${order.payment?.method === "cod" && order.payment?.status !== "paid" ? "To pay on delivery" : "Total"}</td>
@@ -462,7 +462,7 @@ export function newOrderAlert(order) {
     title: `New order — ${rupees(order.total)}`,
     intro: `<strong>${esc(customerName(order))}</strong> just placed order <strong>${esc(order.orderNumber)}</strong> (${cod ? "Cash on Delivery" : "paid online"}).${order.offer?.gift ? "<br><strong>🎁 Put the surprise gift in this parcel.</strong>" : ""}`,
     body: `${itemsTable(order)}${infoPanel(order)}
-      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">Email: <a href="mailto:${esc(order.customer.email)}" style="color:${COLORS.blue};">${esc(order.customer.email)}</a></p>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.6;">Email: ${order.customer.email ? `<a href="mailto:${esc(order.customer.email)}" style="color:${COLORS.blue};">${esc(order.customer.email)}</a>` : "not given"}</p>
       <div style="height:22px;line-height:22px;">&nbsp;</div>
       ${button("Open in admin panel", adminUrl)}`,
   });
@@ -471,7 +471,7 @@ export function newOrderAlert(order) {
     `New order ${order.orderNumber} — ${rupees(order.total)} (${cod ? "Cash on Delivery" : "paid online"})`,
     ...(order.offer?.gift ? ["🎁 Put the surprise gift in this parcel."] : []),
     "",
-    `${customerName(order)} · +91 ${order.customer.phone} · ${order.customer.email}`,
+    [customerName(order), `+91 ${order.customer.phone}`, order.customer.email].filter(Boolean).join(" · "),
     ...addressLines(order),
     "",
     ...textSummary(order),

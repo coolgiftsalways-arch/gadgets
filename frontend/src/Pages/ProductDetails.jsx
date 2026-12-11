@@ -482,6 +482,9 @@ export default function ProductDetails() {
                     <Banknote />
                     <span>
                       <strong>Cash on Delivery available</strong> across India
+                      {store.payment.cod.discountPercent > 0 && ` — ${store.payment.cod.discountPercent}% off`}
+                      {store.payment.cod.advance > 0 &&
+                        ` (pay ₹${store.payment.cod.advance.toLocaleString("en-IN")} online to confirm, rest on delivery)`}
                     </span>
                   </p>
                 )}

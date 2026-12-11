@@ -35,7 +35,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { adminFetch, imageUrl, money, uploadPhoto, uploadToCloudinary } from "./api";
+import { adminFetch, imageUrl, money, uploadPhoto, uploadVideo } from "./api";
 import "../Admincss/AdminProducts.css";
 
 // Rows only move up and down while dragging.
@@ -253,8 +253,7 @@ const AdminProducts = () => {
     setVideoProgress(0);
     setFormError("");
     try {
-      const url = await uploadToCloudinary(file, "video", setVideoProgress);
-      if (!url) throw new Error("Video upload needs Cloudinary — add the CLOUDINARY_* settings to the server.");
+      const url = await uploadVideo(file, setVideoProgress);
       setForm((current) => ({ ...current, videos: [...current.videos, url].slice(0, 4) }));
     } catch (err) {
       setFormError(err.message);

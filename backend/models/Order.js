@@ -59,16 +59,18 @@ const orderSchema = new mongoose.Schema(
         trim: true,
         maxlength: 60,
       },
+      // Optional at checkout (fewer fields = fewer people leaving).
       lastName: {
         type: String,
-        required: [true, "Please enter your last name."],
         trim: true,
         maxlength: 60,
+        default: "",
       },
+      // Optional: without it the order emails are simply skipped.
       email: {
         type: String,
-        required: [true, "Please enter your email address."],
         trim: true,
+        default: "",
         lowercase: true,
         match: [EMAIL_PATTERN, "Please enter a valid email address."],
       },
@@ -172,10 +174,14 @@ const orderSchema = new mongoose.Schema(
       deliveredAt: Date,
 
       // Shipway (filled in by "Ship with Shipway" in the admin panel)
-      provider: String, // "shipway"
+      provider: String, // "shipway" or "shiprocket"
       shipwayOrderId: String, // order number in Shipway if different (GAD-XXXX-R1 after a resend)
-      carrierId: String, // Shipway courier id
-      pushedAt: Date, // when the order was sent to Shipway
+      // Shiprocket (filled in by the SHIPROCKET section in the admin panel)
+      shiprocketOrderNo: String, // order number in Shiprocket if different (GAD-XXXX-R1 after a resend)
+      srOrderId: String, // Shiprocket's own order id
+      srShipmentId: String, // Shiprocket shipment id (needed to book the courier)
+      carrierId: String, // Shipway / Shiprocket courier id
+      pushedAt: Date, // when the order was sent to Shipway / Shiprocket
       manifestId: String,
       labelUrl: String,
       pickupDate: String,

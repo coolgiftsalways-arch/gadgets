@@ -69,9 +69,12 @@ export default function OrderResult({ success = false }) {
             </div>
             <div className="ge-checkout-summary-divider" />
             {order.discount > 0 && (
-              <div className="ge-checkout-summary-row"><span>UPI discount</span><strong>−{formatPrice(order.discount)}</strong></div>
+              <div className="ge-checkout-summary-row"><span>{cod ? "COD" : "UPI"} discount{order.payment?.discountPercent ? ` (${order.payment.discountPercent}%)` : ""}</span><strong>−{formatPrice(order.discount)}</strong></div>
             )}
-            <div className="ge-checkout-total"><span>{cod ? "To pay on delivery" : "Total paid"}</span><strong>{formatPrice(order.total)}</strong></div>
+            {cod && order.payment?.advancePaid > 0 && (
+              <div className="ge-checkout-summary-row"><span>Paid online (to confirm)</span><strong>−{formatPrice(order.payment.advancePaid)}</strong></div>
+            )}
+            <div className="ge-checkout-total"><span>{cod ? "To pay on delivery" : "Total paid"}</span><strong>{formatPrice(cod && order.payment?.advancePaid > 0 ? order.payment.dueOnDelivery : order.total)}</strong></div>
             {order.estimatedDelivery && (
               <p style={{ marginTop: 10, fontSize: 13 }}>
                 Estimated delivery: {new Date(order.estimatedDelivery.from).toLocaleDateString("en-IN", { day: "numeric", month: "short" })} –{" "}

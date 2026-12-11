@@ -5,9 +5,10 @@ import { env } from "../config/env.js";
 import { changeOrderStatus } from "./orderService.js";
 import { conflict } from "../utils/httpError.js";
 import { cleanParcel, parcelFor } from "./parcel.js";
+import { refreshShiprocketTracking } from "./shiprocketShipping.js";
 
 // Saves a parcel typed in the admin panel (weight + box) on the order.
-function applyParcel(order, raw) {
+export function applyParcel(order, raw) {
   const parcel = cleanParcel(raw);
   if (!parcel) return;
   order.shipping.parcel = parcel;
@@ -17,13 +18,13 @@ function applyParcel(order, raw) {
 const PROGRESS = ["pending", "processing", "shipped", "out_for_delivery", "delivered"];
 
 // Moves the order forward only (never backwards), sending the customer email.
-async function advanceTo(order, mapped) {
+export async function advanceTo(order, mapped) {
   if (!mapped || ["cancelled", "delivered"].includes(order.status)) return;
   if (PROGRESS.indexOf(mapped) <= PROGRESS.indexOf(order.status)) return;
   await changeOrderStatus(order, mapped);
 }
 
-function applyTracking(order, tracking) {
+export function applyTracking(order, tracking) {
   const ship = order.shipping;
   if (tracking.code) ship.statusCode = tracking.code;
   if (tracking.status) ship.providerStatus = tracking.status;
@@ -39,6 +40,13 @@ function applyTracking(order, tracking) {
 }
 
 const isShipway = (ship) => ship?.provider === "shipway";
+
+// Already in Shiprocket (not just a test): don't send it to Shipway as well.
+function notInShiprocket(ship) {
+  if (ship?.provider === "shiprocket" && (ship.pushedAt || ship.awb) && ship.testMode !== "mock") {
+    throw conflict("This order was already sent to Shiprocket. Cancel it there first if you want to use Shipway.");
+  }
+}
 
 // Courier choices (with prices) for the admin panel's dropdown.
 export async function courierChoices(order, rawParcel) {
@@ -71,6 +79,7 @@ export async function shipOrder(order, { carrierId = "", parcel: rawParcel = nul
   if (ship.awb && !isShipway(ship)) {
     throw conflict(`This order already has a tracking number (${ship.awb}) that wasn't made by Shipway. Clear it in the manual shipping section first if you want to ship it again with Shipway.`);
   }
+  notInShiprocket(ship);
 
   // ---------- TEST: nothing is sent to Shipway ----------
   if (mode === "mock") {
@@ -220,6 +229,7 @@ export async function sendToShipway(order, { parcel: rawParcel = null, resend = 
   if (ship.awb && !isShipway(ship)) {
     throw conflict(`This order already has a tracking number (${ship.awb}) that wasn't made by Shipway.`);
   }
+  notInShiprocket(ship);
 
   // "Send again" after the order was cancelled / deleted in Shipway: Shipway keeps a
   // cancelled order number cancelled, so it goes in under a new one (GAD-XXXX-R1).
@@ -328,6 +338,7 @@ export async function catchUpFromScans(order) {
 export async function refreshTracking(order) {
   if (!order.shipping?.awb) throw conflict("This order has no tracking number yet.");
   if (order.shipping.testMode === "mock") throw conflict("This is a TEST shipment — there is no real tracking.");
+  if (order.shipping.provider === "shiprocket") return refreshShiprocketTracking(order);
   // Tracking numbers typed in by hand work too, as long as Shipway knows them.
   const tracking = shipway.readTracking(await shipway.trackAwb(order.shipping.awb), order.shipping.awb);
   applyTracking(order, tracking);

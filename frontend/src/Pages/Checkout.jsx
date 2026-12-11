@@ -45,7 +45,6 @@ const Checkout = () => {
   const checkoutKey = useRef(newKey());
   // Each bump plays the full-screen "you saved" confetti again (0 = not showing).
   const [celebration, setCelebration] = useState(0);
-  const celebratedOnLoad = useRef(false);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -67,12 +66,9 @@ const Checkout = () => {
     api("/orders/quote", { body: { items, couponCode } })
       .then((data) => {
         setQuote(data);
+        // No confetti on page load: on phones it covers the form while people type.
+        // It still plays when the shopper picks UPI themselves.
         if (!data.options.upi.enabled) setPaymentMethod("cod");
-        // UPI is pre-selected, so celebrate its saving once when the prices first load.
-        else if (!celebratedOnLoad.current && data.options.upi.discount > 0) {
-          celebratedOnLoad.current = true;
-          setCelebration((n) => n + 1);
-        }
       })
       .catch((err) => setQuoteError(err.message));
   }, [items, couponCode]);
@@ -189,6 +185,9 @@ const Checkout = () => {
       } else {
         setUpiOrder(order);
         window.scrollTo({ top: 0, behavior: "smooth" });
+        // Phones go straight to Razorpay. If they come back, the Pay page is still here.
+        if (isPhone() && order.paymentUrl)
+          window.location.assign(order.paymentUrl);
       }
     } catch (err) {
       setError(err.message);
@@ -291,8 +290,7 @@ const Checkout = () => {
               required: true,
               autoComplete: "given-name",
             })}
-            {field("lastName", "Last Name *", {
-              required: true,
+            {field("lastName", "Last Name (optional)", {
               autoComplete: "family-name",
             })}
             <div className="ge-form-group">
@@ -312,11 +310,10 @@ const Checkout = () => {
                 />
               </div>
             </div>
-            {field("email", "Email Address *", {
+            {field("email", "Email Address (optional)", {
               type: "email",
-              required: true,
               autoComplete: "email",
-              placeholder: "Order confirmation is sent here",
+              placeholder: "For your order confirmation",
             })}
             {field("pincode", "PIN Code *", {
               inputMode: "numeric",
@@ -495,7 +492,7 @@ const Checkout = () => {
             )}
             {option?.discount > 0 && (
               <div className="ge-checkout-summary-row">
-                <span>UPI discount ({option.discountPercent}%)</span>
+                <span>{paymentMethod === "cod" ? "COD" : "UPI"} discount ({option.discountPercent}%)</span>
                 <strong className="ge-free-shipping">
                   −{formatPrice(option.discount)}
                 </strong>
@@ -630,10 +627,13 @@ const Checkout = () => {
                 <span className="ge-custom-radio" />
                 <Banknote size={30} />
                 <span className="ge-payment-option-text">
-                  <strong>Cash on Delivery (COD)</strong>
+                  <strong>
+                    Cash on Delivery (COD)
+                    {quote.options.cod.discountPercent > 0 && ` — SAVE ${quote.options.cod.discountPercent}%`}
+                  </strong>
                   <small>
                     {quote.options.cod.advance > 0
-                      ? `Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
+                      ? `${formatPrice(quote.options.cod.total)} · Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
                       : `${formatPrice(quote.options.cod.total)} · Pay in cash when your order is delivered`}
                   </small>
                 </span>
@@ -685,7 +685,15 @@ const Checkout = () => {
   );
 };
 
+// Phones and tablets: a QR code can't be scanned with the same phone, so the
+// shopper goes straight to Razorpay's page (UPI apps, cards, netbanking) instead.
+const isPhone = () =>
+  typeof window !== "undefined" &&
+  (window.matchMedia?.("(pointer: coarse)").matches ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""));
+
 // Step 2 for UPI: QR code of the Razorpay payment link + a Pay button.
+// On phones only the Pay button (they are sent to Razorpay right away).
 function UpiPayment({ order, onCancel }) {
   const navigate = useNavigate();
   // UPI pays the whole order; COD pays only the advance now.
@@ -695,6 +703,7 @@ function UpiPayment({ order, onCancel }) {
   const [message, setMessage] = useState("");
   const [campaign, setCampaign] = useState(null);
   const qrBox = useRef(null);
+  const phone = isPhone();
 
   // Prepaid offer (gift + voucher) to remind the shopper what paying now gets them.
   useEffect(() => {
@@ -811,6 +820,13 @@ function UpiPayment({ order, onCancel }) {
           >
             Pay <strong>{formatPrice(payNow)}</strong> now to confirm your Cash
             on Delivery order.
+            {order.discount > 0 && (
+              <>
+                <br />
+                🎉 <strong>{order.discountPercent}% COD discount</strong> applied — you save{" "}
+                <strong>{formatPrice(order.discount)}</strong>.
+              </>
+            )}
             <br />
             The remaining <strong>{formatPrice(order.payOnDelivery)}</strong> is
             paid in cash on delivery.
@@ -842,44 +858,54 @@ function UpiPayment({ order, onCancel }) {
             <small>Offer is for UPI / online payments only.</small>
           </div>
         )}
-        <p style={{ marginBottom: 14 }}>
-          Scan with your phone camera or any UPI app, or tap the button below.
-        </p>
-        <div
-          ref={qrBox}
-          style={{
-            display: "inline-block",
-            padding: 14,
-            background: "#fff",
-            borderRadius: 12,
-          }}
-        >
-          <QRCodeCanvas value={order.paymentUrl} size={230} level="M" />
-        </div>
-        <button
-          type="button"
-          onClick={downloadQr}
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            margin: "12px auto 0",
-            padding: "10px 18px",
-            minHeight: 44,
-            border: "1px solid #eff04c",
-            borderRadius: 9,
-            background: "transparent",
-            color: "#eff04c",
-            font: "inherit",
-            fontSize: 13,
-            fontWeight: 700,
-            letterSpacing: 1.2,
-            cursor: "pointer",
-          }}
-        >
-          <Download size={16} /> DOWNLOAD QR
-        </button>
+        {phone ? (
+          <p style={{ marginBottom: 14 }}>
+            Tap the button below to pay with GPay, PhonePe, Paytm or any UPI
+            app.
+          </p>
+        ) : (
+          <>
+            <p style={{ marginBottom: 14 }}>
+              Scan with your phone camera or any UPI app, or tap the button
+              below.
+            </p>
+            <div
+              ref={qrBox}
+              style={{
+                display: "inline-block",
+                padding: 14,
+                background: "#fff",
+                borderRadius: 12,
+              }}
+            >
+              <QRCodeCanvas value={order.paymentUrl} size={230} level="M" />
+            </div>
+            <button
+              type="button"
+              onClick={downloadQr}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+                margin: "12px auto 0",
+                padding: "10px 18px",
+                minHeight: 44,
+                border: "1px solid #eff04c",
+                borderRadius: 9,
+                background: "transparent",
+                color: "#eff04c",
+                font: "inherit",
+                fontSize: 13,
+                fontWeight: 700,
+                letterSpacing: 1.2,
+                cursor: "pointer",
+              }}
+            >
+              <Download size={16} /> DOWNLOAD QR
+            </button>
+          </>
+        )}
         <a className="ge-place-order" href={order.paymentUrl}>
           PAY {formatPrice(payNow)} WITH UPI / RAZORPAY <ArrowRight size={20} />
         </a>

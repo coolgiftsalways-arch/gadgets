@@ -11,7 +11,7 @@ import { env } from "./config/env.js";
 import { health } from "./controllers/storeController.js";
 import { serveMedia } from "./controllers/mediaController.js";
 import { razorpayWebhook } from "./controllers/orderController.js";
-import { shipwayWebhook } from "./controllers/shippingController.js";
+import { shiprocketWebhook, shipwayWebhook } from "./controllers/shippingController.js";
 import { errorHandler, notFoundHandler } from "./middleware/errorMiddleware.js";
 import { apiLimiter } from "./middleware/rateLimiters.js";
 import adminRoutes from "./routes/adminRoutes.js";
@@ -21,6 +21,7 @@ import productRoutes from "./routes/productRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
 import { isAllowedOrigin } from "./utils/origins.js";
 import { renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
+import { videosDir } from "./config/videos.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const FRONTEND_DIST = path.resolve(__dirname, "..", "frontend", "dist");
@@ -117,6 +118,7 @@ export function createApp() {
     }),
     shipwayWebhook,
   );
+  app.post("/api/delivery/courier-updates", shiprocketWebhook);
 
   app.use("/api", apiLimiter);
   app.use("/api/store", storeRoutes);
@@ -140,6 +142,16 @@ export function createApp() {
       .set("Cache-Control", "public, max-age=3600")
       .send(await renderSitemap(req));
   });
+
+
+  // ---------- PRODUCT VIDEOS ----------
+  // Files in the server's videos folder (see config/videos.js).
+  if (videosDir) {
+    console.log("Videos folder:", videosDir);
+    app.use("/videos", express.static(videosDir, { index: false, maxAge: "30d" }));
+  } else {
+    console.warn("Videos folder not found - product videos will not play.");
+  }
 
   // ---------- FRONTEND ----------
   if (fs.existsSync(path.join(FRONTEND_DIST, "index.html"))) {

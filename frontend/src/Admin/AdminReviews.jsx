@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { BadgeCheck, Check, EyeOff, ImagePlus, Plus, Save, Star, Trash2, X } from "lucide-react";
+import { BadgeCheck, Check, EyeOff, ImagePlus, Pencil, Plus, Save, Star, Trash2, X } from "lucide-react";
 import { adminFetch, formatDate, imageUrl, uploadPhoto } from "./api";
 import "../Admincss/AdminProducts.css";
 
@@ -30,6 +30,7 @@ const AdminReviews = () => {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyForm);
+  const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [formError, setFormError] = useState("");
@@ -68,7 +69,23 @@ const AdminReviews = () => {
   };
 
   const openAdd = () => {
+    setEditingId(null);
     setForm({ ...emptyForm, product: products[0]?._id || products[0]?.id || "" });
+    setFormError("");
+    setModalOpen(true);
+  };
+
+  const openEdit = (review) => {
+    setEditingId(review._id);
+    setForm({
+      product: String(review.product?._id || review.product || ""),
+      name: review.name || "",
+      city: review.city || "",
+      rating: review.rating || 5,
+      text: review.text || "",
+      photos: review.photos || [],
+      verified: Boolean(review.verified),
+    });
     setFormError("");
     setModalOpen(true);
   };
@@ -99,9 +116,16 @@ const AdminReviews = () => {
     setSaving(true);
     setFormError("");
     try {
-      await adminFetch("/reviews", { method: "POST", body: { ...form, rating: Number(form.rating) } });
-      setModalOpen(false);
-      setTab("approved");
+      const body = { ...form, rating: Number(form.rating) };
+      if (editingId) {
+        await adminFetch(`/reviews/${editingId}`, { method: "PATCH", body });
+        setModalOpen(false);
+        setEditingId(null);
+      } else {
+        await adminFetch("/reviews", { method: "POST", body });
+        setModalOpen(false);
+        setTab("approved");
+      }
       load();
     } catch (err) {
       setFormError(err.message);
@@ -183,6 +207,9 @@ const AdminReviews = () => {
                   <td>{formatDate(review.createdAt)}</td>
                   <td>
                     <div className="gad-product-actions">
+                      <button type="button" onClick={() => openEdit(review)} title="Edit review" aria-label="Edit review">
+                        <Pencil size={15} />
+                      </button>
                       {review.status !== "approved" && (
                         <button type="button" onClick={() => setStatus(review, "approved")} title="Approve — show on the site" aria-label="Approve review">
                           <Check size={15} />
@@ -217,8 +244,8 @@ const AdminReviews = () => {
           <section className="gad-product-modal" onMouseDown={(e) => e.stopPropagation()}>
             <header className="gad-product-modal-header">
               <div>
-                <span className="gad-products-eyebrow">FROM WHATSAPP, INSTAGRAM OR A CALL</span>
-                <h2>ADD REVIEW<span>.</span></h2>
+                <span className="gad-products-eyebrow">{editingId ? "CHANGE WHAT SHOWS ON THE SITE" : "FROM WHATSAPP, INSTAGRAM OR A CALL"}</span>
+                <h2>{editingId ? "EDIT REVIEW" : "ADD REVIEW"}<span>.</span></h2>
               </div>
               <button type="button" onClick={() => setModalOpen(false)} aria-label="Close"><X size={20} /></button>
             </header>
@@ -283,7 +310,7 @@ const AdminReviews = () => {
               <div className="gad-product-form-actions">
                 <button type="button" className="secondary" onClick={() => setModalOpen(false)}>CANCEL</button>
                 <button type="submit" className="primary" disabled={saving || uploading}>
-                  <Save size={15} /> {saving ? "SAVING…" : "ADD REVIEW"}
+                  <Save size={15} /> {saving ? "SAVING…" : editingId ? "SAVE CHANGES" : "ADD REVIEW"}
                 </button>
               </div>
             </form>

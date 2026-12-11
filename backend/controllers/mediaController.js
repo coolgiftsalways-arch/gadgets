@@ -1,10 +1,13 @@
 // Product photos: upload (admin) and serve (public).
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
 import multer from "multer";
 import Media, { MEDIA_URL_PATTERN } from "../models/Media.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { env } from "../config/env.js";
+import { videosDir } from "../config/videos.js";
 import { badRequest, notFound } from "../utils/httpError.js";
 import { isObjectId, line } from "../utils/validate.js";
 
@@ -68,6 +71,61 @@ export function uploadMedia(req, res, next) {
 
       res.status(201).json({ id: media._id.toString(), url: `/api/media/${media._id}` });
     } catch (failure) {
+      next(failure);
+    }
+  });
+}
+
+// ---------- VIDEOS (saved as files in the server's videos folder) ----------
+const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
+const VIDEO_EXTENSIONS = { "video/mp4": ".mp4", "video/quicktime": ".mov", "video/webm": ".webm" };
+
+// Checks the file's first bytes: MP4/MOV have "ftyp" at byte 4, WebM starts 1A 45 DF A3.
+function looksLikeVideo(file) {
+  const handle = fs.openSync(file, "r");
+  const head = Buffer.alloc(12);
+  fs.readSync(handle, head, 0, 12, 0);
+  fs.closeSync(handle);
+  return head.toString("ascii", 4, 8) === "ftyp" || head.readUInt32BE(0) === 0x1a45dfa3;
+}
+
+const videoUpload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, done) => done(null, videosDir),
+    filename: (req, file, done) =>
+      done(null, `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${VIDEO_EXTENSIONS[file.mimetype]}`),
+  }),
+  limits: { fileSize: MAX_VIDEO_BYTES, files: 1, fields: 5 },
+  fileFilter: (req, file, done) => done(null, Boolean(VIDEO_EXTENSIONS[file.mimetype])),
+});
+
+// POST /api/admin/media/video  (multipart form, field "video") -> { url }
+export function uploadVideo(req, res, next) {
+  if (!videosDir) {
+    return res.status(503).json({
+      message: "The videos folder wasn't found on the server. Set VIDEOS_DIR in the environment variables.",
+    });
+  }
+
+  videoUpload.single("video")(req, res, (error) => {
+    try {
+      if (error) {
+        throw badRequest(
+          error.code === "LIMIT_FILE_SIZE"
+            ? "That video is over 100 MB. Please compress it first."
+            : "The video could not be uploaded. Please try again.",
+        );
+      }
+      if (!req.file) throw badRequest("Please choose an MP4, MOV or WebM video.");
+
+      if (!looksLikeVideo(req.file.path)) {
+        fs.rmSync(req.file.path, { force: true });
+        throw badRequest("That file isn't a playable MP4, MOV or WebM video.");
+      }
+
+      res.status(201).json({ url: `/videos/${path.basename(req.file.path)}` });
+    } catch (failure) {
+      if (req.file?.path) fs.rmSync(req.file.path, { force: true });
       next(failure);
     }
   });

@@ -309,7 +309,7 @@ export default function HomeSections() {
             const upiPrice = price !== null && upiPercent > 0 ? price - Math.round((price * upiPercent) / 100) : null;
             return (
               <article
-                className={`hs-trend-card ${index === 0 ? "hs-trend-card-highlight" : ""}`}
+                className={`hs-trend-card ${index === 0 ? "hs-trend-card-highlight" : ""} ${hasMedia ? "has-media" : ""}`}
                 key={index}
                 role="link"
                 tabIndex={0}
@@ -361,30 +361,30 @@ export default function HomeSections() {
                       <Icon strokeWidth={1.4} />
                     </>
                   )}
-                  {hasMedia && (
-                    <div className="hs-trend-overlay">
-                      {upiPrice !== null && (
-                        <span className="hs-trend-badge">{upiPercent}% OFF WITH UPI 🎁</span>
-                      )}
-                      <div className="hs-trend-overlay-text">
-                        <h3>{product.name}</h3>
-                        <p className="hs-trend-overlay-price">
-                          {upiPrice !== null ? (
-                            <>
-                              <strong>{formatRupees(upiPrice)}</strong>
-                              <s>{priceText}</s>
-                              <em>with UPI</em>
-                            </>
-                          ) : (
-                            <strong>{priceText}</strong>
-                          )}
-                        </p>
-                      </div>
-                    </div>
-                  )}
+                  {/* dark see-through fade so the text on the video stays readable */}
+                  {hasMedia && <div className="hs-trend-overlay" />}
                 </div>
+                {hasMedia && upiPrice !== null && (
+                  <span className="hs-trend-badge">{upiPercent}% OFF WITH UPI 🎁</span>
+                )}
                 <div className="hs-trend-info">
                   <span>G / {String(index + 1).padStart(2, "0")}</span>
+                  {hasMedia && (
+                    <div className="hs-trend-overlay-text">
+                      <h3>{product.name}</h3>
+                      <p className="hs-trend-overlay-price">
+                        {upiPrice !== null ? (
+                          <>
+                            <strong>{formatRupees(upiPrice)}</strong>
+                            <s>{priceText}</s>
+                            <em>with UPI</em>
+                          </>
+                        ) : (
+                          <strong>{priceText}</strong>
+                        )}
+                      </p>
+                    </div>
+                  )}
                   {!hasMedia && <h3>{product.name}</h3>}
                   <div className="hs-trend-description">
                     <p>{product.description}</p>
