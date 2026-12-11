@@ -71,12 +71,12 @@ export default function OfferPopup() {
           <span className="ge-offer-get">GET</span>
 
           <h1 id="ge-offer-title">
-            <span>50%</span> OFF!
+            <span>30%</span> OFF!
           </h1>
         </div>
 
         <p className="ge-offer-description">
-          Enjoy <strong>50% OFF</strong> on your
+          Enjoy <strong>30% OFF</strong> on your
           <br />
           first online payment.
         </p>
