@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, MessageCircle, RotateCcw, Send, ShoppingBag, X } from "lucide-react";
+import { Check, MessageCircle, RotateCcw, Send, ShoppingBag, SkipForward, Users, X } from "lucide-react";
 import { adminFetch, formatDateTime, money } from "./api";
 import { BUSINESS } from "../data/business";
 import { loadStoreConfig } from "../storeConfig";
@@ -98,6 +98,25 @@ function whatsappUrl(phone, message) {
   return `https://wa.me/91${phone}?text=${encodeURIComponent(plainText(message))}`;
 }
 
+// Bulk sending opens each chat straight in WhatsApp Web (always in the same tab) or in the
+// WhatsApp desktop app, so you don't pile up a new tab per shopper.
+const BULK_TARGETS = {
+  web: { label: "WhatsApp Web", url: (phone, text) => `https://web.whatsapp.com/send?phone=91${phone}&text=${encodeURIComponent(text)}` },
+  app: { label: "WhatsApp app", url: (phone, text) => `whatsapp://send?phone=91${phone}&text=${encodeURIComponent(text)}` },
+};
+const BULK_TARGET_KEY = "gad-abandoned-bulk-target";
+const BULK_WINDOW = "gadgete-whatsapp";
+
+function openBulkChat(target, phone, text) {
+  const url = (BULK_TARGETS[target] || BULK_TARGETS.web).url(phone, text);
+  if (target === "app") {
+    window.location.href = url; // hands off to the desktop app, the admin page stays open
+    return;
+  }
+  const win = window.open(url, BULK_WINDOW);
+  if (win) win.opener = null;
+}
+
 const AdminAbandoned = () => {
   const [rows, setRows] = useState([]);
   const [filter, setFilter] = useState("open");
@@ -107,6 +126,13 @@ const AdminAbandoned = () => {
   const [review, setReview] = useState(null);
   // Store prices settings (UPI / COD discount) for the message text.
   const [config, setConfig] = useState(null);
+  // Bulk "send to all" run: { queue: [rows], index, text, sent, skipped } or null.
+  const [bulk, setBulk] = useState(null);
+  const [bulkTarget, setBulkTarget] = useState(() => localStorage.getItem(BULK_TARGET_KEY) || "web");
+  const chooseBulkTarget = (target) => {
+    setBulkTarget(target);
+    localStorage.setItem(BULK_TARGET_KEY, target);
+  };
   useEffect(() => {
     loadStoreConfig().then(setConfig);
   }, []);
@@ -147,6 +173,40 @@ const AdminAbandoned = () => {
     const list = rows.filter((r) => r.status === filter);
     const next = goNext ? list[list.findIndex((r) => r.phone === row.phone) + 1] : null;
     setReview(next ? { row: next, text: draftMessage(next, config) } : null);
+  };
+
+  // Bulk: the list is fixed when the run starts, so marking people contacted doesn't
+  // shift who comes next. Each "Send" opens one chat with the message ready to go.
+  const startBulk = () => {
+    const queue = rows.filter((r) => r.status === "open");
+    if (!queue.length) return;
+    setReview(null);
+    setBulk({ queue, index: 0, text: draftMessage(queue[0], config), sent: 0, skipped: 0 });
+  };
+
+  const bulkAdvance = (sentNow) => {
+    setBulk((current) => {
+      if (!current) return null;
+      const index = current.index + 1;
+      const next = current.queue[index];
+      return {
+        ...current,
+        index,
+        text: next ? draftMessage(next, config) : "",
+        sent: current.sent + (sentNow ? 1 : 0),
+        skipped: current.skipped + (sentNow ? 0 : 1),
+      };
+    });
+  };
+
+  const bulkSend = () => {
+    if (!bulk) return;
+    const row = bulk.queue[bulk.index];
+    const text = plainText(bulk.text);
+    if (!row || !text) return;
+    openBulkChat(bulkTarget, row.phone, text);
+    if (row.status === "open") setStatus(row, "contacted");
+    bulkAdvance(true);
   };
 
   const shown = rows.filter((row) => row.status === filter);
@@ -210,6 +270,29 @@ const AdminAbandoned = () => {
               {label} ({rows.filter((row) => row.status === key).length})
             </button>
           ))}
+          <button
+            type="button"
+            onClick={startBulk}
+            disabled={!openRows.length}
+            title="Go through everyone in To follow up and send each a WhatsApp reminder"
+            style={{
+              marginLeft: "auto",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 6,
+              padding: "9px 14px",
+              borderRadius: 8,
+              border: 0,
+              background: openRows.length ? "#25d366" : "#9ca3af",
+              color: "#fff",
+              fontFamily: "inherit",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: openRows.length ? "pointer" : "not-allowed",
+            }}
+          >
+            <Users size={15} /> SEND TO ALL ({openRows.length})
+          </button>
         </div>
 
         {error && <p className="gad-product-form-error">{error}</p>}
@@ -335,6 +418,97 @@ const AdminAbandoned = () => {
                 </button>
               </div>
             </form>
+          </section>
+        </div>
+      )}
+
+      {bulk && (
+        <div className="gad-product-modal-backdrop">
+          <section className="gad-product-modal" onMouseDown={(e) => e.stopPropagation()} style={{ maxWidth: 560 }}>
+            <header className="gad-product-modal-header">
+              <div>
+                <span className="gad-products-eyebrow">
+                  {bulk.index < bulk.queue.length
+                    ? `SEND TO ALL · ${bulk.index + 1} OF ${bulk.queue.length}`
+                    : "SEND TO ALL · DONE"}
+                </span>
+                <h2>WHATSAPP REMINDERS<span>.</span></h2>
+              </div>
+              <button type="button" onClick={() => setBulk(null)} aria-label="Close"><X size={20} /></button>
+            </header>
+
+            <div style={{ height: 6, borderRadius: 3, background: "rgba(0,0,0,.1)", overflow: "hidden", margin: "0 0 12px" }}>
+              <div
+                style={{
+                  height: "100%",
+                  width: `${Math.round((Math.min(bulk.index, bulk.queue.length) / bulk.queue.length) * 100)}%`,
+                  background: "#25d366",
+                  transition: "width .2s",
+                }}
+              />
+            </div>
+
+            {bulk.index < bulk.queue.length ? (
+              <form
+                className="gad-product-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  bulkSend();
+                }}
+              >
+                {(() => {
+                  const row = bulk.queue[bulk.index];
+                  return (
+                    <p style={{ margin: 0 }}>
+                      To <strong>{row.name || "No name yet"}</strong> · +91 {row.phone}
+                      {row.items?.length ? ` · ${row.items.map((i) => `${i.quantity} x ${i.name}`).join(", ")}` : ""}
+                    </p>
+                  );
+                })()}
+                <div className="gad-product-fields">
+                  <label>
+                    MESSAGE
+                    <textarea rows={7} value={bulk.text} onChange={(e) => setBulk({ ...bulk, text: e.target.value })} />
+                  </label>
+                </div>
+                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
+                  <span>Open chats in:</span>
+                  {Object.entries(BULK_TARGETS).map(([key, { label }]) => (
+                    <label key={key} style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer" }}>
+                      <input type="radio" name="bulk-target" checked={bulkTarget === key} onChange={() => chooseBulkTarget(key)} />
+                      {label}
+                    </label>
+                  ))}
+                </div>
+                <small className="gad-product-category">
+                  Each click opens this shopper's chat with the message typed in - press Enter in WhatsApp to send it, then come
+                  back here for the next one. Sent: {bulk.sent} · Skipped: {bulk.skipped}
+                </small>
+                <div className="gad-product-form-actions">
+                  <button type="button" className="secondary" onClick={() => setBulk(null)}>
+                    STOP
+                  </button>
+                  <button type="button" className="secondary" onClick={() => bulkAdvance(false)}>
+                    <SkipForward size={15} /> SKIP
+                  </button>
+                  <button type="submit" className="primary" disabled={!plainText(bulk.text)} autoFocus>
+                    <Send size={15} /> SEND & NEXT
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="gad-product-form">
+                <p style={{ margin: 0 }}>
+                  All done. Sent <strong>{bulk.sent}</strong>
+                  {bulk.skipped ? `, skipped ${bulk.skipped}` : ""}. Everyone you sent to is now under Contacted.
+                </p>
+                <div className="gad-product-form-actions">
+                  <button type="button" className="primary" onClick={() => setBulk(null)}>
+                    CLOSE
+                  </button>
+                </div>
+              </div>
+            )}
           </section>
         </div>
       )}
