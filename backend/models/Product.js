@@ -24,7 +24,13 @@ const productSchema = new mongoose.Schema(
       maxlength: [120, "Product name is too long."],
     },
     // Used in the page address: /product/air-pods-pro
-    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    slug: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
     sku: {
       type: String,
       required: [true, "SKU is required."],
@@ -56,6 +62,19 @@ const productSchema = new mongoose.Schema(
     // Product videos (Cloudinary https:// addresses)
     videos: { type: [String], default: [] },
     colors: { type: [String], default: [] },
+
+    // Sizes the shopper can pick, in display order (Indian sizes): ["IND 6", "IND 7", "IND 8"].
+    // Leave empty for products without sizes (gadgets, lights…).
+    sizes: {
+      type: [{ type: String, trim: true, maxlength: 20 }],
+      default: [],
+    },
+    // Sizes that are listed but currently unavailable (shown crossed out).
+    soldOutSizes: {
+      type: [{ type: String, trim: true, maxlength: 20 }],
+      default: [],
+    },
+
     features: { type: [String], default: [] },
     specs: { type: [specSchema], default: [] },
 
@@ -63,10 +82,18 @@ const productSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: [0, "Stock cannot be negative."],
-      validate: { validator: Number.isInteger, message: "Stock must be a whole number." },
+      validate: {
+        validator: Number.isInteger,
+        message: "Stock must be a whole number.",
+      },
     },
     // draft = hidden from the shop. "Out of stock" is simply stock === 0.
-    status: { type: String, enum: ["active", "draft"], default: "active", index: true },
+    status: {
+      type: String,
+      enum: ["active", "draft"],
+      default: "active",
+      index: true,
+    },
     featured: { type: Boolean, default: false },
     // Packed parcel for ONE unit (product + box + padding), used for courier bookings.
     shipping: {
@@ -98,10 +125,14 @@ productSchema.methods.toPublic = function toPublic() {
     description: this.description,
     price: this.price,
     compareAtPrice: compareAt,
-    discountPercent: compareAt ? Math.round((1 - this.price / compareAt) * 100) : 0,
+    discountPercent: compareAt
+      ? Math.round((1 - this.price / compareAt) * 100)
+      : 0,
     images: this.images,
     videos: this.videos || [],
     colors: this.colors,
+    sizes: this.sizes || [],
+    soldOutSizes: this.soldOutSizes || [],
     features: this.features,
     specs: this.specs.map((spec) => ({ label: spec.label, value: spec.value })),
     stock: this.stock,

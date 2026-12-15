@@ -78,8 +78,12 @@ function fromApi(live, fallback) {
     oldPrice: live.compareAtPrice ? rupees(live.compareAtPrice) : "",
     discount: live.discountPercent ? `${live.discountPercent}% OFF` : "",
     colors: live.colors?.length ? live.colors : fallback?.colors || [],
+    sizes: live.sizes?.length ? live.sizes : fallback?.sizes || [],
+    soldOutSizes: live.soldOutSizes || fallback?.soldOutSizes || [],
     features: live.features?.length ? live.features : fallback?.features || [],
-    specs: live.specs?.length ? live.specs.map((spec) => [spec.label, spec.value]) : fallback?.specs || [],
+    specs: live.specs?.length
+      ? live.specs.map((spec) => [spec.label, spec.value])
+      : fallback?.specs || [],
     images: (live.images || []).map(mediaUrl),
     videos: live.videos || [],
     inStock: live.inStock,
@@ -148,6 +152,9 @@ export default function ProductDetails() {
 
   const [quantity, setQuantity] = useState(1);
   const [color, setColor] = useState(staticProduct?.colors?.[0] || "");
+  // No size is pre-selected: shoppers must choose one on purpose.
+  const [size, setSize] = useState("");
+  const [sizeError, setSizeError] = useState(false);
   const [tab, setTab] = useState("overview");
   const [added, setAdded] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -160,7 +167,11 @@ export default function ProductDetails() {
     let alive = true;
     fetch(`${API_URL}/products`)
       .then((response) => (response.ok ? response.json() : null))
-      .then((data) => alive && setCatalogue(Array.isArray(data?.products) ? data.products : []))
+      .then(
+        (data) =>
+          alive &&
+          setCatalogue(Array.isArray(data?.products) ? data.products : []),
+      )
       .catch(() => alive && setCatalogue([]));
     return () => {
       alive = false;
@@ -175,7 +186,10 @@ export default function ProductDetails() {
     const currentCategory = live?.category;
     return catalogue
       .filter((item) => item.slug !== currentSlug)
-      .sort((a, b) => (b.category === currentCategory) - (a.category === currentCategory))
+      .sort(
+        (a, b) =>
+          (b.category === currentCategory) - (a.category === currentCategory),
+      )
       .slice(0, 8)
       .map((item) => ({
         slug: item.slug,
@@ -184,14 +198,22 @@ export default function ProductDetails() {
         price: rupees(item.price),
         image: mediaUrl(item.images?.[0] || ""),
         video: item.videos?.[0] || "",
+        sizes: item.sizes || [],
       }));
   }, [catalogue, live, product?.id, product?.slug]);
 
   // Keep the chosen colour valid once the live product loads.
   useEffect(() => {
-    if (product?.colors?.length && !product.colors.includes(color)) setColor(product.colors[0]);
+    if (product?.colors?.length && !product.colors.includes(color))
+      setColor(product.colors[0]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live]);
+
+  // A new product starts with no size chosen.
+  useEffect(() => {
+    setSize("");
+    setSizeError(false);
+  }, [id]);
 
   if (!product && loading) {
     return (
@@ -218,7 +240,12 @@ export default function ProductDetails() {
 
   // Stock 0: the product stays in the shop, but can't be added to the bag.
   const soldOut = product.inStock === false;
-  const stockLeft = Number.isFinite(Number(product.stock)) ? Number(product.stock) : null;
+  const sizes = product.sizes || [];
+  const soldOutSizes = product.soldOutSizes || [];
+  const needsSize = sizes.length > 0;
+  const stockLeft = Number.isFinite(Number(product.stock))
+    ? Number(product.stock)
+    : null;
   const whatsapp = store?.support?.whatsapp || "";
   const backInStockLink = whatsapp
     ? `https://wa.me/${whatsapp}?text=${encodeURIComponent(`Hi! Please tell me when "${product.name}" is back in stock.`)}`
@@ -238,10 +265,21 @@ export default function ProductDetails() {
       showToast(`${product.name} is out of stock right now.`, { error: true });
       return false;
     }
+    if (needsSize && !size) {
+      setSizeError(true);
+      showToast("Please select your size first.", { error: true });
+      document
+        .getElementById("pd-size-block")
+        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return false;
+    }
+    const chosenSize = needsSize ? size : "";
+    const sameLine = (item) =>
+      String(item.id) === String(product.id) &&
+      item.color === color &&
+      (item.size || "") === chosenSize;
     const cart = getCart();
-    const match = cart.find(
-      (item) => String(item.id) === String(product.id) && item.color === color,
-    );
+    const match = cart.find(sameLine);
     const inBag = cart
       .filter((item) => String(item.id) === String(product.id))
       .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
@@ -250,13 +288,16 @@ export default function ProductDetails() {
         inBag > 0
           ? `Only ${stockLeft} in stock — you already have ${inBag} in your bag.`
           : `Only ${stockLeft} in stock.`,
-        { error: true, ...(inBag > 0 ? { link: "/cart", linkText: "VIEW BAG" } : {}) },
+        {
+          error: true,
+          ...(inBag > 0 ? { link: "/cart", linkText: "VIEW BAG" } : {}),
+        },
       );
       return false;
     }
     const updated = match
       ? cart.map((item) =>
-          String(item.id) === String(product.id) && item.color === color
+          sameLine(item)
             ? { ...item, quantity: (Number(item.quantity) || 1) + quantity }
             : item,
         )
@@ -269,6 +310,7 @@ export default function ProductDetails() {
             numericPrice: product.numericPrice,
             quantity,
             color,
+            size: chosenSize,
             slug: product.slug,
             image: product.images?.[0] || "",
             category: product.category,
@@ -313,10 +355,24 @@ export default function ProductDetails() {
                     className="pd-thumb"
                     onClick={() => setActiveMedia(index)}
                     aria-label={`Show ${item.type} ${index + 1}`}
-                    style={{ padding: 0, overflow: "hidden", outline: index === activeMedia ? "2px solid #164e74" : "none", cursor: "pointer" }}
+                    style={{
+                      padding: 0,
+                      overflow: "hidden",
+                      outline:
+                        index === activeMedia ? "2px solid #164e74" : "none",
+                      cursor: "pointer",
+                    }}
                   >
                     {item.type === "image" ? (
-                      <img src={item.src} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                      <img
+                        src={item.src}
+                        alt=""
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          objectFit: "cover",
+                        }}
+                      />
                     ) : (
                       <Play size={22} />
                     )}
@@ -330,12 +386,48 @@ export default function ProductDetails() {
               <span className="pd-rail-note">OBJECT / DETAIL</span>
             </div>
             {current?.type === "image" ? (
-              <div className="pd-artwork pd-artwork-large" style={{ display: "grid", placeItems: "center", overflow: "hidden" }}>
-                <img src={current.src} alt={product.name} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <div
+                className="pd-artwork pd-artwork-large"
+                style={{
+                  display: "grid",
+                  placeItems: "center",
+                  overflow: "hidden",
+                }}
+              >
+                <img
+                  src={current.src}
+                  alt={product.name}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
               </div>
             ) : current?.type === "video" ? (
-              <div className="pd-artwork pd-artwork-large" style={{ display: "grid", placeItems: "center", overflow: "hidden", background: "#000" }}>
-                <video key={current.src} src={current.src} controls playsInline autoPlay muted loop style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              <div
+                className="pd-artwork pd-artwork-large"
+                style={{
+                  display: "grid",
+                  placeItems: "center",
+                  overflow: "hidden",
+                  background: "#000",
+                }}
+              >
+                <video
+                  key={current.src}
+                  src={current.src}
+                  controls
+                  playsInline
+                  autoPlay
+                  muted
+                  loop
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
               </div>
             ) : (
               <ProductArtwork product={product} large />
@@ -374,7 +466,8 @@ export default function ProductDetails() {
                 <Stars value={reviewData.summary.average} />
                 <strong>{reviewData.summary.average.toFixed(1)}</strong>
                 <span>
-                  {reviewData.summary.count} review{reviewData.summary.count === 1 ? "" : "s"}
+                  {reviewData.summary.count} review
+                  {reviewData.summary.count === 1 ? "" : "s"}
                 </span>
               </a>
             )}
@@ -407,6 +500,53 @@ export default function ProductDetails() {
               </div>
             </div>
 
+            {needsSize && (
+              <div
+                id="pd-size-block"
+                className={`pd-option-block pd-size-block ${sizeError ? "has-error" : ""}`}
+              >
+                <div className="pd-option-heading">
+                  <span>SELECT SIZE</span>
+                  <strong>
+                    {size || (sizeError ? "PLEASE CHOOSE A SIZE" : "—")}
+                  </strong>
+                </div>
+                <div
+                  className="pd-size-options"
+                  role="radiogroup"
+                  aria-label="Select size"
+                >
+                  {sizes.map((item) => {
+                    const unavailable = soldOutSizes.includes(item);
+                    return (
+                      <button
+                        key={item}
+                        type="button"
+                        role="radio"
+                        aria-checked={size === item}
+                        aria-label={
+                          unavailable ? `${item} — sold out` : `Size ${item}`
+                        }
+                        disabled={unavailable}
+                        className={`pd-size ${size === item ? "selected" : ""} ${unavailable ? "unavailable" : ""}`}
+                        onClick={() => {
+                          setSize(item);
+                          setSizeError(false);
+                        }}
+                      >
+                        {item}
+                      </button>
+                    );
+                  })}
+                </div>
+                {sizeError && (
+                  <p className="pd-size-error">
+                    Pick a size to add this to your bag.
+                  </p>
+                )}
+              </div>
+            )}
+
             <div className="pd-quantity-row">
               <span className="pd-option-heading">QUANTITY</span>
               <div className="pd-quantity">
@@ -429,7 +569,9 @@ export default function ProductDetails() {
             </div>
 
             {stockLeft !== null && (
-              <p className={`pd-stock ${soldOut ? "out" : stockLeft <= 5 ? "low" : ""}`}>
+              <p
+                className={`pd-stock ${soldOut ? "out" : stockLeft <= 5 ? "low" : ""}`}
+              >
                 <span className="pd-stock-dot" />
                 {soldOut
                   ? "OUT OF STOCK — restocking soon"
@@ -447,20 +589,36 @@ export default function ProductDetails() {
                 onClick={addToCart}
               >
                 {added ? <Check size={18} /> : <ShoppingBag size={18} />}
-                {added ? "ADDED TO BAG" : "ADD TO BAG"}
+                {added
+                  ? "ADDED TO BAG"
+                  : needsSize && !size
+                    ? "SELECT SIZE"
+                    : "ADD TO BAG"}
               </button>
-              <button className="pd-buy-button" type="button" aria-disabled={soldOut} onClick={buyNow}>
+              <button
+                className="pd-buy-button"
+                type="button"
+                aria-disabled={soldOut}
+                onClick={buyNow}
+              >
                 BUY NOW <ArrowUpRight size={19} />
               </button>
             </div>
             {soldOut && backInStockLink && (
-              <a className="pd-back-in-stock" href={backInStockLink} target="_blank" rel="noreferrer">
-                TELL ME ON WHATSAPP WHEN IT&apos;S BACK <ArrowUpRight size={15} />
+              <a
+                className="pd-back-in-stock"
+                href={backInStockLink}
+                target="_blank"
+                rel="noreferrer"
+              >
+                TELL ME ON WHATSAPP WHEN IT&apos;S BACK{" "}
+                <ArrowUpRight size={15} />
               </a>
             )}
             {added && (
               <p className="pd-added">
-                <Check size={14} /> Added to your GADGETÉ bag.
+                <Check size={14} /> Added to your GADGETÉ bag
+                {size ? ` — size ${size}` : ""}.
               </p>
             )}
 
@@ -471,7 +629,8 @@ export default function ProductDetails() {
                     <Truck />
                     <span>
                       <strong>
-                        {store.shipping?.fee ? "Delivery" : "Free delivery"} by {deliveryWindow(store.payment.upi.delivery)}
+                        {store.shipping?.fee ? "Delivery" : "Free delivery"} by{" "}
+                        {deliveryWindow(store.payment.upi.delivery)}
                       </strong>{" "}
                       with UPI
                     </span>
@@ -482,23 +641,28 @@ export default function ProductDetails() {
                     <Banknote />
                     <span>
                       <strong>Cash on Delivery available</strong> across India
-                      {store.payment.cod.discountPercent > 0 && ` — ${store.payment.cod.discountPercent}% off`}
+                      {store.payment.cod.discountPercent > 0 &&
+                        ` — ${store.payment.cod.discountPercent}% off`}
                       {store.payment.cod.advance > 0 &&
                         ` (pay ₹${store.payment.cod.advance.toLocaleString("en-IN")} online to confirm, rest on delivery)`}
                     </span>
                   </p>
                 )}
-                {store.payment?.upi?.enabled && store.payment.upi.discountPercent > 0 && (
-                  <p>
-                    <Smartphone />
-                    <span>
-                      <strong>Extra {store.payment.upi.discountPercent}% off</strong> when you pay by UPI
-                      {store.campaign?.gift && " + a FREE surprise gift"}
-                      {store.campaign?.voucher &&
-                        ` + ₹${store.campaign.voucher.amount.toLocaleString("en-IN")} voucher for your next order`}
-                    </span>
-                  </p>
-                )}
+                {store.payment?.upi?.enabled &&
+                  store.payment.upi.discountPercent > 0 && (
+                    <p>
+                      <Smartphone />
+                      <span>
+                        <strong>
+                          Extra {store.payment.upi.discountPercent}% off
+                        </strong>{" "}
+                        when you pay by UPI
+                        {store.campaign?.gift && " + a FREE surprise gift"}
+                        {store.campaign?.voucher &&
+                          ` + ₹${store.campaign.voucher.amount.toLocaleString("en-IN")} voucher for your next order`}
+                      </span>
+                    </p>
+                  )}
               </div>
             )}
 
@@ -597,7 +761,9 @@ export default function ProductDetails() {
                   <p>
                     {store?.payment?.upi?.enabled
                       ? `Arrives ${deliveryWindow(store.payment.upi.delivery)} when you pay by UPI` +
-                        (store.payment.cod?.enabled ? `, or ${deliveryWindow(store.payment.cod.delivery)} with Cash on Delivery.` : ".")
+                        (store.payment.cod?.enabled
+                          ? `, or ${deliveryWindow(store.payment.cod.delivery)} with Cash on Delivery.`
+                          : ".")
                       : "Delivery timelines are confirmed at checkout based on your PIN code."}
                   </p>
                   <Link to="/shipping-policy">
@@ -622,7 +788,11 @@ export default function ProductDetails() {
 
         {/* Shown only once the product has at least one approved review. */}
         {reviewData?.summary?.count > 0 && (
-          <ProductReviews slug={slug} productName={product.name} data={reviewData} />
+          <ProductReviews
+            slug={slug}
+            productName={product.name}
+            data={reviewData}
+          />
         )}
 
         <section className="pd-related">
@@ -651,20 +821,46 @@ export default function ProductDetails() {
                   key={item.slug}
                 >
                   <div className="pd-related-visual">
-                    <span style={{ zIndex: 2 }}>G / {String(index + 1).padStart(2, "0")}</span>
+                    <span style={{ zIndex: 2 }}>
+                      G / {String(index + 1).padStart(2, "0")}
+                    </span>
                     {item.video ? (
-                      <video src={item.video} poster={item.image || undefined} muted loop autoPlay playsInline preload="metadata" className="pd-related-media" />
+                      <video
+                        src={item.video}
+                        poster={item.image || undefined}
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        preload="metadata"
+                        className="pd-related-media"
+                      />
                     ) : item.image ? (
-                      <img src={item.image} alt={item.name} loading="lazy" className="pd-related-media" />
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        loading="lazy"
+                        className="pd-related-media"
+                      />
                     ) : (
                       <Icon />
                     )}
-                    <ArrowUpRight className="pd-related-arrow" style={thumb ? { zIndex: 2 } : undefined} />
+                    <ArrowUpRight
+                      className="pd-related-arrow"
+                      style={thumb ? { zIndex: 2 } : undefined}
+                    />
                   </div>
                   <div className="pd-related-meta">
                     <div>
                       <small>{item.category}</small>
                       <h3>{item.name}</h3>
+                      {item.sizes?.length > 0 && (
+                        <span className="pd-related-sizes">
+                          {item.sizes.length > 4
+                            ? `SIZES ${item.sizes[0]} – ${item.sizes[item.sizes.length - 1]}`
+                            : `SIZES ${item.sizes.join(" · ")}`}
+                        </span>
+                      )}
                     </div>
                     <strong>{item.price}</strong>
                   </div>

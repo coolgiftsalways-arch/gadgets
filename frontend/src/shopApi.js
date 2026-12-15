@@ -12,7 +12,9 @@ export async function api(path, { body, method } = {}) {
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const error = new Error(data.message || "Something went wrong. Please try again.");
+    const error = new Error(
+      data.message || "Something went wrong. Please try again.",
+    );
     error.code = data.code;
     throw error;
   }
@@ -41,6 +43,8 @@ export const cartToApiItems = (cart) =>
     productId: /^[0-9a-f]{24}$/i.test(String(item.id)) ? item.id : undefined,
     quantity: Number(item.quantity) || 1,
     color: item.color || "",
+    // Chosen size (e.g. "IND 8"); empty for products without sizes.
+    size: item.size || "",
   }));
 
 export function imageUrl(path) {
@@ -54,7 +58,10 @@ export const formatPrice = (price) =>
   `₹${Number(price || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 
 const shortDate = (date) =>
-  new Date(date).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  new Date(date).toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+  });
 
 // "16 Nov – 18 Nov"
 export function deliveryWindow({ minDays, maxDays }, from = new Date()) {

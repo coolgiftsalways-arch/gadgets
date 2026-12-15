@@ -380,7 +380,7 @@ const Checkout = () => {
               {(quote?.items || []).map((item) => (
                 <div
                   className="ge-checkout-product"
-                  key={`${item.slug}-${item.color}`}
+                  key={`${item.slug}-${item.color}-${item.size || ""}`}
                 >
                   <div className="ge-checkout-product-image">
                     {item.image ? (
@@ -391,7 +391,10 @@ const Checkout = () => {
                   </div>
                   <div className="ge-checkout-product-info">
                     <h3>{item.name}</h3>
-                    <p>Color: {item.color || "Standard"}</p>
+                    <p>
+                      Color: {item.color || "Standard"}
+                      {item.size ? ` · Size: ${item.size}` : ""}
+                    </p>
                   </div>
                   <span className="ge-checkout-quantity">
                     × {item.quantity}
@@ -492,7 +495,10 @@ const Checkout = () => {
             )}
             {option?.discount > 0 && (
               <div className="ge-checkout-summary-row">
-                <span>{paymentMethod === "cod" ? "COD" : "UPI"} discount ({option.discountPercent}%)</span>
+                <span>
+                  {paymentMethod === "cod" ? "COD" : "UPI"} discount (
+                  {option.discountPercent}%)
+                </span>
                 <strong className="ge-free-shipping">
                   −{formatPrice(option.discount)}
                 </strong>
@@ -629,7 +635,8 @@ const Checkout = () => {
                 <span className="ge-payment-option-text">
                   <strong>
                     Cash on Delivery (COD)
-                    {quote.options.cod.discountPercent > 0 && ` — SAVE ${quote.options.cod.discountPercent}%`}
+                    {quote.options.cod.discountPercent > 0 &&
+                      ` — SAVE ${quote.options.cod.discountPercent}%`}
                   </strong>
                   <small>
                     {quote.options.cod.advance > 0
@@ -823,7 +830,8 @@ function UpiPayment({ order, onCancel }) {
             {order.discount > 0 && (
               <>
                 <br />
-                🎉 <strong>{order.discountPercent}% COD discount</strong> applied — you save{" "}
+                🎉 <strong>{order.discountPercent}% COD discount</strong>{" "}
+                applied — you save{" "}
                 <strong>{formatPrice(order.discount)}</strong>.
               </>
             )}

@@ -1,17 +1,30 @@
 import mongoose from "mongoose";
-import { INDIAN_STATES, ORDER_STATUSES, PAYMENT_METHODS } from "../config/store.js";
-import { EMAIL_PATTERN, PHONE_PATTERN, PINCODE_PATTERN } from "../utils/validate.js";
+import {
+  INDIAN_STATES,
+  ORDER_STATUSES,
+  PAYMENT_METHODS,
+} from "../config/store.js";
+import {
+  EMAIL_PATTERN,
+  PHONE_PATTERN,
+  PINCODE_PATTERN,
+} from "../utils/validate.js";
 
 // A copy of the product as it was when bought, so old orders stay correct
 // even if the product is later renamed, repriced or deleted.
 const itemSchema = new mongoose.Schema(
   {
-    product: { type: mongoose.Schema.Types.ObjectId, ref: "Product", required: true },
+    product: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Product",
+      required: true,
+    },
     name: { type: String, required: true },
     sku: String,
     slug: String,
     image: String,
     color: String,
+    size: String, // e.g. "IND 8" — empty for products without sizes
     price: { type: Number, required: true, min: 0 }, // rupees, per unit
     quantity: { type: Number, required: true, min: 1 },
   },
@@ -77,7 +90,10 @@ const orderSchema = new mongoose.Schema(
       phone: {
         type: String,
         required: [true, "Please enter your mobile number."],
-        match: [PHONE_PATTERN, "Please enter a valid 10-digit Indian mobile number."],
+        match: [
+          PHONE_PATTERN,
+          "Please enter a valid 10-digit Indian mobile number.",
+        ],
         index: true,
       },
     },
@@ -99,7 +115,10 @@ const orderSchema = new mongoose.Schema(
       state: {
         type: String,
         required: [true, "Please select your state."],
-        enum: { values: INDIAN_STATES, message: "Please select a valid state." },
+        enum: {
+          values: INDIAN_STATES,
+          message: "Please select a valid state.",
+        },
       },
       pincode: {
         type: String,
@@ -226,7 +245,9 @@ orderSchema.index({ "payment.method": 1, status: 1 });
 orderSchema.index({ status: 1, "payment.linkExpiresAt": 1 });
 
 orderSchema.virtual("customer.name").get(function customerName() {
-  return [this.customer?.firstName, this.customer?.lastName].filter(Boolean).join(" ");
+  return [this.customer?.firstName, this.customer?.lastName]
+    .filter(Boolean)
+    .join(" ");
 });
 
 orderSchema.virtual("itemCount").get(function itemCount() {

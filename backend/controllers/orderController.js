@@ -13,15 +13,31 @@ import {
   activeCampaign,
   priceOrder,
 } from "../config/store.js";
-import { HttpError, badRequest, conflict, notFound } from "../utils/httpError.js";
+import {
+  HttpError,
+  badRequest,
+  conflict,
+  notFound,
+} from "../utils/httpError.js";
 import { normalizeOrderNumber } from "../utils/orderNumber.js";
-import { email, integer, isObjectId, line, phone, pincode } from "../utils/validate.js";
+import {
+  email,
+  integer,
+  isObjectId,
+  line,
+  phone,
+  pincode,
+} from "../utils/validate.js";
 import * as razorpay from "../services/razorpay.js";
 import { checkCoupon, couponDiscountFor } from "../services/couponService.js";
 import * as shipway from "../services/shipway.js";
 import * as shiprocket from "../services/shiprocket.js";
 import { syncFromShiprocket } from "../services/shiprocketShipping.js";
-import { catchUpFromScans, refreshTracking, syncFromShipway } from "../services/shippingService.js";
+import {
+  catchUpFromScans,
+  refreshTracking,
+  syncFromShipway,
+} from "../services/shippingService.js";
 import {
   expireOrder,
   markPaid,
@@ -48,6 +64,17 @@ function pickColor(product, wanted) {
   return match || product.colors[0];
 }
 
+// The size exactly as listed on the product ("ind 8" -> "IND 8"), or "" if not listed.
+function pickSize(product, wanted) {
+  const sizes = product.sizes || [];
+  if (!sizes.length) return "";
+  const clean = String(wanted || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+  return sizes.find((size) => size.toLowerCase() === clean) || "";
+}
+
 // Looks up every cart line in the database. Prices and stock always come from
 // here — whatever the browser sent is ignored.
 //
@@ -57,7 +84,8 @@ async function resolveCart(rawItems, { strict }) {
   if (!Array.isArray(rawItems) || rawItems.length === 0) {
     throw badRequest("Your cart is empty.", { code: "CART_EMPTY" });
   }
-  if (rawItems.length > 40) throw badRequest("There are too many items in your cart.");
+  if (rawItems.length > 40)
+    throw badRequest("There are too many items in your cart.");
 
   const wanted = [];
 
@@ -68,21 +96,37 @@ async function resolveCart(rawItems, { strict }) {
 
     if ((!productId && !slug) || quantity === null) {
       if (strict) {
-        throw badRequest("An item in your cart could not be read. Please refresh your cart.", {
-          code: "CART_CHANGED",
-        });
+        throw badRequest(
+          "An item in your cart could not be read. Please refresh your cart.",
+          {
+            code: "CART_CHANGED",
+          },
+        );
       }
       continue;
     }
 
-    wanted.push({ key: line(raw?.key, 120), productId, slug, quantity, color: line(raw?.color, 30) });
+    wanted.push({
+      key: line(raw?.key, 120),
+      productId,
+      slug,
+      quantity,
+      color: line(raw?.color, 30),
+      size: line(raw?.size, 20),
+    });
   }
 
-  const ids = [...new Set(wanted.map((item) => item.productId).filter(Boolean))];
+  const ids = [
+    ...new Set(wanted.map((item) => item.productId).filter(Boolean)),
+  ];
   const slugs = [...new Set(wanted.map((item) => item.slug).filter(Boolean))];
 
-  const products = await Product.find({ $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] });
-  const byId = new Map(products.map((product) => [product._id.toString(), product]));
+  const products = await Product.find({
+    $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }],
+  });
+  const byId = new Map(
+    products.map((product) => [product._id.toString(), product]),
+  );
   const bySlug = new Map(products.map((product) => [product.slug, product]));
 
   const maxPerItem = env.store.maxQuantityPerItem;
@@ -102,9 +146,31 @@ async function resolveCart(rawItems, { strict }) {
       continue;
     }
 
+    // Products with sizes need a valid, available size.
+    const size = pickSize(product, want.size);
+    if (product.sizes?.length && !size) {
+      problems.push({
+        key: want.key,
+        code: "SIZE_REQUIRED",
+        message: `Please choose a size for ${product.name}.`,
+      });
+      continue;
+    }
+    if (size && (product.soldOutSizes || []).includes(size)) {
+      problems.push({
+        key: want.key,
+        code: "SIZE_SOLD_OUT",
+        message: `${product.name} in size ${size} is sold out. Please pick another size.`,
+      });
+      continue;
+    }
+
     const id = product._id.toString();
     const alreadyTaken = takenPerProduct.get(id) || 0;
-    const available = Math.max(0, Math.min(maxPerItem, product.stock) - alreadyTaken);
+    const available = Math.max(
+      0,
+      Math.min(maxPerItem, product.stock) - alreadyTaken,
+    );
 
     if (available <= 0) {
       problems.push({
@@ -135,28 +201,37 @@ async function resolveCart(rawItems, { strict }) {
     takenPerProduct.set(id, alreadyTaken + quantity);
 
     const color = pickColor(product, want.color);
-    const existing = lines.find((entry) => entry.product === product && entry.color === color);
+    const existing = lines.find(
+      (entry) =>
+        entry.product === product &&
+        entry.color === color &&
+        entry.size === size,
+    );
 
     if (existing) existing.quantity += quantity;
-    else lines.push({ key: want.key, product, color, quantity });
+    else lines.push({ key: want.key, product, color, size, quantity });
   }
 
   if (strict && problems.length) {
     throw conflict(problems[0].message, { code: "CART_CHANGED", problems });
   }
 
-  const subtotal = lines.reduce((sum, entry) => sum + entry.product.price * entry.quantity, 0);
+  const subtotal = lines.reduce(
+    (sum, entry) => sum + entry.product.price * entry.quantity,
+    0,
+  );
 
   return { lines, problems, subtotal };
 }
 
-const toOrderItem = ({ product, color, quantity }) => ({
+const toOrderItem = ({ product, color, size, quantity }) => ({
   product: product._id,
   name: product.name,
   sku: product.sku,
   slug: product.slug,
   image: product.images[0] || "",
   color,
+  size: size || "",
   price: product.price,
   quantity,
 });
@@ -164,10 +239,15 @@ const toOrderItem = ({ product, color, quantity }) => ({
 // POST /api/orders/quote  { items: [{ productId | slug, quantity, color }] }
 // The cart and checkout pages call this to show live prices, stock and totals.
 export async function quote(req, res) {
-  const { lines, problems, subtotal } = await resolveCart(req.body?.items, { strict: false });
+  const { lines, problems, subtotal } = await resolveCart(req.body?.items, {
+    strict: false,
+  });
 
   // Optional coupon: checked here so the checkout page can show it straight away.
-  const { coupon, error: couponError } = await checkCoupon(req.body?.couponCode, { subtotal });
+  const { coupon, error: couponError } = await checkCoupon(
+    req.body?.couponCode,
+    { subtotal },
+  );
   const couponDiscount = coupon ? couponDiscountFor(coupon, subtotal) : 0;
   const couponInfo = coupon
     ? {
@@ -185,12 +265,15 @@ export async function quote(req, res) {
     priceOrder(
       subtotal,
       method,
-      coupon && (coupon.paymentMethod === "any" || coupon.paymentMethod === method) ? couponDiscount : 0,
+      coupon &&
+        (coupon.paymentMethod === "any" || coupon.paymentMethod === method)
+        ? couponDiscount
+        : 0,
     );
 
   res.set("Cache-Control", "no-store");
   res.json({
-    items: lines.map(({ key, product, color, quantity }) => ({
+    items: lines.map(({ key, product, color, size, quantity }) => ({
       key,
       productId: product._id.toString(),
       slug: product.slug,
@@ -201,8 +284,10 @@ export async function quote(req, res) {
       shortDescription: product.shortDescription,
       image: product.images[0] || "",
       color,
+      size: size || "",
       price: product.price,
-      compareAtPrice: product.compareAtPrice > product.price ? product.compareAtPrice : 0,
+      compareAtPrice:
+        product.compareAtPrice > product.price ? product.compareAtPrice : 0,
       quantity,
       stock: product.stock,
       maxQuantity: Math.min(env.store.maxQuantityPerItem, product.stock),
@@ -248,7 +333,10 @@ function requestLinks(req) {
   const self = `${req.protocol}://${req.host}`;
   const origin = String(req.get("origin") || "").replace(/\/+$/, "");
 
-  const site = origin && (env.clientUrls.includes(origin) || origin === self) ? origin : env.clientUrl;
+  const site =
+    origin && (env.clientUrls.includes(origin) || origin === self)
+      ? origin
+      : env.clientUrl;
 
   return { site, api: env.serverUrl || self };
 }
@@ -271,8 +359,12 @@ function checkoutResponse(order) {
     total: order.total,
     delivery: order.delivery,
     advance: order.payment.advance || 0,
-    payNow: order.payment.method === "cod" ? order.payment.advance || 0 : order.total,
-    payOnDelivery: order.payment.method === "cod" ? order.total - (order.payment.advance || 0) : 0,
+    payNow:
+      order.payment.method === "cod" ? order.payment.advance || 0 : order.total,
+    payOnDelivery:
+      order.payment.method === "cod"
+        ? order.total - (order.payment.advance || 0)
+        : 0,
     paymentUrl: awaiting ? order.payment.linkUrl || null : null,
     expiresAt: awaiting ? order.payment.linkExpiresAt || null : null,
   };
@@ -287,7 +379,8 @@ async function existingCheckout(checkoutKey) {
 
   // The first request may still be creating its payment link.
   for (let tries = 0; order && tries < 12; tries += 1) {
-    const linkPending = order.status === "awaiting_payment" && !order.payment.linkUrl;
+    const linkPending =
+      order.status === "awaiting_payment" && !order.payment.linkUrl;
     if (!linkPending) break;
     await sleep(400);
     order = await Order.findOne({ checkoutKey });
@@ -297,12 +390,23 @@ async function existingCheckout(checkoutKey) {
 }
 
 function describeOrder(order) {
-  const list = order.items.map((item) => `${item.name} x${item.quantity}`).join(", ");
+  const list = order.items
+    .map(
+      (item) =>
+        `${item.name}${item.size ? ` (${item.size})` : ""} x${item.quantity}`,
+    )
+    .join(", ");
   if (order.payment.method === "cod") {
-    const codNote = order.discount > 0 ? `, ${order.payment.discountPercent}% COD discount applied` : "";
+    const codNote =
+      order.discount > 0
+        ? `, ${order.payment.discountPercent}% COD discount applied`
+        : "";
     return `${env.store.name} order ${order.orderNumber} — COD advance (rest ₹${(order.total - order.payment.advance).toLocaleString("en-IN")} on delivery${codNote}) — ${list}`;
   }
-  const note = order.discount > 0 ? ` (${order.payment.discountPercent}% UPI discount applied)` : "";
+  const note =
+    order.discount > 0
+      ? ` (${order.payment.discountPercent}% UPI discount applied)`
+      : "";
   return `${env.store.name} order ${order.orderNumber} — ${list}${note}`;
 }
 
@@ -311,7 +415,9 @@ function describeOrder(order) {
 //         expectedTotal?, checkoutKey? }
 export async function checkout(req, res) {
   const body = req.body || {};
-  const method = ["upi", "cod"].includes(body.paymentMethod) ? body.paymentMethod : null;
+  const method = ["upi", "cod"].includes(body.paymentMethod)
+    ? body.paymentMethod
+    : null;
 
   if (!method) throw badRequest("Please choose a payment method.");
 
@@ -328,7 +434,9 @@ export async function checkout(req, res) {
     throw badRequest("Cash on Delivery isn't available. Please pay online.");
   }
 
-  const checkoutKey = CHECKOUT_KEY_PATTERN.test(body.checkoutKey) ? body.checkoutKey : undefined;
+  const checkoutKey = CHECKOUT_KEY_PATTERN.test(body.checkoutKey)
+    ? body.checkoutKey
+    : undefined;
 
   const repeat = await existingCheckout(checkoutKey);
   if (repeat) return res.json(checkoutResponse(repeat));
@@ -339,20 +447,32 @@ export async function checkout(req, res) {
 
   let coupon = null;
   if (body.couponCode) {
-    const result = await checkCoupon(body.couponCode, { subtotal, method, phone: customer.phone });
-    if (result.error) throw badRequest(result.error, { code: "COUPON_INVALID" });
+    const result = await checkCoupon(body.couponCode, {
+      subtotal,
+      method,
+      phone: customer.phone,
+    });
+    if (result.error)
+      throw badRequest(result.error, { code: "COUPON_INVALID" });
     coupon = result.coupon;
   }
 
-  const price = priceOrder(subtotal, method, couponDiscountFor(coupon, subtotal));
+  const price = priceOrder(
+    subtotal,
+    method,
+    couponDiscountFor(coupon, subtotal),
+  );
 
   // The shopper agreed to the total on their screen. If a price changed since
   // the page loaded, show them the new total instead of charging it silently.
   const expectedTotal = integer(body.expectedTotal, { min: 0 });
   if (expectedTotal !== null && expectedTotal !== price.total) {
-    throw conflict("Prices in your cart have changed. Please review your order and try again.", {
-      code: "PRICE_CHANGED",
-    });
+    throw conflict(
+      "Prices in your cart have changed. Please review your order and try again.",
+      {
+        code: "PRICE_CHANGED",
+      },
+    );
   }
 
   const order = new Order({
@@ -363,11 +483,18 @@ export async function checkout(req, res) {
     shippingAddress: cleanAddress(body.shippingAddress),
     subtotal: price.subtotal,
     discount: price.discount,
-    coupon: coupon ? { code: coupon.code, description: coupon.description } : undefined,
+    coupon: coupon
+      ? { code: coupon.code, description: coupon.description }
+      : undefined,
     couponDiscount: price.couponDiscount,
     shippingFee: price.shippingFee,
     total: price.total,
-    payment: { method, status: "pending", discountPercent: price.discountPercent, advance: price.advance },
+    payment: {
+      method,
+      status: "pending",
+      discountPercent: price.discountPercent,
+      advance: price.advance,
+    },
     delivery: price.delivery,
     // UPI, and COD with an advance, wait for an online payment first.
     status: method === "cod" && !price.advance ? "pending" : "awaiting_payment",
@@ -417,7 +544,9 @@ export async function checkout(req, res) {
 
   // One fixed-amount Razorpay payment link: the full total (UPI) or the COD advance.
   try {
-    const expiresAt = new Date(Date.now() + env.store.paymentWindowMinutes * 60 * 1000);
+    const expiresAt = new Date(
+      Date.now() + env.store.paymentWindowMinutes * 60 * 1000,
+    );
 
     const link = await razorpay.createPaymentLink({
       amount: method === "cod" ? order.payment.advance : order.total,
@@ -438,9 +567,18 @@ export async function checkout(req, res) {
     order.payment.linkExpiresAt = expiresAt;
     await order.save();
   } catch (error) {
-    console.error(`Razorpay payment link error for ${order.orderNumber}:`, error.message);
-    await expireOrder(order._id, { cancelLink: false, message: "Payment could not be started." });
-    throw new HttpError(502, "We couldn't start the payment. Please try again in a moment.");
+    console.error(
+      `Razorpay payment link error for ${order.orderNumber}:`,
+      error.message,
+    );
+    await expireOrder(order._id, {
+      cancelLink: false,
+      message: "Payment could not be started.",
+    });
+    throw new HttpError(
+      502,
+      "We couldn't start the payment. Please try again in a moment.",
+    );
   }
 
   res.status(201).json(checkoutResponse(order));
@@ -460,10 +598,13 @@ export async function paymentCallback(req, res) {
   } = req.query;
 
   const allStrings = [paymentId, linkId, referenceId, status, signature].every(
-    (value) => typeof value === "string" && value.length > 0 && value.length < 200,
+    (value) =>
+      typeof value === "string" && value.length > 0 && value.length < 200,
   );
 
-  const order = allStrings ? await Order.findOne({ "payment.linkId": linkId }) : null;
+  const order = allStrings
+    ? await Order.findOne({ "payment.linkId": linkId })
+    : null;
   const site = order?.links?.site || env.clientUrl;
 
   if (!order) return res.redirect(`${site}/order-failed`);
@@ -492,10 +633,14 @@ export async function razorpayWebhook(req, res) {
   const rawBody = Buffer.isBuffer(req.body) ? req.body : null;
 
   if (!env.razorpay.webhookSecret) {
-    return res.status(503).json({ message: "Webhook secret is not configured." });
+    return res
+      .status(503)
+      .json({ message: "Webhook secret is not configured." });
   }
 
-  if (!razorpay.verifyWebhookSignature(rawBody, req.get("x-razorpay-signature"))) {
+  if (
+    !razorpay.verifyWebhookSignature(rawBody, req.get("x-razorpay-signature"))
+  ) {
     return res.status(400).json({ message: "Invalid signature." });
   }
 
@@ -518,8 +663,13 @@ export async function razorpayWebhook(req, res) {
 
     if (order) {
       if (event.event === "payment_link.paid") {
-        await markPaid(order._id, typeof payment?.id === "string" ? payment.id : "");
-      } else if (["payment_link.expired", "payment_link.cancelled"].includes(event.event)) {
+        await markPaid(
+          order._id,
+          typeof payment?.id === "string" ? payment.id : "",
+        );
+      } else if (
+        ["payment_link.expired", "payment_link.cancelled"].includes(event.event)
+      ) {
         await expireOrder(order._id, { cancelLink: false });
       }
     }
@@ -533,7 +683,8 @@ export async function razorpayWebhook(req, res) {
 // ---------- the customer's own order pages ----------
 
 async function findByToken(token) {
-  if (typeof token !== "string" || !TOKEN_PATTERN.test(token)) throw notFound("Order not found.");
+  if (typeof token !== "string" || !TOKEN_PATTERN.test(token))
+    throw notFound("Order not found.");
   const order = await Order.findOne({ accessToken: token });
   if (!order) throw notFound("Order not found.");
   return order;
@@ -570,7 +721,10 @@ export async function orderStatus(req, res) {
     try {
       order = await syncPayment(order);
     } catch (error) {
-      console.warn(`Payment status check failed for ${order.orderNumber}:`, error.message);
+      console.warn(
+        `Payment status check failed for ${order.orderNumber}:`,
+        error.message,
+      );
     }
   }
 
@@ -591,7 +745,9 @@ export async function cancelPayment(req, res) {
     }
 
     if (order.status === "awaiting_payment") {
-      await expireOrder(order._id, { message: "Checkout cancelled before payment." });
+      await expireOrder(order._id, {
+        message: "Checkout cancelled before payment.",
+      });
       order = await Order.findById(order._id);
     }
   }
@@ -606,12 +762,15 @@ const maskEmail = (address = "") => {
   return `${name[0]}${"*".repeat(Math.max(2, Math.min(6, name.length - 1)))}@${domain}`;
 };
 
-const addDays = (date, days) => new Date(new Date(date).getTime() + days * 86400000);
+const addDays = (date, days) =>
+  new Date(new Date(date).getTime() + days * 86400000);
 
 const paymentLabel = (order) => {
   if (order.payment.method === "cod") {
     const paid = advancePaid(order);
-    return paid ? `Cash on Delivery (₹${paid} paid online)` : "Cash on Delivery";
+    return paid
+      ? `Cash on Delivery (₹${paid} paid online)`
+      : "Cash on Delivery";
   }
   if (order.payment.status === "refunded") return "Paid online — refunded";
   if (order.payment.status === "paid") return "Paid online (UPI)";
@@ -629,7 +788,10 @@ function publicOrder(order, { includeEmail = false } = {}) {
       from: order.shipping.estimatedDelivery,
       to: order.shipping.estimatedDelivery,
     };
-  } else if (order.delivery?.maxDays !== undefined && order.delivery?.maxDays !== null) {
+  } else if (
+    order.delivery?.maxDays !== undefined &&
+    order.delivery?.maxDays !== null
+  ) {
     estimatedDelivery = {
       from: addDays(placedAt, order.delivery.minDays || 0),
       to: addDays(placedAt, order.delivery.maxDays),
@@ -653,7 +815,10 @@ function publicOrder(order, { includeEmail = false } = {}) {
       label: paymentLabel(order),
       discountPercent: order.payment.discountPercent,
       advancePaid: advancePaid(order),
-      dueOnDelivery: order.payment.method === "cod" && order.payment.status !== "paid" ? amountDue(order) : 0,
+      dueOnDelivery:
+        order.payment.method === "cod" && order.payment.status !== "paid"
+          ? amountDue(order)
+          : 0,
     },
     subtotal: order.subtotal,
     discount: order.discount,
@@ -665,6 +830,7 @@ function publicOrder(order, { includeEmail = false } = {}) {
       name: item.name,
       slug: item.slug,
       color: item.color,
+      size: item.size || "",
       image: item.image,
       price: item.price,
       quantity: item.quantity,
@@ -712,19 +878,28 @@ export async function trackOrder(req, res) {
   const orderNumber = normalizeOrderNumber(req.params.orderNumber);
 
   if (!orderNumber) {
-    throw badRequest("Please enter your order number exactly as shown in your confirmation email (for example GAD-7K3M9QX2).");
+    throw badRequest(
+      "Please enter your order number exactly as shown in your confirmation email (for example GAD-7K3M9QX2).",
+    );
   }
 
-  let order = await Order.findOne({ orderNumber, status: { $in: PLACED_STATUSES } });
+  let order = await Order.findOne({
+    orderNumber,
+    status: { $in: PLACED_STATUSES },
+  });
 
   if (!order) {
-    throw notFound("We couldn't find an order with that number. Please check it and try again.");
+    throw notFound(
+      "We couldn't find an order with that number. Please check it and try again.",
+    );
   }
 
   // Courier booked in the Shipway dashboard but the AWB not picked up yet:
   // ask Shipway now (at most every 30 minutes per order) instead of waiting for the sweep.
   const waiting = order.shipping || {};
-  const waitingStale = !waiting.syncedAt || Date.now() - new Date(waiting.syncedAt).getTime() > TRACK_REFRESH_MS;
+  const waitingStale =
+    !waiting.syncedAt ||
+    Date.now() - new Date(waiting.syncedAt).getTime() > TRACK_REFRESH_MS;
   if (
     ["pending", "processing"].includes(order.status) &&
     ["shipway", "shiprocket"].includes(waiting.provider) &&
@@ -732,26 +907,41 @@ export async function trackOrder(req, res) {
     !waiting.awb &&
     !waiting.testMode &&
     waitingStale &&
-    (waiting.provider === "shiprocket" ? shiprocket.isConfigured() : shipway.isConfigured())
+    (waiting.provider === "shiprocket"
+      ? shiprocket.isConfigured()
+      : shipway.isConfigured())
   ) {
     try {
-      order = (waiting.provider === "shiprocket" ? await syncFromShiprocket(order) : await syncFromShipway(order)).order;
+      order = (
+        waiting.provider === "shiprocket"
+          ? await syncFromShiprocket(order)
+          : await syncFromShipway(order)
+      ).order;
     } catch (error) {
-      console.warn(`${waiting.provider} sync failed for ${order.orderNumber}: ${error.message}`);
+      console.warn(
+        `${waiting.provider} sync failed for ${order.orderNumber}: ${error.message}`,
+      );
     }
   }
 
   // Fresh courier status when the customer looks (at most every 30 minutes per order).
   const ship = order.shipping || {};
-  const onTheWay = ["processing", "shipped", "out_for_delivery"].includes(order.status);
-  const stale = !ship.syncedAt || Date.now() - new Date(ship.syncedAt).getTime() > TRACK_REFRESH_MS;
+  const onTheWay = ["processing", "shipped", "out_for_delivery"].includes(
+    order.status,
+  );
+  const stale =
+    !ship.syncedAt ||
+    Date.now() - new Date(ship.syncedAt).getTime() > TRACK_REFRESH_MS;
   const providerReady =
-    (ship.provider === "shipway" && shipway.isConfigured()) || (ship.provider === "shiprocket" && shiprocket.isConfigured());
+    (ship.provider === "shipway" && shipway.isConfigured()) ||
+    (ship.provider === "shiprocket" && shiprocket.isConfigured());
   if (onTheWay && ship.awb && providerReady && !ship.testMode && stale) {
     try {
       order = await refreshTracking(order);
     } catch (error) {
-      console.warn(`Tracking refresh failed for ${order.orderNumber}: ${error.message}`);
+      console.warn(
+        `Tracking refresh failed for ${order.orderNumber}: ${error.message}`,
+      );
     }
   }
 
@@ -760,7 +950,9 @@ export async function trackOrder(req, res) {
     try {
       order = await catchUpFromScans(order);
     } catch (error) {
-      console.warn(`Scan catch-up failed for ${order.orderNumber}: ${error.message}`);
+      console.warn(
+        `Scan catch-up failed for ${order.orderNumber}: ${error.message}`,
+      );
     }
   }
 

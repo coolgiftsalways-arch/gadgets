@@ -425,6 +425,12 @@ export default function Shop() {
       showToast(`${product.name} is out of stock right now.`, { error: true });
       return false;
     }
+    // Products with sizes are added from their own page, where the size is chosen.
+    if (product.sizes?.length) {
+      showToast(`Choose your size for ${product.name}.`);
+      navigate(`/product/${product.slug || product.id || product._id}`);
+      return false;
+    }
     try {
       const existingCart = JSON.parse(
         localStorage.getItem("gadgete_cart") || "[]",
@@ -896,6 +902,56 @@ export default function Shop() {
 
                     <p>{description}</p>
 
+                    {product.sizes?.length > 0 && (
+                      <div
+                        className="shop-product-sizes"
+                        aria-label={`Available sizes: ${product.sizes.join(", ")}`}
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          alignItems: "center",
+                          gap: 5,
+                          margin: "8px 0 2px",
+                        }}
+                      >
+                        <small
+                          style={{
+                            marginRight: 2,
+                            fontSize: 9,
+                            fontWeight: 700,
+                            letterSpacing: ".12em",
+                            opacity: 0.6,
+                          }}
+                        >
+                          SIZES
+                        </small>
+                        {product.sizes.map((size) => {
+                          const gone = (product.soldOutSizes || []).includes(
+                            size,
+                          );
+                          return (
+                            <span
+                              key={size}
+                              title={gone ? `${size} — sold out` : size}
+                              style={{
+                                minWidth: 26,
+                                padding: "3px 6px",
+                                border: `1px ${gone ? "dashed" : "solid"} currentColor`,
+                                borderRadius: 4,
+                                fontSize: 10,
+                                fontWeight: 700,
+                                textAlign: "center",
+                                textDecoration: gone ? "line-through" : "none",
+                                opacity: gone ? 0.4 : 0.85,
+                              }}
+                            >
+                              {size.replace(/^(IND|IN|UK)\s*/i, "")}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+
                     <div className="shop-product-stock">
                       {product.inStock ? (
                         <span
@@ -926,7 +982,11 @@ export default function Shop() {
                         onClick={() => addToCart(product)}
                       >
                         <ShoppingCart size={15} />
-                        <span>ADD TO CART</span>
+                        <span>
+                          {product.sizes?.length
+                            ? "SELECT SIZE"
+                            : "ADD TO CART"}
+                        </span>
                       </button>
                       <button
                         type="button"

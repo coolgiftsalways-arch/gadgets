@@ -79,9 +79,24 @@ function CardMedia({ product }) {
     borderRadius: "inherit",
   };
   return product.video ? (
-    <video src={product.video} poster={product.image || undefined} muted loop autoPlay playsInline preload="metadata" style={style} />
+    <video
+      src={product.video}
+      poster={product.image || undefined}
+      muted
+      loop
+      autoPlay
+      playsInline
+      preload="metadata"
+      style={style}
+    />
   ) : (
-    <img src={product.image} alt={product.name} loading="lazy" draggable="false" style={style} />
+    <img
+      src={product.image}
+      alt={product.name}
+      loading="lazy"
+      draggable="false"
+      style={style}
+    />
   );
 }
 

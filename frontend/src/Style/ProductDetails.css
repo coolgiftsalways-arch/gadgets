@@ -379,6 +379,130 @@
      outline-offset: 3px;
 }
 
+/* ---------- size picker ---------- */
+.pd-size-block {
+     margin-top: 22px;
+}
+
+.pd-size-block .pd-option-heading strong {
+     letter-spacing: .08em;
+}
+
+.pd-size-options {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin-top: 14px;
+}
+
+.pd-size {
+     position: relative;
+     min-width: 58px;
+     height: 42px;
+     padding: 0 12px;
+     display: grid;
+     place-items: center;
+     border: 1px solid #10100e50;
+     background: transparent;
+     color: var(--pd-black);
+     font: 700 11px "Space Grotesk", sans-serif;
+     letter-spacing: .06em;
+     cursor: pointer;
+     transition: background .2s ease, border-color .2s ease, color .2s ease, transform .2s ease;
+}
+
+.pd-size:hover:not(:disabled) {
+     border-color: var(--pd-blue);
+     transform: translateY(-2px);
+}
+
+.pd-size.selected {
+     background: var(--pd-yellow);
+     border-color: var(--pd-black);
+     box-shadow: 3px 3px 0 var(--pd-blue);
+}
+
+.pd-size:focus-visible {
+     outline: 2px solid var(--pd-blue);
+     outline-offset: 3px;
+}
+
+/* sold-out size: faded and crossed out */
+.pd-size.unavailable {
+     color: #10100e55;
+     border-style: dashed;
+     cursor: not-allowed;
+     overflow: hidden;
+}
+
+.pd-size.unavailable::after {
+     content: "";
+     position: absolute;
+     left: -10%;
+     right: -10%;
+     top: 50%;
+     height: 1px;
+     background: #10100e55;
+     transform: rotate(-24deg);
+}
+
+/* "please pick a size" state */
+.pd-size-block.has-error .pd-option-heading strong,
+.pd-size-error {
+     color: #c2410c;
+}
+
+.pd-size-block.has-error .pd-size:not(.unavailable) {
+     border-color: #c2410c;
+     animation: pd-size-shake .4s ease;
+}
+
+.pd-size-error {
+     margin: 10px 0 0;
+     font-size: 11px;
+     font-weight: 700;
+}
+
+@keyframes pd-size-shake {
+
+     20%,
+     60% {
+          transform: translateX(-3px);
+     }
+
+     40%,
+     80% {
+          transform: translateX(3px);
+     }
+}
+
+/* size range on "You may also like" cards */
+.pd-related-sizes {
+     display: inline-block;
+     margin-top: 7px;
+     padding: 3px 7px;
+     border: 1px solid #10100e30;
+     border-radius: 5px;
+     color: #10100e;
+     font-size: 9px;
+     font-weight: 700;
+     letter-spacing: .08em;
+}
+
+@media (max-width: 600px) {
+     .pd-size {
+          min-width: 54px;
+          height: 40px;
+          font-size: 10px;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .pd-size-block.has-error .pd-size {
+          animation: none;
+     }
+}
+
 .pd-quantity-row {
      display: flex;
      align-items: center;
@@ -479,7 +603,9 @@
 }
 
 @keyframes pd-stock-pulse {
-     50% { opacity: .35; }
+     50% {
+          opacity: .35;
+     }
 }
 
 /* Out of stock: buttons still answer a tap (with a message) but look switched off */
@@ -1021,6 +1147,7 @@
           gap: 15px;
      }
 }
+
 /* =========================================
    "YOU MAY ALSO LIKE" — PRODUCT CARDS
    4 portrait cards per row on desktop,
@@ -1054,7 +1181,7 @@
      background: #164e74;
 }
 
-.pd-related .pd-related-visual > span {
+.pd-related .pd-related-visual>span {
      z-index: 2;
      top: 12px;
      left: 12px;
@@ -1131,6 +1258,7 @@
 }
 
 @media (max-width: 760px) {
+
      /* Phones: one swipeable row of cards */
      .pd-related .pd-related-grid {
           display: flex;
