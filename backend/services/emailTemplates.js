@@ -40,10 +40,9 @@ export function deliveryWindow(order) {
 
   const from = order.placedAt || order.createdAt || new Date();
   const short = { day: "numeric", month: "short" };
-  return `${formatDate(addDays(from, order.delivery.minDays), short)} – ${formatDate(
-    addDays(from, order.delivery.maxDays),
-    short,
-  )}`;
+  const first = formatDate(addDays(from, order.delivery.minDays), short);
+  const last = formatDate(addDays(from, order.delivery.maxDays), short);
+  return first === last ? last : `${first} – ${last}`;
 }
 
 // Orders remember the address they were placed from; everything else falls

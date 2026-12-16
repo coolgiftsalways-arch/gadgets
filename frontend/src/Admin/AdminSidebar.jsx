@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   LogOut,
+  Settings,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -90,6 +91,11 @@ const AdminSidebar = () => {
       name: "Reviews",
       path: "/admin/reviews",
       icon: Star,
+    },
+    {
+      name: "Settings",
+      path: "/admin/settings",
+      icon: Settings,
     },
   ];
 

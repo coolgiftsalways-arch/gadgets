@@ -72,5 +72,7 @@ export function daysLabel({ minDays, maxDays }) {
 
 export function deliveryWindow({ minDays, maxDays }, from = new Date()) {
   const add = (days) => new Date(new Date(from).getTime() + days * 86400000);
-  return `${shortDate(add(minDays))} – ${shortDate(add(maxDays))}`;
+  const first = shortDate(add(minDays));
+  const last = shortDate(add(maxDays));
+  return first === last ? last : `${first} – ${last}`;
 }

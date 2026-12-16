@@ -9,6 +9,7 @@ import { startPaymentSweep } from "./services/paymentSweep.js";
 import { startTrackingSweep } from "./services/trackingSweep.js";
 import { backgroundIdle } from "./services/background.js";
 import { seedIfEmpty } from "./seed/seedProducts.js";
+import { loadStoreSettings, startSettingsRefresh } from "./services/storeSettings.js";
 
 // Support normal ports and socket paths provided by hosting platforms.
 const rawPort = String(process.env.PORT || "");
@@ -47,6 +48,15 @@ async function main() {
     }
 
     process.exit(1);
+  }
+
+  // Settings saved in Admin → Settings (offer, delivery days, discounts…) override .env.
+  try {
+    await loadStoreSettings();
+    startSettingsRefresh();
+    console.log("✓ Store settings loaded");
+  } catch (error) {
+    console.warn("Store settings could not be loaded — using .env values:", error.message);
   }
 
   // Seed products if the database is empty.

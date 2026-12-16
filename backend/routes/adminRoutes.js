@@ -63,6 +63,7 @@ import {
 } from "../controllers/reviewController.js";
 
 import { listAbandoned, updateAbandoned } from "../controllers/abandonedController.js";
+import { getSettings, updateSettings } from "../controllers/adminSettingsController.js";
 
 const router = Router();
 
@@ -119,6 +120,9 @@ router.get("/reviews", adminListReviews);
 router.post("/reviews", adminCreateReview);
 router.patch("/reviews/:id", adminUpdateReview);
 router.delete("/reviews/:id", adminDeleteReview);
+
+router.get("/settings", getSettings);
+router.put("/settings", updateSettings);
 
 router.get("/homepage", getHomepageAdmin);
 router.put("/homepage", saveHomepage);

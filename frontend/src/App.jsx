@@ -65,6 +65,7 @@ const AdminProducts = lazy(() => import("./Admin/AdminProducts"));
 const AdminCoupons = lazy(() => import("./Admin/AdminCoupons"));
 const AdminReviews = lazy(() => import("./Admin/AdminReviews"));
 const AdminAbandoned = lazy(() => import("./Admin/AdminAbandoned"));
+const AdminSettings = lazy(() => import("./Admin/AdminSettings"));
 
 // ==========================================
 // GLOBAL CSS
@@ -684,6 +685,7 @@ function App() {
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="abandoned" element={<AdminAbandoned />} />
             <Route path="reviews" element={<AdminReviews />} />
+            <Route path="settings" element={<AdminSettings />} />
           </Route>
 
           {/* ANYTHING ELSE */}
