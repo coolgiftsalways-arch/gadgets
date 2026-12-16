@@ -94,6 +94,82 @@ function draftMessage(row, config) {
   );
 }
 
+// Message types the admin can pick for reminders (remembered on this computer).
+const TEMPLATES = {
+  reminder: "Cart reminder",
+  christmas: "Christmas offer (English + Hindi)",
+};
+const TEMPLATE_KEY = "gad-abandoned-template";
+
+// Christmas offer, English then Hindi in one message. Uses TODAY's product prices
+// (prices: slug -> current product), so shoppers see the new, lower price.
+function christmasMessage(row, config, prices) {
+  const items = (row.items || []).map((i) => {
+    const now = prices?.[i.slug];
+    const price = now?.price > 0 ? now.price : i.price || 0;
+    return { ...i, oldPrice: i.price || 0, price, name: now?.name || i.name };
+  });
+  const item = items[0];
+  const link =
+    item && items.length === 1 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
+  const subtotal = items.reduce((sum, i) => sum + i.price * (i.quantity || 1), 0);
+  const lines = items.map((i) => {
+    const qty = i.quantity || 1;
+    const was = i.oldPrice > i.price ? ` (was ${rs(i.oldPrice * qty)})` : "";
+    return `- ${i.name}${qty > 1 ? ` x${qty}` : ""}: ${rs(i.price * qty)}${was}`;
+  });
+
+  const upi = config?.payment?.upi;
+  const cod = config?.payment?.cod;
+  const campaign = config?.campaign;
+  const upiTotal = upi?.enabled ? totalFor(subtotal, upi.discountPercent, config) : 0;
+  const codTotal = cod?.enabled ? totalFor(subtotal, cod.discountPercent, config) : 0;
+  const fast = campaign?.fastDelivery || null;
+  const days = fast ? (fast.minDays === fast.maxDays ? `${fast.maxDays}` : `${fast.minDays}-${fast.maxDays}`) : "";
+
+  // "30% OFF + FREE surprise gift + delivery in 2 days"
+  const perksEn = [
+    upi?.discountPercent > 0 ? `${upi.discountPercent}% OFF` : "",
+    campaign?.gift ? "FREE surprise gift" : "",
+    days ? `delivery in ${days} days` : "",
+  ].filter(Boolean);
+  const perksHi = [
+    upi?.discountPercent > 0 ? `${upi.discountPercent}% की छूट` : "",
+    campaign?.gift ? "फ्री सरप्राइज़ गिफ्ट" : "",
+    days ? `${days} दिन में डिलीवरी` : "",
+  ].filter(Boolean);
+  const voucher = campaign?.voucher?.amount > 0 ? rs(campaign.voucher.amount) : "";
+
+  const name = firstName(row.name);
+  const english = [
+    `Hi ${name}, this is ${BUSINESS.tradeName}.`,
+    "Our CHRISTMAS OFFER is live and prices have dropped!",
+    ...(lines.length ? ["", "Your cart at the new price:", ...lines] : []),
+    "",
+    ...(upi?.enabled
+      ? [`Pay online (UPI)${perksEn.length ? `: ${perksEn.join(" + ")}` : ""} - only ${rs(upiTotal)}`]
+      : []),
+    ...(voucher && upi?.enabled ? [`Plus a ${voucher} voucher for your next order.`] : []),
+    ...(cod?.enabled ? [`Cash on Delivery: ${rs(codTotal)}`] : []),
+    "Hurry, the offer is for a limited time only.",
+  ];
+  const hindi = [
+    name === "there" ? "नमस्ते!" : `नमस्ते ${name} जी!`,
+    "हमारा क्रिसमस ऑफर शुरू हो गया है और दाम कम हो गए हैं!",
+    "",
+    ...(upi?.enabled
+      ? [`UPI / ऑनलाइन पेमेंट पर${perksHi.length ? ` ${perksHi.join(" + ")}` : ""} - सिर्फ ${rs(upiTotal)}`]
+      : []),
+    ...(voucher && upi?.enabled ? [`साथ में अगले ऑर्डर के लिए ${voucher} का वाउचर।`] : []),
+    ...(cod?.enabled ? [`कैश ऑन डिलीवरी: ${rs(codTotal)}`] : []),
+    "जल्दी करें, ऑफर सीमित समय के लिए है।",
+  ];
+
+  return plainText(
+    [...english, "", "-----", "", ...hindi, "", `Order here / यहाँ ऑर्डर करें: ${link}`, "Any questions? Just reply. / कोई सवाल हो तो यहीं जवाब दें।"].join("\n"),
+  );
+}
+
 function whatsappUrl(phone, message) {
   return `https://wa.me/91${phone}?text=${encodeURIComponent(plainText(message))}`;
 }
@@ -129,12 +205,25 @@ const AdminAbandoned = () => {
   // Bulk "send to all" run: { queue: [rows], index, text, sent, skipped } or null.
   const [bulk, setBulk] = useState(null);
   const [bulkTarget, setBulkTarget] = useState(() => localStorage.getItem(BULK_TARGET_KEY) || "web");
+  // Which message to draft, and today's product prices (for the offer message).
+  const [template, setTemplate] = useState(() =>
+    TEMPLATES[localStorage.getItem(TEMPLATE_KEY)] ? localStorage.getItem(TEMPLATE_KEY) : "reminder",
+  );
+  const [prices, setPrices] = useState({});
+  const chooseTemplate = (key) => {
+    setTemplate(key);
+    localStorage.setItem(TEMPLATE_KEY, key);
+  };
+  const draft = (row) => (template === "christmas" ? christmasMessage(row, config, prices) : draftMessage(row, config));
   const chooseBulkTarget = (target) => {
     setBulkTarget(target);
     localStorage.setItem(BULK_TARGET_KEY, target);
   };
   useEffect(() => {
     loadStoreConfig().then(setConfig);
+    adminFetch("/products")
+      .then((data) => setPrices(Object.fromEntries((data.products || []).map((p) => [p.slug, p]))))
+      .catch(() => {});
   }, []);
 
   const load = useCallback(() => {
@@ -159,7 +248,7 @@ const AdminAbandoned = () => {
     });
   };
 
-  const openReview = (row) => setReview({ row, text: draftMessage(row, config) });
+  const openReview = (row) => setReview({ row, text: draft(row) });
 
   // Send the reviewed message, mark the shopper contacted and (optionally) move
   // straight on to reviewing the next shopper in the list.
@@ -172,16 +261,18 @@ const AdminAbandoned = () => {
     if (row.status === "open") setStatus(row, "contacted");
     const list = rows.filter((r) => r.status === filter);
     const next = goNext ? list[list.findIndex((r) => r.phone === row.phone) + 1] : null;
-    setReview(next ? { row: next, text: draftMessage(next, config) } : null);
+    setReview(next ? { row: next, text: draft(next) } : null);
   };
 
   // Bulk: the list is fixed when the run starts, so marking people contacted doesn't
   // shift who comes next. Each "Send" opens one chat with the message ready to go.
+  // Works on the tab you're looking at: "To follow up" or "Contacted" (message them again).
   const startBulk = () => {
-    const queue = rows.filter((r) => r.status === "open");
+    const queue = bulkRows;
     if (!queue.length) return;
+    if (filter === "contacted" && !window.confirm(`Message all ${queue.length} shoppers you already contacted again?`)) return;
     setReview(null);
-    setBulk({ queue, index: 0, text: draftMessage(queue[0], config), sent: 0, skipped: 0 });
+    setBulk({ queue, index: 0, text: draft(queue[0]), sent: 0, skipped: 0 });
   };
 
   const bulkAdvance = (sentNow) => {
@@ -192,7 +283,7 @@ const AdminAbandoned = () => {
       return {
         ...current,
         index,
-        text: next ? draftMessage(next, config) : "",
+        text: next ? draft(next) : "",
         sent: current.sent + (sentNow ? 1 : 0),
         skipped: current.skipped + (sentNow ? 0 : 1),
       };
@@ -212,6 +303,7 @@ const AdminAbandoned = () => {
   const shown = rows.filter((row) => row.status === filter);
   const openRows = rows.filter((row) => row.status === "open");
   const openValue = openRows.reduce((sum, row) => sum + (row.value || 0), 0);
+  const bulkRows = filter === "dismissed" ? [] : shown;
 
   return (
     <div className="gad-products-page">
@@ -270,28 +362,39 @@ const AdminAbandoned = () => {
               {label} ({rows.filter((row) => row.status === key).length})
             </button>
           ))}
+          <label style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700 }}>
+            MESSAGE
+            <select
+              value={template}
+              onChange={(e) => chooseTemplate(e.target.value)}
+              style={{ height: 36, padding: "0 8px", borderRadius: 8, border: "1px solid currentColor", background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: 12 }}
+            >
+              {Object.entries(TEMPLATES).map(([key, label]) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
           <button
             type="button"
             onClick={startBulk}
-            disabled={!openRows.length}
-            title="Go through everyone in To follow up and send each a WhatsApp reminder"
+            disabled={!bulkRows.length}
+            title={filter === "contacted" ? "Message everyone you already contacted again" : "Go through everyone in To follow up and send each a WhatsApp message"}
             style={{
-              marginLeft: "auto",
               display: "inline-flex",
               alignItems: "center",
               gap: 6,
               padding: "9px 14px",
               borderRadius: 8,
               border: 0,
-              background: openRows.length ? "#25d366" : "#9ca3af",
+              background: bulkRows.length ? "#25d366" : "#9ca3af",
               color: "#fff",
               fontFamily: "inherit",
               fontSize: 12,
               fontWeight: 700,
-              cursor: openRows.length ? "pointer" : "not-allowed",
+              cursor: bulkRows.length ? "pointer" : "not-allowed",
             }}
           >
-            <Users size={15} /> SEND TO ALL ({openRows.length})
+            <Users size={15} /> {filter === "contacted" ? "SEND AGAIN TO ALL" : "SEND TO ALL"} ({bulkRows.length})
           </button>
         </div>
 
@@ -396,7 +499,7 @@ const AdminAbandoned = () => {
                 <label>
                   MESSAGE
                   <textarea
-                    rows={7}
+                    rows={template === "christmas" ? 14 : 7}
                     value={review.text}
                     onChange={(e) => setReview({ ...review, text: e.target.value })}
                     autoFocus
@@ -407,7 +510,7 @@ const AdminAbandoned = () => {
                 Plain text only - emojis and special symbols are removed automatically so the shopper never sees broken "?" symbols.
               </small>
               <div className="gad-product-form-actions">
-                <button type="button" className="secondary" onClick={() => setReview({ ...review, text: draftMessage(review.row, config) })}>
+                <button type="button" className="secondary" onClick={() => setReview({ ...review, text: draft(review.row) })}>
                   RESET
                 </button>
                 <button type="button" className="secondary" onClick={() => sendReviewed(true)} disabled={!plainText(review.text)}>
@@ -468,7 +571,7 @@ const AdminAbandoned = () => {
                 <div className="gad-product-fields">
                   <label>
                     MESSAGE
-                    <textarea rows={7} value={bulk.text} onChange={(e) => setBulk({ ...bulk, text: e.target.value })} />
+                    <textarea rows={template === "christmas" ? 14 : 7} value={bulk.text} onChange={(e) => setBulk({ ...bulk, text: e.target.value })} />
                   </label>
                 </div>
                 <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 12 }}>
@@ -500,7 +603,7 @@ const AdminAbandoned = () => {
               <div className="gad-product-form">
                 <p style={{ margin: 0 }}>
                   All done. Sent <strong>{bulk.sent}</strong>
-                  {bulk.skipped ? `, skipped ${bulk.skipped}` : ""}. Everyone you sent to is now under Contacted.
+                  {bulk.skipped ? `, skipped ${bulk.skipped}` : ""}. Everyone you sent to is under Contacted.
                 </p>
                 <div className="gad-product-form-actions">
                   <button type="button" className="primary" onClick={() => setBulk(null)}>
