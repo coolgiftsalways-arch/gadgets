@@ -1,336 +1,612 @@
-/* =====================================
-   GADGETÉ 50% OFFER POPUP
-===================================== */
+/* =====================================================
+   GADGETÉ — CHRISTMAS EDITORIAL OFFER POPUP
+   Desktop + Tablet + Mobile
+===================================================== */
+
+.ge-offer-overlay,
+.ge-offer-overlay * {
+     box-sizing: border-box;
+}
 
 .ge-offer-overlay {
+     --cream: #f7eedc;
+     --yellow: #eff04c;
+     --red: #a50e19;
+     --dark: #4c050b;
+
      position: fixed;
      inset: 0;
-     z-index: 99999;
+     z-index: 999999;
 
      display: flex;
-     align-items: center;
      justify-content: center;
+     align-items: center;
 
      padding: 20px;
 
-     background: rgba(5, 15, 30, 0.78);
-     backdrop-filter: blur(5px);
+     background: rgba(8, 2, 3, 0.88);
 
-     animation: geOverlayFade 0.35s ease;
+     backdrop-filter: blur(12px);
+     -webkit-backdrop-filter: blur(12px);
+
+     animation: geFadeIn 0.45s ease both;
 }
 
-/* Main popup */
+/* =====================================================
+   MAIN POPUP
+===================================================== */
 
 .ge-offer-popup {
      position: relative;
+     isolation: isolate;
 
-     width: 100%;
-     max-width: 730px;
-
-     min-height: 690px;
-
-     padding: 28px 45px 55px;
+     width: min(100%, 1370px);
+     height: min(850px, calc(100dvh - 40px));
 
      overflow: hidden;
 
-     background: #fffdf7;
+     display: flex;
+     flex-direction: column;
 
-     border: 2px solid #ffffff;
-     border-radius: 38px;
+     color: var(--cream);
+
+     background:
+          radial-gradient(ellipse at 75% 35%,
+               rgba(173, 36, 40, 0.45),
+               transparent 45%),
+          radial-gradient(ellipse at 10% 90%,
+               rgba(119, 7, 16, 0.7),
+               transparent 55%),
+          linear-gradient(125deg,
+               #89131b,
+               #60080f 55%,
+               #3b050a);
+
+     border: 1px solid rgba(255, 200, 180, 0.8);
 
      box-shadow:
-          0 25px 80px rgba(0, 0, 0, 0.35);
+          0 0 3px #ffb2a3,
+          0 0 30px rgba(255, 66, 66, 0.18),
+          0 35px 100px rgba(0, 0, 0, 0.65);
 
-     text-align: center;
-
-     animation: gePopupEnter 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+     animation: gePopupIn 0.75s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Corner decorations */
+.ge-offer-popup::before {
+     content: "";
 
-.ge-offer-corner {
      position: absolute;
-     width: 150px;
-     height: 110px;
+     inset: 8px;
+
+     z-index: 10;
+
+     border: 1px solid rgba(255, 225, 206, 0.15);
 
      pointer-events: none;
 }
 
-.ge-offer-corner-top {
-     top: 0;
-     left: 0;
+/* =====================================================
+   BACKGROUND TEXTURE
+===================================================== */
 
-     background: #092c50;
+.ge-offer-texture {
+     position: absolute;
+     inset: 0;
+     z-index: -1;
 
-     clip-path: polygon(0 0, 100% 0, 0 100%);
+     opacity: 0.15;
+
+     background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
 }
 
-.ge-offer-corner-top::after {
-     content: "";
+.ge-offer-light {
      position: absolute;
 
-     width: 100%;
-     height: 15px;
+     width: 500px;
+     height: 500px;
 
-     background: #ffc900;
-     transform: rotate(-39deg);
+     top: 10%;
+     right: 5%;
 
-     top: 55px;
-     left: -15px;
+     z-index: -1;
+
+     background: rgba(255, 105, 58, 0.12);
+
+     filter: blur(120px);
+     border-radius: 50%;
 }
 
-.ge-offer-corner-bottom {
-     bottom: 0;
-     right: 0;
+/* =====================================================
+   HEADER
+===================================================== */
 
-     width: 270px;
-     height: 125px;
+.ge-offer-header {
+     position: relative;
+     z-index: 20;
 
-     background: #ffc900;
+     min-height: 82px;
 
-     clip-path: polygon(100% 0,
-               100% 100%,
-               0 100%,
-               45% 75%);
+     padding: 0 55px;
+
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+
+     border-bottom: 1px solid rgba(255, 230, 210, 0.24);
 }
 
-/* Close button */
+.ge-offer-logo {
+     font-family: "Anton", sans-serif;
+     font-size: 39px;
+     letter-spacing: -1px;
+
+     color: var(--cream);
+}
+
+.ge-offer-logo span {
+     color: var(--yellow);
+}
+
+.ge-offer-edition {
+     display: flex;
+     align-items: center;
+     gap: 13px;
+
+     margin-left: auto;
+     margin-right: 60px;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 10px;
+     font-weight: 700;
+     letter-spacing: 3px;
+
+     color: rgba(255, 240, 220, 0.8);
+}
+
+.ge-offer-edition i {
+     width: 10px;
+     height: 10px;
+
+     background: var(--yellow);
+     border-radius: 50%;
+
+     box-shadow: 0 0 15px var(--yellow);
+}
+
+/* =====================================================
+   CLOSE BUTTON
+===================================================== */
 
 .ge-offer-close {
      position: absolute;
-     top: 14px;
-     right: 15px;
+     top: 18px;
+     right: 25px;
 
-     z-index: 5;
+     width: 43px;
+     height: 43px;
 
-     width: 52px;
-     height: 52px;
-
-     border: none;
+     border: 1px solid rgba(255, 255, 255, 0.7);
      border-radius: 50%;
 
-     background: #ffffff;
-     color: #092c50;
+     color: var(--cream);
+     background: transparent;
 
-     font-size: 39px;
-     line-height: 1;
+     font-size: 29px;
+     font-weight: 300;
 
      cursor: pointer;
 
-     box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
-
-     transition:
-          transform 0.3s ease,
-          background 0.3s ease;
+     transition: 0.3s ease;
 }
 
 .ge-offer-close:hover {
+     color: var(--dark);
+     background: var(--yellow);
+     border-color: var(--yellow);
      transform: rotate(90deg);
-     background: #ffc900;
 }
 
-/* Brand */
+/* =====================================================
+   MAIN GRID
+===================================================== */
 
-.ge-offer-brand {
+.ge-offer-main {
+     flex: 1;
+     min-height: 0;
+
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+
+     padding: 42px 55px 30px;
+}
+
+/* =====================================================
+   LEFT SECTION
+===================================================== */
+
+.ge-offer-left {
      position: relative;
      z-index: 2;
 
-     margin-bottom: 30px;
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     align-items: flex-start;
 
-     color: #092c50;
+     padding-right: 35px;
 }
 
-.ge-offer-brand h2 {
+.ge-offer-eyebrow {
+     display: flex;
+     align-items: center;
+     gap: 15px;
+
+     margin-bottom: 35px;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 11px;
+     font-weight: 800;
+     letter-spacing: 3px;
+
+     color: var(--yellow);
+}
+
+.ge-offer-eyebrow span {
+     color: var(--cream);
+}
+
+.ge-offer-eyebrow i {
+     width: 45px;
+     height: 2px;
+
+     background: var(--yellow);
+}
+
+/* Headline */
+
+.ge-offer-left h1 {
      margin: 0;
 
-     font-size: 43px;
-     font-weight: 950;
+     font-family: "Anton", sans-serif;
+     font-size: clamp(65px, 8vw, 115px);
+     font-weight: 400;
 
-     letter-spacing: -2px;
+     line-height: 0.85;
+     letter-spacing: -1px;
+
+     color: var(--cream);
 }
 
-.ge-offer-brand span {
-     display: block;
-
-     font-size: 17px;
-     font-weight: 750;
-}
-
-/* Megaphone */
-
-.ge-offer-megaphone {
-     position: absolute;
-
-     top: 115px;
-     left: 28px;
-
-     z-index: 3;
-
-     font-size: 76px;
-
-     transform: rotate(-12deg);
-
-     animation: geMegaphone 2.5s ease-in-out infinite;
-}
-
-/* Main heading */
-
-.ge-offer-heading {
-     position: relative;
-     z-index: 2;
-
-     margin: 0 auto;
-
-     max-width: 590px;
-
-     padding: 15px 10px 22px;
-
-     background: #092c50;
-
-     border-radius: 30px;
-
-     transform: rotate(-3deg);
-}
-
-.ge-offer-get {
-     display: inline-block;
-
-     padding: 5px 40px;
-
-     margin-top: -38px;
-
-     background: #ffc900;
-     color: #092c50;
-
-     border-radius: 20px;
-
-     font-size: 37px;
-     font-weight: 950;
-
-     font-style: italic;
-}
-
-.ge-offer-heading h1 {
-     margin: 0;
-
-     color: #ffffff;
-
-     font-size: clamp(55px, 8vw, 95px);
-     font-weight: 1000;
-
-     font-style: italic;
-     letter-spacing: -5px;
-
-     line-height: 1.1;
-
-     text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.12);
-}
-
-.ge-offer-heading h1 span {
-     color: #ffc900;
+.ge-offer-left h1 span {
+     color: var(--yellow);
 }
 
 /* Description */
 
 .ge-offer-description {
-     position: relative;
-     z-index: 2;
+     max-width: 470px;
 
-     margin: 35px 0 30px;
+     margin: 32px 0 30px;
 
-     color: #092c50;
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 15px;
+     line-height: 1.8;
 
-     font-size: 28px;
-     font-weight: 800;
-
-     line-height: 1.4;
+     color: rgba(255, 242, 225, 0.88);
 }
 
-.ge-offer-description strong {
-     display: inline-block;
+/* CTA */
 
-     padding: 0 8px;
+.ge-offer-cta {
+     width: 100%;
+     max-width: 420px;
+     min-height: 75px;
 
-     background: #ffc900;
-
-     border-radius: 15px;
-}
-
-/* Benefits */
-
-.ge-offer-benefits {
-     position: relative;
-     z-index: 2;
-
-     display: grid;
-     grid-template-columns: repeat(3, 1fr);
-
-     margin-top: 35px;
-}
-
-.ge-offer-benefit {
-     padding: 0 12px;
-
-     border-right: 2px solid #d5d9df;
-}
-
-.ge-offer-benefit:last-child {
-     border-right: none;
-}
-
-.ge-offer-icon {
-     min-height: 60px;
+     padding: 0 32px;
 
      display: flex;
-     justify-content: center;
      align-items: center;
+     justify-content: space-between;
 
-     color: #092c50;
+     text-decoration: none;
 
-     font-size: 46px;
+     background: var(--yellow);
+     color: #250307;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 14px;
+     font-weight: 900;
+     letter-spacing: 2px;
+
+     transition: 0.35s ease;
 }
 
-.ge-offer-benefit p {
-     margin: 8px 0 0;
+.ge-offer-cta span {
+     font-size: 28px;
+     transition: transform 0.3s ease;
+}
 
-     color: #092c50;
+.ge-offer-cta:hover {
+     background: var(--cream);
+     transform: translateY(-4px);
 
-     font-size: 18px;
+     box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+}
+
+.ge-offer-cta:hover span {
+     transform: translate(5px, -5px);
+}
+
+/* Note */
+
+.ge-offer-note {
+     margin-top: 27px;
+
+     display: flex;
+     align-items: center;
+     gap: 13px;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 10px;
      font-weight: 800;
+     letter-spacing: 3px;
 
-     line-height: 1.45;
+     color: rgba(255, 240, 220, 0.85);
 }
 
-.ge-upi-icon {
-     font-size: 37px;
-     font-weight: 950;
-     font-style: italic;
+.ge-offer-note span {
+     font-size: 25px;
+     color: var(--yellow);
 }
 
-.ge-upi-icon span {
-     color: #159b58;
-     font-size: 23px;
+/* =====================================================
+   RIGHT SECTION
+===================================================== */
+
+.ge-offer-right {
+     position: relative;
+     min-width: 0;
+
+     display: flex;
+     align-items: center;
+     justify-content: center;
+
+     border-left: 1px solid rgba(255, 235, 215, 0.22);
 }
 
-/* Bottom decoration */
+.ge-offer-sale-label {
+     position: absolute;
+     top: 15px;
+     right: 10px;
 
-.ge-offer-bottom-strip {
+     z-index: 7;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 10px;
+     font-weight: 800;
+     letter-spacing: 3px;
+
+     color: var(--cream);
+}
+
+/* Decorative orbits */
+
+.ge-offer-orbit {
      position: absolute;
 
-     bottom: 0;
-     left: 0;
+     border: 1px solid rgba(255, 235, 215, 0.22);
+     border-radius: 50%;
 
-     width: 60%;
-     height: 40px;
-
-     background: #092c50;
-
-     clip-path: ellipse(60% 100% at 50% 100%);
+     pointer-events: none;
 }
 
-/* Animations */
+.orbit-one {
+     width: 90%;
+     aspect-ratio: 1;
+}
 
-@keyframes geOverlayFade {
+.orbit-two {
+     width: 72%;
+     aspect-ratio: 1;
+}
+
+.orbit-three {
+     width: 55%;
+     aspect-ratio: 1;
+
+     border-style: dashed;
+     opacity: 0.5;
+}
+
+/* =====================================================
+   DISCOUNT
+===================================================== */
+
+.ge-offer-discount {
+     position: absolute;
+     top: 10%;
+     z-index: 4;
+
+     width: 100%;
+
+     display: flex;
+     flex-direction: column;
+     align-items: center;
+
+     transform: rotate(-4deg);
+}
+
+.ge-offer-up-to {
+     margin-left: -150px;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 15px;
+     font-weight: 900;
+     letter-spacing: 5px;
+
+     color: var(--yellow);
+}
+
+.ge-offer-number {
+     font-family: "Anton", sans-serif;
+     font-size: clamp(155px, 21vw, 265px);
+
+     line-height: 0.82;
+     letter-spacing: -9px;
+
+     color: var(--yellow);
+
+     text-shadow: 0 15px 35px rgba(0, 0, 0, 0.18);
+}
+
+.ge-offer-number span {
+     font-size: 0.48em;
+     vertical-align: top;
+}
+
+.ge-offer-off {
+     align-self: flex-end;
+
+     margin-right: 9%;
+
+     font-family: "Anton", sans-serif;
+     font-size: 45px;
+     letter-spacing: 13px;
+
+     color: var(--cream);
+}
+
+/* =====================================================
+   REAL CHRISTMAS GIFT IMAGE
+===================================================== */
+
+.ge-offer-gift-image {
+     position: absolute;
+
+     z-index: 6;
+
+     left: 0;
+     right: 0;
+     bottom: -5px;
+
+     width: 100%;
+     height: 45%;
+
+     display: flex;
+     align-items: flex-end;
+     justify-content: center;
+
+     pointer-events: none;
+}
+
+.ge-offer-gift-image img {
+     display: block;
+
+     width: 100%;
+     height: 100%;
+
+     object-fit: contain;
+     object-position: center bottom;
+
+     filter: drop-shadow(0 15px 20px rgba(0, 0, 0, 0.35));
+
+     animation: geGiftFloat 5s ease-in-out infinite;
+}
+
+/* Right footer */
+
+.ge-offer-right-footer {
+     position: absolute;
+     bottom: 12px;
+     left: 0;
+     right: 0;
+
+     z-index: 8;
+
+     display: flex;
+     justify-content: space-between;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 9px;
+     font-weight: 800;
+     letter-spacing: 2px;
+
+     color: rgba(255, 239, 220, 0.75);
+}
+
+/* =====================================================
+   BOTTOM FOOTER
+===================================================== */
+
+.ge-offer-footer {
+     position: relative;
+     z-index: 15;
+
+     min-height: 62px;
+
+     padding: 0 55px;
+
+     display: flex;
+     align-items: center;
+     justify-content: space-between;
+
+     border-top: 1px solid rgba(255, 235, 215, 0.35);
+
+     background: rgba(40, 0, 4, 0.17);
+}
+
+.ge-offer-footer-message,
+.ge-offer-footer-right {
+     display: flex;
+     align-items: center;
+     gap: 14px;
+
+     font-family: "Space Grotesk", sans-serif;
+     font-size: 10px;
+     font-weight: 800;
+     letter-spacing: 2px;
+
+     color: rgba(255, 240, 220, 0.85);
+}
+
+.ge-offer-footer-message span {
+     font-size: 25px;
+     color: var(--yellow);
+}
+
+.ge-offer-footer-right span:last-child {
+     margin-left: 25px;
+}
+
+/* =====================================================
+   SNOWFALL
+===================================================== */
+
+.ge-offer-snow {
+     position: absolute;
+     inset: 0;
+
+     overflow: hidden;
+
+     z-index: 9;
+     pointer-events: none;
+}
+
+.ge-offer-snow span {
+     position: absolute;
+     top: -20px;
+
+     color: rgba(255, 255, 255, 0.65);
+     font-size: 11px;
+
+     animation: geSnowFall linear infinite;
+}
+
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes geFadeIn {
      from {
           opacity: 0;
      }
@@ -340,10 +616,10 @@
      }
 }
 
-@keyframes gePopupEnter {
+@keyframes gePopupIn {
      from {
           opacity: 0;
-          transform: translateY(35px) scale(0.92);
+          transform: translateY(25px) scale(0.97);
      }
 
      to {
@@ -352,179 +628,402 @@
      }
 }
 
-@keyframes geMegaphone {
+@keyframes geSnowFall {
+     from {
+          transform: translateY(-20px) rotate(0);
+          opacity: 0;
+     }
+
+     15% {
+          opacity: 0.8;
+     }
+
+     to {
+          transform: translateY(900px) rotate(360deg);
+          opacity: 0;
+     }
+}
+
+@keyframes geGiftFloat {
 
      0%,
      100% {
-          transform: rotate(-12deg) scale(1);
+          transform: translateY(0);
      }
 
      50% {
-          transform: rotate(-5deg) scale(1.08);
+          transform: translateY(-7px);
      }
 }
 
-/* =====================================
+/* =====================================================
    TABLET
-===================================== */
+===================================================== */
 
-@media (max-width: 768px) {
+@media (max-width: 850px) and (min-width: 601px) {
+     .ge-offer-header {
+          padding: 0 30px;
+     }
+
+     .ge-offer-main {
+          padding: 30px;
+     }
+
+     .ge-offer-left h1 {
+          font-size: clamp(55px, 8vw, 85px);
+     }
+
+     .ge-offer-number {
+          font-size: clamp(130px, 19vw, 180px);
+     }
+
+     .ge-offer-footer {
+          padding: 0 30px;
+     }
+
+     .ge-offer-gift-image {
+          height: 38%;
+     }
+}
+
+/* =====================================================
+   MOBILE — COMPLETE DESIGN
+===================================================== */
+
+@media (max-width: 600px) {
+     .ge-offer-overlay {
+          padding: 12px;
+     }
+
      .ge-offer-popup {
-          max-width: 550px;
-          min-height: auto;
+          width: 100%;
 
-          padding: 25px 25px 55px;
-
-          border-radius: 28px;
+          height: min(760px, calc(100dvh - 24px));
+          max-height: calc(100dvh - 24px);
      }
 
-     .ge-offer-brand h2 {
-          font-size: 34px;
+     /* Header */
+
+     .ge-offer-header {
+          min-height: 58px;
+          padding: 0 17px;
      }
 
-     .ge-offer-megaphone {
-          top: 105px;
-          left: 8px;
-
-          font-size: 55px;
-     }
-
-     .ge-offer-heading {
-          max-width: 430px;
-     }
-
-     .ge-offer-get {
+     .ge-offer-logo {
           font-size: 28px;
      }
 
-     .ge-offer-heading h1 {
-          font-size: clamp(48px, 10vw, 70px);
+     .ge-offer-edition {
+          font-size: 7px;
+          letter-spacing: 1px;
+
+          margin-right: 38px;
+          gap: 6px;
      }
 
-     .ge-offer-description {
-          font-size: 22px;
-     }
-
-     .ge-offer-benefit p {
-          font-size: 15px;
-     }
-
-     .ge-offer-icon {
-          font-size: 37px;
-     }
-}
-
-/* =====================================
-   MOBILE
-===================================== */
-
-@media (max-width: 480px) {
-     .ge-offer-overlay {
-          padding: 14px;
-     }
-
-     .ge-offer-popup {
-          max-width: 100%;
-
-          min-height: auto;
-
-          padding: 24px 15px 45px;
-
-          border-radius: 25px;
+     .ge-offer-edition i {
+          width: 6px;
+          height: 6px;
      }
 
      .ge-offer-close {
-          top: 10px;
-          right: 10px;
+          top: 13px;
+          right: 12px;
 
-          width: 38px;
-          height: 38px;
+          width: 31px;
+          height: 31px;
 
-          font-size: 29px;
+          font-size: 21px;
      }
 
-     .ge-offer-brand {
-          margin-bottom: 24px;
+     /* Main layout */
+
+     .ge-offer-main {
+          display: flex;
+          flex-direction: column;
+
+          flex: 1;
+          min-height: 0;
+
+          padding: 15px 20px 8px;
+
+          gap: 5px;
      }
 
-     .ge-offer-brand h2 {
-          font-size: 29px;
+     /* Left content */
+
+     .ge-offer-left {
+          flex: 0 0 auto;
+
+          width: 100%;
+
+          padding: 0;
+
+          justify-content: center;
+          align-items: flex-start;
      }
 
-     .ge-offer-brand span {
-          font-size: 13px;
+     .ge-offer-eyebrow {
+          margin-bottom: 13px;
+
+          font-size: 8px;
+          letter-spacing: 2px;
      }
 
-     .ge-offer-megaphone {
-          top: 90px;
-          left: 2px;
-
-          font-size: 39px;
+     .ge-offer-eyebrow i {
+          width: 28px;
      }
 
-     .ge-offer-heading {
-          padding: 12px 5px 15px;
-
-          border-radius: 20px;
-     }
-
-     .ge-offer-get {
-          padding: 4px 25px;
-
-          font-size: 23px;
-     }
-
-     .ge-offer-heading h1 {
-          font-size: clamp(43px, 12vw, 57px);
-          letter-spacing: -3px;
+     .ge-offer-left h1 {
+          font-size: clamp(48px, 12vw, 65px);
+          line-height: 0.85;
      }
 
      .ge-offer-description {
-          margin: 25px 0 20px;
+          max-width: 100%;
 
-          font-size: 19px;
+          margin: 13px 0 15px;
+
+          font-size: 10px;
+          line-height: 1.6;
      }
 
-     .ge-offer-benefits {
-          margin-top: 25px;
+     .ge-offer-cta {
+          width: 100%;
+          max-width: 100%;
+
+          min-height: 47px;
+
+          padding: 0 15px;
+
+          font-size: 9px;
+          letter-spacing: 1px;
      }
 
-     .ge-offer-benefit {
-          padding: 0 5px;
+     .ge-offer-cta span {
+          font-size: 21px;
      }
 
-     .ge-offer-icon {
-          min-height: 45px;
-          font-size: 30px;
+     .ge-offer-note {
+          margin-top: 12px;
+
+          font-size: 7px;
+          letter-spacing: 1.5px;
      }
 
-     .ge-upi-icon {
-          font-size: 25px;
+     .ge-offer-note span {
+          font-size: 18px;
      }
 
-     .ge-offer-benefit p {
-          font-size: 12px;
-          line-height: 1.5;
+     /* IMPORTANT: RIGHT SIDE VISIBLE ON MOBILE */
+
+     .ge-offer-right {
+          position: relative;
+
+          display: flex !important;
+
+          flex: 1 1 0;
+          min-height: 170px;
+
+          width: 100%;
+
+          border-left: none;
+          border-top: 1px solid rgba(255, 235, 215, 0.15);
+
+          overflow: hidden;
      }
 
-     .ge-offer-corner {
-          width: 85px;
-          height: 65px;
+     .ge-offer-sale-label {
+          top: 9px;
+          right: 5px;
+
+          font-size: 7px;
+          letter-spacing: 2px;
      }
 
-     .ge-offer-corner-bottom {
+     /* Discount */
+
+     .ge-offer-discount {
+          top: 23px;
+
+          width: 100%;
+
+          transform: rotate(-4deg);
+     }
+
+     .ge-offer-up-to {
+          margin-left: -75px;
+
+          font-size: 9px;
+          letter-spacing: 3px;
+     }
+
+     .ge-offer-number {
+          font-size: clamp(100px, 28vw, 145px);
+
+          line-height: 0.8;
+          letter-spacing: -5px;
+     }
+
+     .ge-offer-off {
+          margin-right: 10%;
+
+          font-size: 24px;
+          letter-spacing: 8px;
+     }
+
+     /* Christmas gift */
+
+     .ge-offer-gift-image {
+          display: flex !important;
+
+          left: auto;
+          right: -10px;
+
+          width: 57%;
+          height: 78%;
+
+          bottom: -5px;
+
+          z-index: 6;
+     }
+
+     .ge-offer-gift-image img {
+          width: 100%;
+          height: 100%;
+
+          object-fit: contain;
+          object-position: center bottom;
+     }
+
+     /* Circles */
+
+     .orbit-one {
+          width: 190px;
+     }
+
+     .orbit-two {
           width: 150px;
-          height: 70px;
+     }
+
+     .orbit-three {
+          width: 115px;
+     }
+
+     /* Right footer */
+
+     .ge-offer-right-footer {
+          bottom: 5px;
+
+          font-size: 6px;
+          letter-spacing: 1px;
+     }
+
+     /* Bottom footer */
+
+     .ge-offer-footer {
+          min-height: 43px;
+          padding: 0 12px;
+     }
+
+     .ge-offer-footer-message,
+     .ge-offer-footer-right {
+          font-size: 6px;
+          letter-spacing: 0.5px;
+          gap: 5px;
+     }
+
+     .ge-offer-footer-message span {
+          font-size: 15px;
+     }
+
+     .ge-offer-footer-right span:last-child {
+          display: none;
      }
 }
 
-/* Reduced motion accessibility */
+/* =====================================================
+   EXTRA SMALL PHONES
+===================================================== */
+
+@media (max-width: 380px) {
+     .ge-offer-main {
+          padding: 12px 16px 6px;
+     }
+
+     .ge-offer-left h1 {
+          font-size: 47px;
+     }
+
+     .ge-offer-description {
+          font-size: 9px;
+     }
+
+     .ge-offer-right {
+          min-height: 155px;
+     }
+
+     .ge-offer-number {
+          font-size: 100px;
+     }
+
+     .ge-offer-gift-image {
+          width: 60%;
+     }
+
+     .ge-offer-footer {
+          padding: 0 8px;
+     }
+}
+
+/* =====================================================
+   SHORT MOBILE SCREENS
+===================================================== */
+
+@media (max-height: 680px) and (max-width: 600px) {
+     .ge-offer-header {
+          min-height: 48px;
+     }
+
+     .ge-offer-main {
+          padding-top: 10px;
+     }
+
+     .ge-offer-eyebrow {
+          margin-bottom: 9px;
+     }
+
+     .ge-offer-left h1 {
+          font-size: 45px;
+     }
+
+     .ge-offer-description {
+          margin: 9px 0;
+     }
+
+     .ge-offer-note {
+          margin-top: 8px;
+     }
+
+     .ge-offer-right {
+          min-height: 135px;
+     }
+
+     .ge-offer-footer {
+          min-height: 38px;
+     }
+}
+
+/* =====================================================
+   REDUCED MOTION
+===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 
-     .ge-offer-overlay,
-     .ge-offer-popup,
-     .ge-offer-megaphone {
+     .ge-offer-popup *,
+     .ge-offer-popup *::before,
+     .ge-offer-popup *::after {
           animation: none !important;
+          transition: none !important;
      }
 }
