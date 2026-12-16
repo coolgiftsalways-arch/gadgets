@@ -15,6 +15,7 @@ import {
 import {
   api,
   cartToApiItems,
+  daysLabel,
   deliveryWindow,
   formatPrice,
   getCart,
@@ -566,7 +567,10 @@ const Checkout = () => {
                   </strong>
                   <small>
                     {formatPrice(quote.options.upi.total)} · GPay, PhonePe,
-                    Paytm, cards · Faster delivery
+                    Paytm, cards ·{" "}
+                    {quote.campaign?.fastDelivery
+                      ? `⚡ Delivered in ${daysLabel(quote.campaign.fastDelivery)}`
+                      : "Faster delivery"}
                   </small>
                 </span>
               </label>
@@ -574,7 +578,9 @@ const Checkout = () => {
 
             {quote?.options?.upi?.enabled &&
               quote?.campaign &&
-              (quote.campaign.gift || quote.campaign.voucher) && (
+              (quote.campaign.gift ||
+                quote.campaign.voucher ||
+                quote.campaign.fastDelivery) && (
                 <div
                   className={`ge-upi-offer ge-upi-offer--featured ${paymentMethod === "upi" ? "selected" : ""}`}
                 >
@@ -585,6 +591,14 @@ const Checkout = () => {
                         ? "Included with your UPI order:"
                         : "Pay by UPI and also get:"}
                     </strong>
+                    {quote.campaign.fastDelivery && (
+                      <small>
+                        ⚡ Express delivery in{" "}
+                        {daysLabel(quote.campaign.fastDelivery)}
+                        {quote.options.cod?.enabled &&
+                          ` (COD takes ${daysLabel(quote.options.cod.delivery)})`}
+                      </small>
+                    )}
                     {quote.campaign.gift && (
                       <small>🎁 A FREE surprise gift in your parcel</small>
                     )}
@@ -642,6 +656,8 @@ const Checkout = () => {
                     {quote.options.cod.advance > 0
                       ? `${formatPrice(quote.options.cod.total)} · Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
                       : `${formatPrice(quote.options.cod.total)} · Pay in cash when your order is delivered`}
+                    {quote.campaign?.fastDelivery &&
+                      ` · Delivery in ${daysLabel(quote.options.cod.delivery)}`}
                   </small>
                 </span>
               </label>
@@ -724,7 +740,10 @@ function UpiPayment({ order, onCancel }) {
   }, []);
   const showPerks =
     !isCodAdvance &&
-    (order.discount > 0 || campaign?.gift || campaign?.voucher);
+    (order.discount > 0 ||
+      campaign?.gift ||
+      campaign?.voucher ||
+      campaign?.fastDelivery);
 
   // Saves the QR as a PNG (with store name, order number and amount) so the
   // customer can open it from their gallery in any UPI app.
@@ -849,6 +868,12 @@ function UpiPayment({ order, onCancel }) {
                   <b>{order.discountPercent}% OFF</b> — you save{" "}
                   {formatPrice(order.discount)}
                   {order.subtotal ? <s>{formatPrice(order.subtotal)}</s> : null}
+                </li>
+              )}
+              {campaign?.fastDelivery && (
+                <li>
+                  ⚡ <b>Express delivery</b> in{" "}
+                  {daysLabel(campaign.fastDelivery)}
                 </li>
               )}
               {campaign?.gift && (

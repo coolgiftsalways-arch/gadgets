@@ -129,6 +129,12 @@ export function deliveryFor(method) {
   return { minDays, maxDays };
 }
 
+// "2 days" / "2–3 days"
+export function daysLabel({ minDays, maxDays }) {
+  const range = minDays === maxDays ? `${maxDays}` : `${minDays}–${maxDays}`;
+  return `${range} ${maxDays === 1 ? "day" : "days"}`;
+}
+
 // All amounts are whole rupees. A coupon comes off the subtotal first, then
 // the payment-method discount (UPI_DISCOUNT_PERCENT or COD_DISCOUNT_PERCENT) on what is left. The total can never drop
 // below ₹1 (Razorpay's minimum charge).
@@ -181,7 +187,12 @@ export function activeCampaign(now = new Date()) {
   const voucher = c.voucherCode && c.voucherAmount > 0
     ? { code: c.voucherCode, amount: c.voucherAmount, minOrder: c.voucherMinOrder }
     : null;
+  // Faster delivery for prepaid orders (UPI_DELIVERY_*_DAYS), e.g. "DELIVERED IN 2 DAYS".
+  const upi = deliveryFor("upi");
+  const cod = deliveryFor("cod");
+  const fastDelivery = c.fastDelivery && (!isCodAvailable() || upi.maxDays < cod.maxDays) ? upi : null;
   const parts = [
+    fastDelivery ? `DELIVERED IN ${daysLabel(fastDelivery).toUpperCase()}` : "",
     percent > 0 ? `FLAT ${percent}% OFF` : "",
     c.gift ? "FREE SURPRISE GIFT" : "",
     voucher ? `₹${voucher.amount.toLocaleString("en-IN")} VOUCHER FOR YOUR NEXT ORDER` : "",
@@ -191,6 +202,7 @@ export function activeCampaign(now = new Date()) {
     percent,
     gift: c.gift,
     voucher,
+    fastDelivery, // { minDays, maxDays } or null
     endsAt: c.endsAt || "",
   };
 }
@@ -198,9 +210,10 @@ export function activeCampaign(now = new Date()) {
 // Saved on a prepaid order placed during the campaign (what the customer was promised).
 export function campaignOfferFor(method, now = new Date()) {
   const campaign = method === "upi" ? activeCampaign(now) : null;
-  if (!campaign || (!campaign.gift && !campaign.voucher)) return null;
+  if (!campaign || (!campaign.gift && !campaign.voucher && !campaign.fastDelivery)) return null;
   return {
     gift: campaign.gift,
+    fastDelivery: Boolean(campaign.fastDelivery),
     voucherCode: campaign.voucher?.code || "",
     voucherAmount: campaign.voucher?.amount || 0,
     voucherMinOrder: campaign.voucher?.minOrder || 0,

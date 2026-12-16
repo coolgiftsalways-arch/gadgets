@@ -23,7 +23,7 @@ import "../Style/ProductDetails.css";
 import { swatchStyle } from "../utils/colorSwatch";
 import ProductReviews, { Stars } from "../components/ProductReviews";
 import { loadStoreConfig } from "../storeConfig";
-import { deliveryWindow } from "../shopApi";
+import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
 
@@ -657,6 +657,8 @@ export default function ProductDetails() {
                           Extra {store.payment.upi.discountPercent}% off
                         </strong>{" "}
                         when you pay by UPI
+                        {store.campaign?.fastDelivery &&
+                          ` + delivery in ${daysLabel(store.campaign.fastDelivery)}`}
                         {store.campaign?.gift && " + a FREE surprise gift"}
                         {store.campaign?.voucher &&
                           ` + ₹${store.campaign.voucher.amount.toLocaleString("en-IN")} voucher for your next order`}

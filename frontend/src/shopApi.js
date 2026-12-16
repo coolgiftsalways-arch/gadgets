@@ -64,6 +64,12 @@ const shortDate = (date) =>
   });
 
 // "16 Nov – 18 Nov"
+// "2 days" / "2–3 days"
+export function daysLabel({ minDays, maxDays }) {
+  const range = minDays === maxDays ? `${maxDays}` : `${minDays}–${maxDays}`;
+  return `${range} ${maxDays === 1 ? "day" : "days"}`;
+}
+
 export function deliveryWindow({ minDays, maxDays }, from = new Date()) {
   const add = (days) => new Date(new Date(from).getTime() + days * 86400000);
   return `${shortDate(add(minDays))} – ${shortDate(add(maxDays))}`;

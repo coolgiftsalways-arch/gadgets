@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { loadStoreConfig } from "../storeConfig";
+import { daysLabel } from "../shopApi";
 import "../Style/OfferGiftBox.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -31,7 +32,7 @@ export default function OfferGiftBox() {
     };
   }, []);
 
-  const show = Boolean(campaign && (campaign.gift || campaign.percent > 0 || campaign.voucher));
+  const show = Boolean(campaign && (campaign.gift || campaign.percent > 0 || campaign.voucher || campaign.fastDelivery));
 
   useLayoutEffect(() => {
     if (!show || reduceMotion || !root.current) return undefined;
@@ -99,6 +100,11 @@ export default function OfferGiftBox() {
           <span className="ogb-card-tag">FOR UPI / PREPAID ORDERS</span>
           <strong className="ogb-card-head">🎁 SURPRISE GIFT UNLOCKED</strong>
           <ul>
+            {campaign.fastDelivery && (
+              <li className="ogb-perk">
+                <b>Delivered in {daysLabel(campaign.fastDelivery)}</b> — express shipping
+              </li>
+            )}
             {campaign.percent > 0 && (
               <li className="ogb-perk">
                 <b>FLAT {campaign.percent}% OFF</b> on any item

@@ -233,7 +233,8 @@ function textSummary(order) {
 // Prepaid campaign perks (surprise gift + voucher for the next order).
 function offerPanel(order) {
   const offer = order.offer;
-  if (!offer?.gift && !offer?.voucherCode) return "";
+  if (!offer?.gift && !offer?.voucherCode && !offer?.fastDelivery) return "";
+  const eta = offer.fastDelivery ? deliveryWindow(order) : "";
   const voucher = offer.voucherCode
     ? `<div style="margin-top:${offer.gift ? "12px" : "0"};font-size:13px;line-height:1.6;">
         Your <strong>${rupees(offer.voucherAmount)} voucher</strong> for your next order${offer.voucherMinOrder > 0 ? ` (on orders above ${rupees(offer.voucherMinOrder)}, paid by UPI)` : " (paid by UPI)"}:
@@ -242,6 +243,7 @@ function offerPanel(order) {
     : "";
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:22px;border-radius:10px;background:${COLORS.yellow};">
     <tr><td style="padding:16px 18px;color:${COLORS.black};">
+      ${eta ? `<div style="font-size:14px;line-height:1.6;margin-bottom:${offer.gift || voucher ? "8px" : "0"};">⚡ <strong>Express delivery</strong> — your parcel is set to arrive by ${esc(eta)}.</div>` : ""}
       ${offer.gift ? `<div style="font-size:14px;line-height:1.6;">🎁 <strong>A surprise gift is coming with your order</strong> — thank you for paying online!</div>` : ""}
       ${voucher}
     </td></tr>
@@ -251,6 +253,7 @@ function offerPanel(order) {
 function offerText(order) {
   const offer = order.offer;
   return [
+    offer?.fastDelivery && deliveryWindow(order) ? `⚡ Express delivery: arriving by ${deliveryWindow(order)}.` : "",
     offer?.gift ? "🎁 A surprise gift is coming with your order." : "",
     offer?.voucherCode
       ? `Your ${rupees(offer.voucherAmount)} voucher for your next order${offer.voucherMinOrder > 0 ? ` (above ${rupees(offer.voucherMinOrder)}, UPI)` : " (UPI)"}: ${offer.voucherCode}`

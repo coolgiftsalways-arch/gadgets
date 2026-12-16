@@ -510,11 +510,12 @@ function OrderDrawer({ id, onClose, onChanged }) {
               </p>
             )}
 
-            {(order.offer?.gift || order.offer?.voucherCode) && (
+            {(order.offer?.gift || order.offer?.voucherCode || order.offer?.fastDelivery) && (
               <p className="gad-order-warning gad-order-offer">
                 <Gift size={15} />
                 <span>
                   <strong>Prepaid offer order.</strong>
+                  {order.offer.fastDelivery && " Express delivery was promised — ship this one first."}
                   {order.offer.gift && " Put the surprise gift in the parcel."}
                   {order.offer.voucherCode &&
                     ` Customer was sent voucher ${order.offer.voucherCode} (₹${Number(order.offer.voucherAmount || 0).toLocaleString("en-IN")} off the next order).`}
@@ -1229,6 +1230,9 @@ function OrderChips({ order }) {
   const chips = [];
   if (order.flags?.duplicateOf?.length) chips.push(["DUPLICATE?", "danger", `Also ordered: ${order.flags.duplicateOf.join(", ")}`]);
   if (order.flags?.addressIssue) chips.push(["CHECK ADDRESS", "warn", order.flags.addressIssue]);
+  if (order.offer?.fastDelivery && ["pending", "processing"].includes(order.status)) {
+    chips.push(["⚡ SHIP FAST", "warn", "Prepaid order promised express delivery — ship it first"]);
+  }
   if (order.offer?.gift && !["delivered", "cancelled"].includes(order.status)) {
     chips.push(["🎁 ADD GIFT", "ok", "Prepaid campaign order — put the surprise gift in the parcel"]);
   }

@@ -177,6 +177,7 @@ const orderSchema = new mongoose.Schema(
     // Prepaid campaign perks promised with this order (surprise gift, voucher for next time).
     offer: {
       gift: Boolean,
+      fastDelivery: Boolean, // promised the faster prepaid delivery window — ship it first
       voucherCode: String,
       voucherAmount: Number,
       voucherMinOrder: Number,
