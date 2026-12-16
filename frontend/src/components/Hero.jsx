@@ -805,6 +805,55 @@ const Hero = () => {
       <section className="gadgete-hero">
         <div className="hero-grain" />
 
+        {/* Christmas tree decoration — image: public/Offer/Tree.png */}
+        <div className="hero-christmas-decor" aria-hidden="true">
+          <img className="christmas-tree-decor" src="/Offer/Tree.png" alt="" />
+        </div>
+
+        {/* SVG snowfall overlay — no extra image files required */}
+        <svg
+          className="hero-snowfall"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {Array.from({ length: 52 }, (_, index) => {
+            const x = (index * 137 + 41) % 1440;
+            const startY = -((index * 67) % 900);
+            const radius = 1.5 + ((index * 13) % 30) / 10;
+            const duration = 7 + ((index * 17) % 90) / 10;
+            const delay = -((index * 23) % 100) / 10;
+            const drift = ((index % 7) - 3) * 24;
+
+            return (
+              <circle
+                key={index}
+                cx={x}
+                cy={startY}
+                r={radius}
+                className="snowflake"
+                opacity={0.35 + ((index * 7) % 60) / 100}
+              >
+                <animate
+                  attributeName="cy"
+                  from={startY}
+                  to="950"
+                  dur={`${duration}s`}
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+                <animate
+                  attributeName="cx"
+                  values={`${x};${x + drift};${x}`}
+                  dur={`${duration * 1.4}s`}
+                  begin={`${delay}s`}
+                  repeatCount="indefinite"
+                />
+              </circle>
+            );
+          })}
+        </svg>
+
         <div className="hero-background-title">GADGETÉ</div>
 
         <div className="hero-left-content">

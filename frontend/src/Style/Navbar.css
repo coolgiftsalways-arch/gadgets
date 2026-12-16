@@ -1,11 +1,11 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-     --ge-blue: #477da4;
-     --ge-blue-dark: #164e74;
-     --ge-black: #171714;
-     --ge-white: #fffdf4;
-     --ge-yellow: #e7ed76;
+     --ge-blue: #8f1018;
+     --ge-blue-dark: #4d070d;
+     --ge-black: #2b080b;
+     --ge-white: #f4edda;
+     --ge-yellow: #eff04c;
      --ge-nav-height: 86px;
      --ge-top-height: 30px;
 }
@@ -58,8 +58,8 @@
      align-items: center;
      justify-content: space-between;
      gap: 14px;
-     color: var(--ge-white);
-     background: var(--ge-black);
+     color: var(--ge-black);
+     background: var(--ge-cream, #f4edda);
      font-size: 9px;
      font-weight: 700;
      letter-spacing: 1.2px;
