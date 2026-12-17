@@ -519,7 +519,7 @@ const Checkout = () => {
             {paymentMethod === "cod" && option?.advance > 0 && (
               <div className="ge-cod-split">
                 <div>
-                  <span>Pay now (to confirm your order)</span>
+                  <span>Pay now to confirm (part of the total, not extra)</span>
                   <strong>{formatPrice(option.advance)}</strong>
                 </div>
                 <div>
@@ -654,13 +654,39 @@ const Checkout = () => {
                   </strong>
                   <small>
                     {quote.options.cod.advance > 0
-                      ? `${formatPrice(quote.options.cod.total)} · Pay ${formatPrice(quote.options.cod.advance)} now to confirm · ${formatPrice(quote.options.cod.payOnDelivery)} in cash on delivery`
+                      ? `${formatPrice(quote.options.cod.total)} total · Only ${formatPrice(quote.options.cod.advance)} now to book (not extra) · ${formatPrice(quote.options.cod.payOnDelivery)} in cash at delivery`
                       : `${formatPrice(quote.options.cod.total)} · Pay in cash when your order is delivered`}
                     {quote.campaign?.fastDelivery &&
                       ` · Delivery in ${daysLabel(quote.options.cod.delivery)}`}
                   </small>
                 </span>
               </label>
+            )}
+
+            {paymentMethod === "cod" && option?.advance > 0 && (
+              <div className="ge-upi-offer ge-cod-advance-note selected">
+                <Banknote size={18} />
+                <span>
+                  <strong>
+                    Why {formatPrice(option.advance)} now? It&apos;s NOT an extra
+                    charge.
+                  </strong>
+                  <small>
+                    ✅ {formatPrice(option.advance)} is taken off your total — you
+                    pay only {formatPrice(option.payOnDelivery)} when the parcel
+                    arrives (total stays {formatPrice(option.total)}).
+                  </small>
+                  <small>
+                    🔒 It just confirms your order so we can ship it — pay in
+                    seconds with GPay, PhonePe or Paytm.
+                  </small>
+                  <small>
+                    🇮🇳 {formatPrice(option.advance)} अलग से नहीं है — यह आपके कुल
+                    बिल में से कटता है। डिलीवरी पर सिर्फ{" "}
+                    {formatPrice(option.payOnDelivery)} दें।
+                  </small>
+                </span>
+              </div>
             )}
 
             {error && (
@@ -688,7 +714,7 @@ const Checkout = () => {
                 ? "PLEASE WAIT..."
                 : paymentMethod === "cod"
                   ? option?.advance > 0
-                    ? `PAY ${formatPrice(option.advance)} & PLACE ORDER`
+                    ? `CONFIRM WITH ${formatPrice(option.advance)} · REST ${formatPrice(option.payOnDelivery)} AT DELIVERY`
                     : `PLACE ORDER · ${formatPrice(option?.total)}`
                   : `PAY ${formatPrice(option?.total)}`}
               <ArrowRight size={21} />
@@ -844,8 +870,9 @@ function UpiPayment({ order, onCancel }) {
               lineHeight: 1.5,
             }}
           >
-            Pay <strong>{formatPrice(payNow)}</strong> now to confirm your Cash
-            on Delivery order.
+            <strong>Your order is saved!</strong> Pay just{" "}
+            <strong>{formatPrice(payNow)}</strong> to confirm your Cash on
+            Delivery order — it&apos;s taken off your total, not extra.
             {order.discount > 0 && (
               <>
                 <br />
@@ -857,6 +884,11 @@ function UpiPayment({ order, onCancel }) {
             <br />
             The remaining <strong>{formatPrice(order.payOnDelivery)}</strong> is
             paid in cash on delivery.
+            <br />
+            <small>
+              {formatPrice(payNow)} अलग से नहीं है — डिलीवरी पर सिर्फ{" "}
+              {formatPrice(order.payOnDelivery)} दें।
+            </small>
           </p>
         )}
         {showPerks && (

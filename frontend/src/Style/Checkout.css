@@ -1269,3 +1269,8 @@
           transition: none !important;
      }
 }
+/* COD advance explainer ("₹49 is not extra") */
+.ge-cod-advance-note small {
+     display: block;
+     margin-top: 4px;
+}

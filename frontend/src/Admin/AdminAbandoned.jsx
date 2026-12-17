@@ -49,6 +49,16 @@ function totalFor(subtotal, percent, config) {
   return subtotal - discount + shipping;
 }
 
+// Shoppers who chose COD but stopped at the small online advance: explain it isn't extra.
+const droppedAtCodAdvance = (row) => /COD confirmation/i.test(row.stage || "");
+function codAdvanceLines(config, hindi = false) {
+  const advance = config?.payment?.cod?.advance || 0;
+  if (!advance) return [];
+  return hindi
+    ? [`COD के लिए सिर्फ ${rs(advance)} ऑनलाइन देकर ऑर्डर कन्फर्म करें - यह अलग से नहीं है, बाकी पैसे डिलीवरी पर कैश में।`]
+    : [`For COD, just pay ${rs(advance)} online to confirm - it is NOT extra, it comes off your total and you pay the rest in cash at delivery.`];
+}
+
 // Default reminder text for one shopper (the admin reviews / edits it before sending).
 // Lists each product with its price, then the UPI (discounted) and COD totals.
 function draftMessage(row, config) {
@@ -87,6 +97,7 @@ function draftMessage(row, config) {
         (items.length ? `You left these in your cart and they're still available:` : "You left some items in your cart."),
       ...lines,
       ...(prices.length ? ["", ...prices] : []),
+      ...(droppedAtCodAdvance(row) ? ["", ...codAdvanceLines(config)] : []),
       "",
       `Complete your order here: ${link}`,
       "Any questions? Just reply to this message.",
@@ -151,6 +162,7 @@ function christmasMessage(row, config, prices) {
       : []),
     ...(voucher && upi?.enabled ? [`Plus a ${voucher} voucher for your next order.`] : []),
     ...(cod?.enabled ? [`Cash on Delivery: ${rs(codTotal)}`] : []),
+    ...(droppedAtCodAdvance(row) ? codAdvanceLines(config) : []),
     "Hurry, the offer is for a limited time only.",
   ];
   const hindi = [
@@ -162,6 +174,7 @@ function christmasMessage(row, config, prices) {
       : []),
     ...(voucher && upi?.enabled ? [`साथ में अगले ऑर्डर के लिए ${voucher} का वाउचर।`] : []),
     ...(cod?.enabled ? [`कैश ऑन डिलीवरी: ${rs(codTotal)}`] : []),
+    ...(droppedAtCodAdvance(row) ? codAdvanceLines(config, true) : []),
     "जल्दी करें, ऑफर सीमित समय के लिए है।",
   ];
 
