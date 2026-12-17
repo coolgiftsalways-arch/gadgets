@@ -50,6 +50,7 @@ const Checkout = () => {
   const checkoutKey = useRef(newKey());
   // Each bump plays the full-screen "you saved" confetti again (0 = not showing).
   const [celebration, setCelebration] = useState(0);
+  const celebratedOnLoad = useRef(false);
 
   const [form, setForm] = useState({
     firstName: "",
@@ -71,9 +72,13 @@ const Checkout = () => {
     api("/orders/quote", { body: { items, couponCode } })
       .then((data) => {
         setQuote(data);
-        // No confetti on page load: on phones it covers the form while people type.
-        // It still plays when the shopper picks UPI themselves.
         if (!data.options.upi.enabled) setPaymentMethod("cod");
+        // UPI is picked by default, so celebrate the UPI saving once as checkout
+        // opens (before the shopper starts typing). Not again on coupon / cart changes.
+        else if (!celebratedOnLoad.current && data.options.upi.discount > 0) {
+          celebratedOnLoad.current = true;
+          setCelebration((n) => n + 1);
+        }
       })
       .catch((err) => setQuoteError(err.message));
   }, [items, couponCode]);
