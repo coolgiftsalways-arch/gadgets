@@ -39,7 +39,6 @@ import "../Style/Shop.css";
 // "Only N left" shows at this stock level or below.
 const LOW_STOCK = 5;
 import { showToast } from "../components/Toast";
-import LazyVideo from "../components/LazyVideo";
 
 // ==========================================
 // PRODUCT ICONS FROM DATABASE
@@ -785,10 +784,15 @@ export default function Shop() {
 
                   <div className="shop-product-visual shop-product-media-wrap">
                     {video ? (
-                      <LazyVideo
+                      <video
                         src={video}
-                        poster={image}
+                        poster={image || undefined}
                         className="shop-product-media"
+                        muted
+                        loop
+                        autoPlay
+                        playsInline
+                        preload="metadata"
                         aria-label={productName}
                       />
                     ) : image ? (
@@ -810,6 +814,25 @@ export default function Shop() {
                         />
                       </>
                     )}
+
+                    {/* Subtle Christmas snowfall stays inside each product image. */}
+                    <div className="shop-card-snow" aria-hidden="true">
+                      {Array.from({ length: 22 }, (_, snowIndex) => (
+                        <span
+                          className="shop-card-snowflake"
+                          key={snowIndex}
+                          style={{
+                            "--snow-left": `${(snowIndex * 37 + 7) % 100}%`,
+                            "--snow-delay": `${-((snowIndex * 0.73) % 8)}s`,
+                            "--snow-duration": `${5 + ((snowIndex * 13) % 45) / 10}s`,
+                            "--snow-size": `${7 + ((snowIndex * 11) % 8)}px`,
+                            "--snow-opacity": `${0.42 + ((snowIndex * 17) % 45) / 100}`,
+                          }}
+                        >
+                          ❄
+                        </span>
+                      ))}
+                    </div>
 
                     {discount > 0 && (
                       <span className="shop-image-discount">

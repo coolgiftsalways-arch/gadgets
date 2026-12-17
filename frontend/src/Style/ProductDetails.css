@@ -1,10 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-     --pd-blue: #164e74;
-     --pd-yellow: #eff04c;
-     --pd-cream: #f4edda;
-     --pd-black: #10100e;
+     --pd-blue: #a92336;
+     /* Christmas red */
+     --pd-yellow: #d9ad45;
+     /* warm festive gold */
+     --pd-cream: #fffaf0;
+     /* snow cream */
+     --pd-black: #17231b;
+     /* deep evergreen black */
 }
 
 .pd-page {
@@ -125,7 +129,7 @@
      display: grid;
      place-items: center;
      overflow: hidden;
-     background: linear-gradient(145deg, #1d638e, #103c59 70%);
+     background: linear-gradient(145deg, #2d8058, #164b35 70%);
      color: var(--pd-cream);
 }
 
@@ -166,7 +170,7 @@
      display: grid;
      place-items: center;
      border-radius: 50%;
-     background: radial-gradient(circle at 35% 28%, #4b91b5, #164e74 55%, #0c2e43);
+     background: radial-gradient(circle at 35% 28%, #66a77e, #246344 55%, #103d29);
      border: 1px solid rgba(244, 237, 218, .35);
      box-shadow: 0 35px 90px #0005, inset 0 0 40px #eff04c19;
      transform: rotate(-12deg);
@@ -807,7 +811,7 @@
 
 .pd-delivery-grid article {
      padding: 20px;
-     background: #164e740d;
+     background: rgba(35, 112, 69, .08);
 }
 
 .pd-delivery-grid article>svg {
@@ -1178,7 +1182,7 @@
      min-height: 0;
      aspect-ratio: 4 / 5;
      border-radius: 0;
-     background: #164e74;
+     background: #17633e;
 }
 
 .pd-related .pd-related-visual>span {
@@ -1282,6 +1286,7 @@
           font-size: 16px;
      }
 }
+
 /* Price after the UPI discount, right under the main price */
 .pd-upi-price {
      display: flex;
@@ -1393,10 +1398,81 @@
 }
 
 @keyframes pd-bar-in {
-     from { transform: translateY(100%); }
-     to { transform: none; }
+     from {
+          transform: translateY(100%);
+     }
+
+     to {
+          transform: none;
+     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-     .pd-buy-bar { animation: none; }
+     .pd-buy-bar {
+          animation: none;
+     }
+}
+
+
+/* =========================================================
+   CHRISTMAS PRODUCT DETAIL — UI COLOURS + CARD SNOWFALL
+   Visual-only styling. Existing product functionality stays
+   unchanged. Snow is restricted to the related product cards.
+========================================================= */
+
+/* Keep the festive palette scoped to this product page. */
+.pd-page {
+     --pd-blue: #a92336;
+     --pd-yellow: #d9ad45;
+     --pd-cream: #fffaf0;
+     --pd-black: #17231b;
+}
+
+/* Evergreen artwork surfaces with warm Christmas highlights. */
+.pd-related .pd-related-visual {
+     background: linear-gradient(145deg, #247449, #123f2b);
+}
+
+/* Snowfall layer inside each "You may also like" product image. */
+.pd-related .pd-related-visual {
+     isolation: isolate;
+}
+
+.pd-related .pd-related-visual::after {
+     content: "";
+     position: absolute;
+     inset: -35% 0 0;
+     z-index: 2;
+     pointer-events: none;
+     opacity: .9;
+     background-image:
+          radial-gradient(2px 2px at 18px 24px, rgba(255, 255, 255, .95) 98%, transparent),
+          radial-gradient(1.5px 1.5px at 72px 88px, rgba(255, 255, 255, .85) 98%, transparent),
+          radial-gradient(2.5px 2.5px at 135px 42px, rgba(255, 255, 255, .9) 98%, transparent),
+          radial-gradient(1.5px 1.5px at 190px 118px, rgba(255, 255, 255, .8) 98%, transparent),
+          radial-gradient(2px 2px at 235px 68px, rgba(255, 255, 255, .9) 98%, transparent);
+     background-size: 250px 170px;
+     animation: pd-christmas-snow 8s linear infinite;
+}
+
+.pd-related .pd-related-visual>span,
+.pd-related .pd-related-visual .pd-related-arrow {
+     z-index: 3;
+}
+
+@keyframes pd-christmas-snow {
+     from {
+          transform: translate3d(0, -12%, 0);
+     }
+
+     to {
+          transform: translate3d(-18px, 55%, 0);
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .pd-related .pd-related-visual::after {
+          animation: none;
+          transform: none;
+     }
 }

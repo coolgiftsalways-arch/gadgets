@@ -2007,3 +2007,197 @@
           height: 12px;
      }
 }
+
+
+
+/* =========================================================
+   GADGETÉ CHRISTMAS THEME — UI COLOURS + CARD SNOWFALL
+   Keeps the existing shop layout and product functionality.
+========================================================= */
+
+.shop-page {
+     --shop-blue: #174d38;
+     --shop-yellow: #f2c96d;
+     --shop-cream: #f8f1e6;
+     --shop-black: #17251e;
+     background: #f8f1e6;
+     color: #17251e;
+}
+
+.shop-hero {
+     background:
+          radial-gradient(ellipse at 78% 42%, rgba(184, 34, 48, .11), transparent 38%),
+          radial-gradient(ellipse at 18% 100%, rgba(23, 77, 56, .09), transparent 42%),
+          #f8f1e6;
+     border-bottom-color: rgba(23, 77, 56, .22);
+}
+
+.shop-live-dot {
+     background: #b82132;
+     box-shadow: 0 0 12px rgba(184, 33, 50, .28);
+}
+
+.shop-hero-content h1 span,
+.shop-section-heading h2 span {
+     color: #b82132;
+     -webkit-text-stroke: 0;
+}
+
+.shop-hero-link:hover,
+.shop-bottom-strip a:hover {
+     color: #b82132;
+}
+
+.shop-hero-shape {
+     background: linear-gradient(135deg, #174d38, #236849);
+     border-radius: 48% 52% 42% 58%;
+}
+
+.shop-hero-art-label span:last-child {
+     color: #b82132;
+}
+
+.shop-category {
+     border-color: rgba(23, 77, 56, .28);
+}
+
+.shop-category:hover,
+.shop-category.active {
+     background: #174d38;
+     border-color: #174d38;
+     color: #fff8ec;
+}
+
+.shop-search-toggle:hover {
+     background: #f2c96d;
+}
+
+.shop-product-card {
+     border: 1px solid rgba(23, 77, 56, .2);
+     border-top: 3px solid #b82132;
+     background: #fffaf1;
+     box-shadow: 0 6px 20px rgba(35, 54, 42, .07);
+}
+
+.shop-product-card:nth-child(even) {
+     border-top-color: #174d38;
+}
+
+.shop-product-card:hover {
+     box-shadow: 0 16px 34px rgba(23, 77, 56, .14);
+}
+
+.shop-product-card.shop-product-highlight {
+     background: #fffaf1;
+}
+
+.shop-product-visual.shop-product-media-wrap {
+     background: #eee7dc;
+}
+
+.shop-image-discount {
+     background: #b82132;
+     color: #fff;
+}
+
+.shop-product-original-price span:last-child:not(:first-child) {
+     background: #f2c96d;
+     color: #17251e;
+}
+
+.shop-product-category {
+     color: #8e2630;
+}
+
+.shop-product-title-row h3 {
+     color: #17251e;
+}
+
+.shop-stock-in .shop-stock-dot {
+     background: #218451;
+}
+
+.shop-add-button {
+     border-color: #174d38;
+     color: #174d38;
+}
+
+.shop-add-button:hover:not(:disabled) {
+     background: #174d38;
+     border-color: #174d38;
+     color: #fff;
+}
+
+.shop-buy-button {
+     border-color: #b82132;
+     background: #b82132;
+     color: #fff;
+}
+
+.shop-buy-button:hover:not(:disabled) {
+     border-color: #174d38;
+     background: #174d38;
+}
+
+.shop-product-details {
+     border-color: rgba(23, 77, 56, .2);
+}
+
+.shop-product-stock {
+     color: #23734c;
+}
+
+.shop-bottom-strip {
+     border-top-color: rgba(23, 77, 56, .2);
+}
+
+/* Snow is clipped to the product image area, not the text or buttons. */
+.shop-product-visual.shop-product-media-wrap {
+     position: relative;
+     isolation: isolate;
+}
+
+.shop-card-snow {
+     position: absolute;
+     inset: 0;
+     z-index: 3;
+     overflow: hidden;
+     border-radius: inherit;
+     pointer-events: none;
+}
+
+.shop-card-snowflake {
+     position: absolute;
+     top: -18px;
+     left: var(--snow-left);
+     color: #fff;
+     font-family: Arial, sans-serif;
+     font-size: var(--snow-size);
+     line-height: 1;
+     opacity: var(--snow-opacity);
+     text-shadow: 0 1px 3px rgba(30, 45, 38, .22);
+     animation: shop-card-snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+     will-change: transform;
+}
+
+@keyframes shop-card-snowfall {
+     0% {
+          transform: translate3d(0, -12px, 0) rotate(0deg);
+     }
+
+     50% {
+          transform: translate3d(12px, 52%, 0) rotate(150deg);
+     }
+
+     100% {
+          transform: translate3d(-8px, calc(100% + 28px), 0) rotate(320deg);
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .shop-card-snowflake {
+          animation: none;
+          top: 12%;
+          opacity: .55;
+     }
+}
