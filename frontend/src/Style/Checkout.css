@@ -1269,8 +1269,276 @@
           transition: none !important;
      }
 }
-/* COD advance explainer ("₹49 is not extra") */
-.ge-cod-advance-note small {
+/* PAYMENT CARDS (UPI / COD) */
+
+.ge-pay-card {
+     position: relative;
      display: block;
+     margin-top: 14px;
+     padding: 14px 16px;
+     border: 2px solid rgba(255, 255, 255, .28);
+     border-radius: 14px;
+     background: rgba(255, 255, 255, .04);
+     cursor: pointer;
+     transition: border-color .2s ease, background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.ge-pay-card:hover {
+     border-color: rgba(255, 255, 255, .55);
+}
+
+.ge-pay-card input {
+     position: absolute;
+     width: 1px;
+     height: 1px;
+     opacity: 0;
+}
+
+.ge-pay-card:has(input:focus-visible) {
+     outline: 3px solid var(--ge-yellow);
+     outline-offset: 2px;
+}
+
+.ge-pay-card.selected {
+     border-color: var(--ge-yellow);
+     background: rgba(239, 240, 76, .08);
+}
+
+.ge-pay-card--upi {
+     margin-top: 22px;
+}
+
+.ge-pay-card--upi.selected {
+     background: var(--ge-yellow);
+     color: var(--ge-black);
+     box-shadow: 0 0 0 3px rgba(239, 240, 76, .15), 0 8px 26px rgba(239, 240, 76, .22);
+}
+
+.ge-pay-ribbon {
+     position: absolute;
+     top: -11px;
+     left: 16px;
+     padding: 4px 10px;
+     border-radius: 999px;
+     background: #19a35b;
+     color: #fff;
+     font-size: 10px;
+     font-weight: 800;
+     letter-spacing: 1px;
+}
+
+.ge-pay-card-head {
+     display: flex;
+     align-items: center;
+     gap: 12px;
+}
+
+.ge-pay-card.selected .ge-custom-radio {
+     border-color: var(--ge-yellow);
+     background: var(--ge-yellow);
+}
+
+.ge-pay-card.selected .ge-custom-radio::after {
+     width: 9px;
+     height: 9px;
+     border-radius: 50%;
+     background: var(--ge-blue);
+     content: "";
+}
+
+.ge-pay-card--upi.selected .ge-custom-radio {
+     border-color: var(--ge-blue);
+     background: var(--ge-blue);
+}
+
+.ge-pay-card--upi.selected .ge-custom-radio::after {
+     background: var(--ge-yellow);
+}
+
+.ge-pay-card-icon {
+     width: 38px;
+     height: 38px;
+     flex: none;
+     display: grid;
+     place-items: center;
+     border-radius: 10px;
+     background: rgba(255, 255, 255, .12);
+}
+
+.ge-pay-card--upi.selected .ge-pay-card-icon {
+     background: rgba(16, 16, 14, .08);
+}
+
+.ge-pay-card-title {
+     min-width: 0;
+     flex: 1;
+     display: flex;
+     flex-direction: column;
+     gap: 2px;
+}
+
+.ge-pay-card-title strong {
+     font-size: 15px;
+     line-height: 1.2;
+}
+
+.ge-pay-card-title small {
+     font-size: 12px;
+     opacity: .8;
+}
+
+.ge-pay-card-price {
+     flex: none;
+     display: flex;
+     flex-direction: column;
+     align-items: flex-end;
+     line-height: 1.1;
+}
+
+.ge-pay-card-price strong {
+     font-size: 20px;
+     font-weight: 800;
+}
+
+.ge-pay-card-price s {
+     margin-top: 2px;
+     font-size: 12px;
+     opacity: .6;
+}
+
+.ge-pay-perks-row {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 6px;
+     margin-top: 12px;
+     padding-left: 33px;
+}
+
+.ge-pay-chip {
+     display: inline-flex;
+     align-items: center;
+     gap: 4px;
+     padding: 4px 9px;
+     border-radius: 999px;
+     background: rgba(255, 255, 255, .14);
+     font-size: 11.5px;
+     font-weight: 600;
+     line-height: 1.3;
+}
+
+.ge-pay-card--upi.selected .ge-pay-chip {
+     background: rgba(16, 16, 14, .08);
+}
+
+.ge-pay-chip--save,
+.ge-pay-card--upi.selected .ge-pay-chip--save {
+     background: #19a35b;
+     color: #fff;
+}
+
+.ge-pay-chip--muted {
+     opacity: .85;
+}
+
+/* COD: "₹49 now + ₹850 at delivery = ₹899" */
+
+.ge-cod-split-card {
+     display: block;
+     margin-top: 12px;
+     padding: 12px;
+     border-radius: 11px;
+     background: var(--ge-cream);
+     color: var(--ge-black);
+}
+
+.ge-cod-split-steps {
+     display: grid;
+     grid-template-columns: 1fr auto 1fr auto 1fr;
+     align-items: stretch;
+     gap: 6px;
+     text-align: center;
+}
+
+.ge-cod-split-steps>span {
+     display: flex;
+     flex-direction: column;
+     justify-content: center;
+     gap: 2px;
+     padding: 8px 4px;
+     border-radius: 8px;
+     background: #fff;
+}
+
+.ge-cod-split-steps>span:first-child {
+     outline: 2px solid var(--ge-yellow);
+     background: #fffde0;
+}
+
+.ge-cod-split-steps small {
+     font-size: 10.5px;
+     line-height: 1.2;
+     opacity: .7;
+}
+
+.ge-cod-split-steps strong {
+     font-size: 16px;
+     font-weight: 800;
+}
+
+.ge-cod-split-steps em {
+     align-self: center;
+     font-style: normal;
+     font-weight: 800;
+     opacity: .5;
+}
+
+.ge-cod-split-note {
+     display: flex;
+     align-items: flex-start;
+     gap: 6px;
+     margin-top: 10px;
+     font-size: 12px;
+     font-weight: 600;
+     line-height: 1.4;
+}
+
+.ge-cod-split-note svg {
+     flex: none;
+     margin-top: 2px;
+     color: #19a35b;
+}
+
+.ge-cod-split-note--hi {
      margin-top: 4px;
+     padding-left: 20px;
+     font-weight: 500;
+     opacity: .8;
+}
+
+@media (max-width: 420px) {
+     .ge-pay-card {
+          padding: 12px;
+     }
+
+     .ge-pay-card-head {
+          gap: 9px;
+     }
+
+     .ge-pay-card-icon {
+          display: none;
+     }
+
+     .ge-pay-perks-row {
+          padding-left: 0;
+     }
+
+     .ge-cod-split-steps strong {
+          font-size: 14px;
+     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .ge-pay-card {
+          transition: none;
+     }
 }

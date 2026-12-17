@@ -11,6 +11,10 @@ import {
   RefreshCw,
   Download,
   Gift,
+  Zap,
+  Ticket,
+  Truck,
+  CheckCircle2,
 } from "lucide-react";
 import {
   api,
@@ -545,7 +549,7 @@ const Checkout = () => {
 
             {quote?.options?.upi?.enabled && (
               <label
-                className={`ge-payment-option ge-payment-option--upi ${paymentMethod === "upi" ? "selected" : ""}`}
+                className={`ge-pay-card ge-pay-card--upi ${paymentMethod === "upi" ? "selected" : ""}`}
               >
                 <input
                   type="radio"
@@ -557,86 +561,64 @@ const Checkout = () => {
                       setCelebration((n) => n + 1);
                   }}
                 />
-                <span className="ge-custom-radio" />
-                <Smartphone size={30} />
-                <span className="ge-payment-option-text">
-                  <strong>
-                    Pay Online (UPI){" "}
-                    {quote.options.upi.discountPercent > 0 &&
-                      `— SAVE ${quote.options.upi.discountPercent}%`}
-                  </strong>
-                  <small>
-                    {formatPrice(quote.options.upi.total)} · GPay, PhonePe,
-                    Paytm, cards ·{" "}
-                    {quote.campaign?.fastDelivery
-                      ? `⚡ Delivered in ${daysLabel(quote.campaign.fastDelivery)}`
-                      : "Faster delivery"}
-                  </small>
-                </span>
-              </label>
-            )}
-
-            {quote?.options?.upi?.enabled &&
-              quote?.campaign &&
-              (quote.campaign.gift ||
-                quote.campaign.voucher ||
-                quote.campaign.fastDelivery) && (
-                <div
-                  className={`ge-upi-offer ge-upi-offer--featured ${paymentMethod === "upi" ? "selected" : ""}`}
-                >
-                  <Gift size={18} />
-                  <span>
-                    <strong>
-                      {paymentMethod === "upi"
-                        ? "Included with your UPI order:"
-                        : "Pay by UPI and also get:"}
-                    </strong>
-                    {quote.campaign.fastDelivery && (
-                      <small>
-                        ⚡ Express delivery in{" "}
-                        {daysLabel(quote.campaign.fastDelivery)}
-                        {quote.options.cod?.enabled &&
-                          ` (COD takes ${daysLabel(quote.options.cod.delivery)})`}
-                      </small>
-                    )}
-                    {quote.campaign.gift && (
-                      <small>🎁 A FREE surprise gift in your parcel</small>
-                    )}
-                    {quote.campaign.voucher && (
-                      <small>
-                        🎟️ A {formatPrice(quote.campaign.voucher.amount)}{" "}
-                        voucher for your next order (sent with your order
-                        confirmation)
-                      </small>
+                {quote.options.upi.discountPercent > 0 && (
+                  <span className="ge-pay-ribbon">
+                    BEST PRICE · {quote.options.upi.discountPercent}% OFF
+                  </span>
+                )}
+                <span className="ge-pay-card-head">
+                  <span className="ge-custom-radio" />
+                  <span className="ge-pay-card-icon">
+                    <Smartphone size={20} />
+                  </span>
+                  <span className="ge-pay-card-title">
+                    <strong>Pay Online (UPI)</strong>
+                    <small>GPay · PhonePe · Paytm · Cards</small>
+                  </span>
+                  <span className="ge-pay-card-price">
+                    <strong>{formatPrice(quote.options.upi.total)}</strong>
+                    {quote.options.upi.discount > 0 && (
+                      <s>{formatPrice(quote.options.upi.subtotal)}</s>
                     )}
                   </span>
-                </div>
-              )}
+                </span>
 
-            {paymentMethod === "upi" && upiSaving > 0 && (
-              <div
-                className="ge-upi-congrats ge-upi-congrats--featured"
-                role="status"
-              >
-                <span className="ge-upi-congrats-icon" aria-hidden="true">
-                  🎉
-                </span>
-                <span>
-                  <strong>
-                    Congrats! You&apos;ve saved{" "}
-                    {quote.options.upi.discountPercent}% on this order
-                  </strong>
-                  <small>
-                    That&apos;s {formatPrice(upiSaving)} off — just for paying
-                    by UPI 🎉
-                  </small>
-                </span>
-              </div>
+                {(quote.options.upi.discount > 0 ||
+                  quote.campaign?.fastDelivery ||
+                  quote.campaign?.gift ||
+                  quote.campaign?.voucher) && (
+                  <span className="ge-pay-perks-row">
+                    {quote.options.upi.discount > 0 && (
+                      <span className="ge-pay-chip ge-pay-chip--save">
+                        Save {formatPrice(quote.options.upi.discount)}
+                      </span>
+                    )}
+                    {quote.campaign?.fastDelivery && (
+                      <span className="ge-pay-chip">
+                        <Zap size={13} /> Delivered in{" "}
+                        {daysLabel(quote.campaign.fastDelivery)}
+                      </span>
+                    )}
+                    {quote.campaign?.gift && (
+                      <span className="ge-pay-chip">
+                        <Gift size={13} /> Free surprise gift
+                      </span>
+                    )}
+                    {quote.campaign?.voucher && (
+                      <span className="ge-pay-chip">
+                        <Ticket size={13} />{" "}
+                        {formatPrice(quote.campaign.voucher.amount)} off next
+                        order
+                      </span>
+                    )}
+                  </span>
+                )}
+              </label>
             )}
 
             {quote?.options?.cod?.enabled && (
               <label
-                className={`ge-payment-option ge-payment-option--cod ${paymentMethod === "cod" ? "selected" : ""}`}
+                className={`ge-pay-card ge-pay-card--cod ${paymentMethod === "cod" ? "selected" : ""}`}
               >
                 <input
                   type="radio"
@@ -644,49 +626,65 @@ const Checkout = () => {
                   checked={paymentMethod === "cod"}
                   onChange={() => setPaymentMethod("cod")}
                 />
-                <span className="ge-custom-radio" />
-                <Banknote size={30} />
-                <span className="ge-payment-option-text">
-                  <strong>
-                    Cash on Delivery (COD)
-                    {quote.options.cod.discountPercent > 0 &&
-                      ` — SAVE ${quote.options.cod.discountPercent}%`}
-                  </strong>
-                  <small>
-                    {quote.options.cod.advance > 0
-                      ? `${formatPrice(quote.options.cod.total)} total · Only ${formatPrice(quote.options.cod.advance)} now to book (not extra) · ${formatPrice(quote.options.cod.payOnDelivery)} in cash at delivery`
-                      : `${formatPrice(quote.options.cod.total)} · Pay in cash when your order is delivered`}
-                    {quote.campaign?.fastDelivery &&
-                      ` · Delivery in ${daysLabel(quote.options.cod.delivery)}`}
-                  </small>
+                <span className="ge-pay-card-head">
+                  <span className="ge-custom-radio" />
+                  <span className="ge-pay-card-icon">
+                    <Banknote size={20} />
+                  </span>
+                  <span className="ge-pay-card-title">
+                    <strong>Cash on Delivery</strong>
+                    <small>
+                      {quote.options.cod.advance > 0
+                        ? `${formatPrice(quote.options.cod.advance)} now · rest in cash`
+                        : "Pay in cash at your door"}
+                      {quote.options.cod.discountPercent > 0 &&
+                        ` · ${quote.options.cod.discountPercent}% off`}
+                    </small>
+                  </span>
+                  <span className="ge-pay-card-price">
+                    <strong>{formatPrice(quote.options.cod.total)}</strong>
+                  </span>
                 </span>
-              </label>
-            )}
+                <span className="ge-pay-perks-row">
+                  <span className="ge-pay-chip ge-pay-chip--muted">
+                    <Truck size={13} /> Delivered in{" "}
+                    {daysLabel(quote.options.cod.delivery)}
+                  </span>
+                </span>
 
-            {paymentMethod === "cod" && option?.advance > 0 && (
-              <div className="ge-upi-offer ge-cod-advance-note selected">
-                <Banknote size={18} />
-                <span>
-                  <strong>
-                    Why {formatPrice(option.advance)} now? It&apos;s NOT an extra
-                    charge.
-                  </strong>
-                  <small>
-                    ✅ {formatPrice(option.advance)} is taken off your total — you
-                    pay only {formatPrice(option.payOnDelivery)} when the parcel
-                    arrives (total stays {formatPrice(option.total)}).
-                  </small>
-                  <small>
-                    🔒 It just confirms your order so we can ship it — pay in
-                    seconds with GPay, PhonePe or Paytm.
-                  </small>
-                  <small>
-                    🇮🇳 {formatPrice(option.advance)} अलग से नहीं है — यह आपके कुल
-                    बिल में से कटता है। डिलीवरी पर सिर्फ{" "}
-                    {formatPrice(option.payOnDelivery)} दें।
-                  </small>
-                </span>
-              </div>
+                {paymentMethod === "cod" && quote.options.cod.advance > 0 && (
+                  <span className="ge-cod-split-card">
+                    <span className="ge-cod-split-steps">
+                      <span>
+                        <small>Pay now (online)</small>
+                        <strong>{formatPrice(quote.options.cod.advance)}</strong>
+                      </span>
+                      <em>+</em>
+                      <span>
+                        <small>Pay at delivery (cash)</small>
+                        <strong>
+                          {formatPrice(quote.options.cod.payOnDelivery)}
+                        </strong>
+                      </span>
+                      <em>=</em>
+                      <span>
+                        <small>Total</small>
+                        <strong>{formatPrice(quote.options.cod.total)}</strong>
+                      </span>
+                    </span>
+                    <span className="ge-cod-split-note">
+                      <CheckCircle2 size={14} />
+                      {formatPrice(quote.options.cod.advance)} is part of your
+                      total, not extra — it just confirms your order.
+                    </span>
+                    <span className="ge-cod-split-note ge-cod-split-note--hi">
+                      {formatPrice(quote.options.cod.advance)} अलग से नहीं है —
+                      डिलीवरी पर सिर्फ{" "}
+                      {formatPrice(quote.options.cod.payOnDelivery)} दें।
+                    </span>
+                  </span>
+                )}
+              </label>
             )}
 
             {error && (
@@ -714,7 +712,7 @@ const Checkout = () => {
                 ? "PLEASE WAIT..."
                 : paymentMethod === "cod"
                   ? option?.advance > 0
-                    ? `CONFIRM WITH ${formatPrice(option.advance)} · REST ${formatPrice(option.payOnDelivery)} AT DELIVERY`
+                    ? `CONFIRM ORDER · PAY ${formatPrice(option.advance)}`
                     : `PLACE ORDER · ${formatPrice(option?.total)}`
                   : `PAY ${formatPrice(option?.total)}`}
               <ArrowRight size={21} />
