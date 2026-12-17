@@ -162,6 +162,16 @@ export const env = {
     webhookToken: str("SHIPROCKET_WEBHOOK_TOKEN"),
   },
 
+  // Meta Conversions API — reports each real order to Meta from the server.
+  // Events Manager → your pixel → Settings → Conversions API → Generate access token.
+  meta: {
+    pixelId: str("META_PIXEL_ID").replace(/\D/g, ""),
+    capiToken: process.env.META_CAPI_TOKEN ? String(process.env.META_CAPI_TOKEN).trim() : "",
+    testEventCode: str("META_TEST_EVENT_CODE"), // only while testing (Events Manager → Test events)
+    apiVersion: str("META_API_VERSION", "v21.0"),
+    graphUrl: stripSlash(str("META_GRAPH_URL", "https://graph.facebook.com")),
+  },
+
   // Photo + video storage (cloudinary.com → Settings → API Keys)
   cloudinary: {
     cloudName: str("CLOUDINARY_CLOUD_NAME"),
@@ -215,6 +225,10 @@ export function checkEnv() {
 
   if (env.isProd && env.clientUrls.some((url) => url.includes("localhost"))) {
     warnings.push("CLIENT_URL still points to localhost — set it to your live website address.");
+  }
+
+  if (Boolean(env.meta.pixelId) !== Boolean(env.meta.capiToken)) {
+    warnings.push("Meta Conversions API needs both META_PIXEL_ID and META_CAPI_TOKEN — server-side Purchase tracking is off.");
   }
 
   if (!env.razorpay.keyId && !env.store.codEnabled) {

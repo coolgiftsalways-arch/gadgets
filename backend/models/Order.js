@@ -237,6 +237,18 @@ const orderSchema = new mongoose.Schema(
     links: { site: String, api: String },
     // Sent by the browser so a double-click or retry never creates two orders.
     checkoutKey: { type: String, index: { unique: true, sparse: true } },
+
+    // For the Meta Conversions API (matching the order to the ad click). Never shown to customers.
+    tracking: {
+      ip: String,
+      userAgent: String,
+      fbp: String, // Meta browser id cookie (_fbp)
+      fbc: String, // Meta click id cookie (_fbc)
+      pageUrl: String,
+      capiClaimedAt: Date,
+      capiSentAt: Date, // Purchase sent to Meta
+      capiError: String,
+    },
   },
   { timestamps: true },
 );

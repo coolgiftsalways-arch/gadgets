@@ -174,6 +174,7 @@ const Checkout = () => {
           paymentMethod,
           couponCode: couponApplies ? coupon.code : undefined,
           checkoutKey: checkoutKey.current,
+          tracking: metaTracking(),
           customer: {
             firstName: form.firstName,
             lastName: form.lastName,
@@ -736,6 +737,22 @@ const Checkout = () => {
     </main>
   );
 };
+
+// Meta's browser cookies (set by the pixel), so the server can match the order
+// to the ad click when it reports the Purchase (Conversions API).
+function metaTracking() {
+  const cookie = (name) =>
+    typeof document === "undefined"
+      ? ""
+      : decodeURIComponent(
+          (document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`)) || [])[1] || "",
+        );
+  return {
+    fbp: cookie("_fbp"),
+    fbc: cookie("_fbc"),
+    pageUrl: typeof window !== "undefined" ? window.location.href.split("#")[0] : "",
+  };
+}
 
 // Phones and tablets: a QR code can't be scanned with the same phone, so the
 // shopper goes straight to Razorpay's page (UPI apps, cards, netbanking) instead.
