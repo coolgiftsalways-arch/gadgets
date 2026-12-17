@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 
 import "../Style/About.css";
+import LazyVideo from "../components/LazyVideo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -253,7 +254,7 @@ export default function About() {
             <div className="about-hero-orbit" />
             <div className="about-product-visual">
               <img
-                src="/images/about-product.png"
+                src="/Images/about-product.webp"
                 alt="Featured GADGETÉ product"
                 onError={(event) => {
                   event.currentTarget.style.display = "none";
@@ -351,13 +352,8 @@ export default function About() {
                   aria-label={`Play ${reel.title}`}
                 >
                   <div className="about-reel-image">
-                    <video
+                    <LazyVideo
                       src={reel.video}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      preload="auto"
                       className="about-reel-preview"
                       onError={(event) => {
                         event.currentTarget.parentElement.classList.add(

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
@@ -26,6 +26,7 @@ import { loadStoreConfig } from "../storeConfig";
 import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
+import LazyVideo from "../components/LazyVideo";
 
 const CART_KEY = "gadgete_cart";
 
@@ -147,7 +148,14 @@ export default function ProductDetails() {
 
   usePageMeta(
     product ? `${product.name} – Buy Online` : "",
-    product?.shortDescription || product?.label || "",
+    (() => {
+      const own = product?.shortDescription || product?.label || "";
+      if (own.length >= 60 || !product?.longDescription) return own;
+      const text = String(product.longDescription).replace(/\s+/g, " ").trim();
+      return text.length > 155
+        ? `${text.slice(0, 155).replace(/\s+\S*$/, "")}…`
+        : text;
+    })(),
   );
 
   const [quantity, setQuantity] = useState(1);
@@ -214,6 +222,27 @@ export default function ProductDetails() {
     setSize("");
     setSizeError(false);
   }, [id]);
+
+  // Phones: once the main ADD TO BAG / BUY NOW buttons scroll off screen, a
+  // bar with the price and BUY NOW stays at the bottom of the screen.
+  const actionsRef = useRef(null);
+  const [actionsVisible, setActionsVisible] = useState(true);
+  useEffect(() => {
+    const element = actionsRef.current;
+    if (!element || !("IntersectionObserver" in window)) return undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => setActionsVisible(entry.isIntersecting),
+      { rootMargin: "0px 0px -40px 0px" },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [product?.id]);
+  const showBuyBar =
+    Boolean(product) && product.inStock !== false && !actionsVisible;
+  useEffect(() => {
+    document.body.classList.toggle("has-buy-bar", showBuyBar);
+    return () => document.body.classList.remove("has-buy-bar");
+  }, [showBuyBar]);
 
   if (!product && loading) {
     return (
@@ -328,6 +357,16 @@ export default function ProductDetails() {
   const buyNow = () => {
     if (addToCart()) navigate("/checkout");
   };
+
+  // Price after the UPI discount (same rounding as the checkout).
+  const basePrice = Number(product?.numericPrice) || 0;
+  const upiPercent = store?.payment?.upi?.enabled
+    ? Number(store.payment.upi.discountPercent) || 0
+    : 0;
+  const upiPrice =
+    upiPercent > 0 && basePrice > 0
+      ? basePrice - Math.round((basePrice * upiPercent) / 100)
+      : 0;
 
   return (
     <main className="pd-page">
@@ -476,6 +515,17 @@ export default function ProductDetails() {
               <del>{product.oldPrice}</del>
               <span className="pd-discount">{product.discount}</span>
             </div>
+            {upiPrice > 0 && (
+              <p className="pd-upi-price">
+                <Smartphone size={15} />
+                <span>
+                  <strong>{rupees(upiPrice)}</strong> with UPI — you save{" "}
+                  {rupees(basePrice - upiPrice)}
+                  {store?.campaign?.fastDelivery &&
+                    ` · delivery in ${daysLabel(store.campaign.fastDelivery)}`}
+                </span>
+              </p>
+            )}
             <p className="pd-description">{product.longDescription}</p>
 
             <div className="pd-option-block">
@@ -581,7 +631,10 @@ export default function ProductDetails() {
               </p>
             )}
 
-            <div className={`pd-actions ${soldOut ? "is-sold-out" : ""}`}>
+            <div
+              ref={actionsRef}
+              className={`pd-actions ${soldOut ? "is-sold-out" : ""}`}
+            >
               <button
                 className="pd-add-button"
                 type="button"
@@ -827,14 +880,9 @@ export default function ProductDetails() {
                       G / {String(index + 1).padStart(2, "0")}
                     </span>
                     {item.video ? (
-                      <video
+                      <LazyVideo
                         src={item.video}
-                        poster={item.image || undefined}
-                        muted
-                        loop
-                        autoPlay
-                        playsInline
-                        preload="metadata"
+                        poster={item.image}
                         className="pd-related-media"
                       />
                     ) : item.image ? (
@@ -871,6 +919,39 @@ export default function ProductDetails() {
             })}
           </div>
         </section>
+
+        {showBuyBar && (
+          <div className="pd-buy-bar" role="region" aria-label="Buy this product">
+            <div className="pd-buy-bar-price">
+              {upiPrice > 0 ? (
+                <>
+                  <strong>{rupees(upiPrice)}</strong>
+                  <span>
+                    with UPI · <del>{rupees(basePrice)}</del>
+                  </span>
+                </>
+              ) : (
+                <>
+                  <strong>{product.price}</strong>
+                  {store?.payment?.cod?.enabled && (
+                    <span>Cash on Delivery available</span>
+                  )}
+                </>
+              )}
+            </div>
+            <button
+              type="button"
+              className="pd-buy-bar-bag"
+              aria-label={added ? "Added to bag" : "Add to bag"}
+              onClick={addToCart}
+            >
+              {added ? <Check size={20} /> : <ShoppingBag size={20} />}
+            </button>
+            <button type="button" className="pd-buy-bar-buy" onClick={buyNow}>
+              {needsSize && !size ? "SELECT SIZE" : "BUY NOW"}
+            </button>
+          </div>
+        )}
 
         <div className="pd-back-row">
           <Link to="/shop">

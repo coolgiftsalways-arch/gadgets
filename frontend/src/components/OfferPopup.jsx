@@ -1,23 +1,70 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { loadStoreConfig } from "../storeConfig";
+import { daysLabel } from "../shopApi";
 import "../Style/OfferPopup.css";
+
+// Shown at most once per visit, and not again for a day after it was closed,
+// so shoppers (almost all on phones) are not blocked every time they come back
+// to the home page.
+const SEEN_KEY = "ge_offer_popup_seen";
+const CLOSED_KEY = "ge_offer_popup_closed_at";
+const QUIET_MS = 24 * 60 * 60 * 1000;
+const DELAY_MS = 4000;
+
+function alreadyShown() {
+  try {
+    if (sessionStorage.getItem(SEEN_KEY)) return true;
+    const closedAt = Number(localStorage.getItem(CLOSED_KEY)) || 0;
+    return Date.now() - closedAt < QUIET_MS;
+  } catch {
+    return false;
+  }
+}
+
+function rememberShown() {
+  try {
+    sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    /* private mode */
+  }
+}
 
 export default function OfferPopup() {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
+  const [store, setStore] = useState(null);
 
   useEffect(() => {
-    if (location.pathname !== "/") {
+    let alive = true;
+    loadStoreConfig().then((config) => alive && setStore(config));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (location.pathname !== "/" || alreadyShown()) {
       setIsOpen(false);
       return;
     }
 
     const timer = setTimeout(() => {
+      rememberShown();
       setIsOpen(true);
-    }, 800);
+    }, DELAY_MS);
 
     return () => clearTimeout(timer);
   }, [location.pathname]);
+
+  const close = () => {
+    setIsOpen(false);
+    try {
+      localStorage.setItem(CLOSED_KEY, String(Date.now()));
+    } catch {
+      /* private mode */
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -27,7 +74,7 @@ export default function OfferPopup() {
 
     const handleEscape = (event) => {
       if (event.key === "Escape") {
-        setIsOpen(false);
+        close();
       }
     };
 
@@ -41,10 +88,16 @@ export default function OfferPopup() {
 
   if (!isOpen) return null;
 
+  const upi = store?.payment?.upi;
+  const upiPercent = upi?.enabled ? Number(upi.discountPercent) || 0 : 0;
+  const fastDelivery = store?.campaign?.fastDelivery
+    ? daysLabel(store.campaign.fastDelivery)
+    : "";
+
   const snowflakes = Array.from({ length: 35 });
 
   return (
-    <div className="ge-offer-overlay" onClick={() => setIsOpen(false)}>
+    <div className="ge-offer-overlay" onClick={close}>
       <section
         className="ge-offer-popup"
         role="dialog"
@@ -85,7 +138,8 @@ export default function OfferPopup() {
 
           <button
             className="ge-offer-close"
-            onClick={() => setIsOpen(false)}
+            type="button"
+            onClick={close}
             aria-label="Close offer"
           >
             ×
@@ -109,16 +163,15 @@ export default function OfferPopup() {
             </h1>
 
             <p className="ge-offer-description">
-              Good things come in unexpected packages. This Christmas, make room
-              for something extraordinary.
+              {upiPercent > 0
+                ? `Pay by UPI and get an extra ${upiPercent}% off${
+                    fastDelivery ? ` with delivery in ${fastDelivery}` : ""
+                  }. Cash on Delivery also available.`
+                : "Good things come in unexpected packages. This Christmas, make room for something extraordinary."}
             </p>
 
-            <Link
-              to="/"
-              className="ge-offer-cta"
-              onClick={() => setIsOpen(false)}
-            >
-              DISCOVER THE COLLECTION
+            <Link to="/shop" className="ge-offer-cta" onClick={close}>
+              SHOP THE SALE
               <span>↗</span>
             </Link>
 
@@ -136,21 +189,24 @@ export default function OfferPopup() {
             <div className="ge-offer-orbit orbit-two" />
             <div className="ge-offer-orbit orbit-three" />
 
-            {/* Discount */}
-            <div className="ge-offer-discount">
-              <span className="ge-offer-up-to">UP TO</span>
+            {/* Discount — the live UPI discount from Admin → Settings */}
+            {upiPercent > 0 && (
+              <div className="ge-offer-discount">
+                <span className="ge-offer-up-to">EXTRA</span>
 
-              <div className="ge-offer-number">
-                30<span>%</span>
+                <div className="ge-offer-number">
+                  {upiPercent}
+                  <span>%</span>
+                </div>
+
+                <div className="ge-offer-off">OFF ON UPI</div>
               </div>
-
-              <div className="ge-offer-off">OFF</div>
-            </div>
+            )}
 
             {/* Christmas gift PNG */}
             <div className="ge-offer-gift-image">
               <img
-                src="/christmas-gift.png"
+                src="/christmas-gift.webp"
                 alt="Christmas gift decorated with a red ribbon, snowy pine branches and ornaments"
               />
             </div>

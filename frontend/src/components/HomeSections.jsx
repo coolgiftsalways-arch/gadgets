@@ -27,6 +27,7 @@ import { products as trendingProducts } from "../data/products";
 import "../Style/HomeSections.css";
 import { showToast } from "./Toast";
 import { loadStoreConfig } from "../storeConfig";
+import LazyVideo from "./LazyVideo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -338,14 +339,9 @@ export default function HomeSections() {
                   }
                 >
                   {product.video ? (
-                    <video
+                    <LazyVideo
                       src={product.video}
-                      poster={product.image || undefined}
-                      muted
-                      loop
-                      autoPlay
-                      playsInline
-                      preload="metadata"
+                      poster={product.image}
                       style={mediaStyle}
                     />
                   ) : product.image ? (

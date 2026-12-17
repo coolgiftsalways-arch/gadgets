@@ -9,6 +9,7 @@ import { ArrowUpRight, Headphones, Watch, Plus, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import "../Style/Hero.css";
+import LazyVideo from "./LazyVideo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -79,16 +80,7 @@ function CardMedia({ product }) {
     borderRadius: "inherit",
   };
   return product.video ? (
-    <video
-      src={product.video}
-      poster={product.image || undefined}
-      muted
-      loop
-      autoPlay
-      playsInline
-      preload="metadata"
-      style={style}
-    />
+    <LazyVideo src={product.video} poster={product.image} style={style} />
   ) : (
     <img
       src={product.image}
@@ -805,9 +797,9 @@ const Hero = () => {
       <section className="gadgete-hero">
         <div className="hero-grain" />
 
-        {/* Christmas tree decoration — image: public/Offer/Tree.png */}
+        {/* Christmas tree decoration — image: public/Offer/Tree.webp */}
         <div className="hero-christmas-decor" aria-hidden="true">
-          <img className="christmas-tree-decor" src="/Offer/Tree.png" alt="" />
+          <img className="christmas-tree-decor" src="/Offer/Tree.webp" alt="" />
         </div>
 
         {/* SVG snowfall overlay — no extra image files required */}
@@ -925,14 +917,14 @@ const Hero = () => {
 
       <div className="travelling-product-stage" ref={stageRef}>
         <img
-          src="/Images/bitcoin-coin.png"
+          src="/Images/bitcoin-coin.webp"
           className="travelling-coin"
           alt="Gold Bitcoin coin"
           draggable="false"
         />
 
         <img
-          src="/Images/hero-glass.png"
+          src="/Images/hero-glass.webp"
           className="travelling-glass"
           alt="Transparent sculpted glass"
           draggable="false"
@@ -1006,14 +998,14 @@ const Hero = () => {
                       <>
                         <img
                           className="card-glass-image"
-                          src="/Images/hero-glass.png"
+                          src="/Images/hero-glass.webp"
                           alt="Crypto glass product"
                           draggable="false"
                         />
 
                         <img
                           className="card-coin-image"
-                          src="/Images/bitcoin-coin.png"
+                          src="/Images/bitcoin-coin.webp"
                           alt="Gold Bitcoin coin"
                           draggable="false"
                         />

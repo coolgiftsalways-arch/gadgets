@@ -3,6 +3,7 @@
 // description and preview image before sending index.html.
 import Product from "../models/Product.js";
 import { ratingSummaries } from "../controllers/reviewController.js";
+import { env } from "../config/env.js";
 
 const SITE_NAME = "GADGETÉ by Cool Gadgets Hub";
 const DEFAULT_TITLE = `${SITE_NAME} – Cool Gadgets & Gifts Online in India`;
@@ -47,14 +48,40 @@ export const siteOrigin = (req) => `${req.protocol}://${req.host}`;
 
 const absolute = (origin, url) => (!url ? "" : /^https?:\/\//i.test(url) ? url : `${origin}${url.startsWith("/") ? "" : "/"}${url}`);
 
+const clip = (text, max) => {
+  const clean = String(text || "").replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  return `${clean.slice(0, max).replace(/\s+\S*$/, "").replace(/[\s,;:—–-]+$/, "")}…`;
+};
+
+// Google and WhatsApp/Facebook previews: what it is, the price and how to pay.
+// A one-line tagline like "RIDE WITH WINGS" says nothing to a shopper.
+function productDescription(product) {
+  const own = product.shortDescription || product.label || "";
+  const about =
+    own.length >= 60
+      ? own
+      : String(product.description || "").trim() || (own ? `${product.name} – ${own}` : product.name);
+  const { upiDiscountPercent, codEnabled } = env.store;
+  const pay = [
+    `₹${Number(product.price).toLocaleString("en-IN")}`,
+    upiDiscountPercent > 0 && `extra ${upiDiscountPercent}% off with UPI`,
+    codEnabled && "Cash on Delivery",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+  const tail = ` ${pay}.`;
+  const body = clip(about || product.name, Math.max(60, 158 - tail.length));
+  return `${body.replace(/[.!…]*$/, (end) => end || ".")}${tail}`.trim();
+}
+
 async function productMeta(slug, origin) {
   const product = await Product.findOne({ slug, status: "active" });
   if (!product) return null;
 
   const url = `${origin}/product/${product.slug}`;
   const image = absolute(origin, product.images?.[0]);
-  const description =
-    product.shortDescription || product.label || String(product.description || "").slice(0, 160) || DEFAULT_DESCRIPTION;
+  const description = productDescription(product);
   const rating = (await ratingSummaries([product._id])).get(String(product._id));
 
   const schema = {

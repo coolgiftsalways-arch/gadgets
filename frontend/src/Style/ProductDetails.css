@@ -1282,3 +1282,121 @@
           font-size: 16px;
      }
 }
+/* Price after the UPI discount, right under the main price */
+.pd-upi-price {
+     display: flex;
+     align-items: flex-start;
+     gap: 8px;
+     margin: -4px 0 16px;
+     padding: 10px 12px;
+     border: 1px dashed #1d7a3a;
+     border-radius: 10px;
+     background: rgba(29, 122, 58, .08);
+     color: #14532d;
+     font-size: 13px;
+     line-height: 1.4;
+}
+
+.pd-upi-price svg {
+     flex: none;
+     margin-top: 2px;
+}
+
+.pd-upi-price strong {
+     font-size: 16px;
+}
+
+/* Phones: price + BUY NOW stuck to the bottom of the screen */
+.pd-buy-bar {
+     display: none;
+}
+
+@media (max-width: 760px) {
+     .pd-buy-bar {
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 950;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+          background: var(--pd-cream);
+          border-top: 1px solid rgba(16, 16, 14, .14);
+          box-shadow: 0 -8px 24px rgba(0, 0, 0, .12);
+          animation: pd-bar-in .25s ease-out both;
+     }
+
+     .pd-buy-bar-price {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          line-height: 1.15;
+     }
+
+     .pd-buy-bar-price strong {
+          font-size: 20px;
+          color: var(--pd-black);
+     }
+
+     .pd-buy-bar-price span {
+          font-size: 11px;
+          color: #1d7a3a;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+     }
+
+     .pd-buy-bar-price del {
+          color: #6b6b63;
+          font-weight: 400;
+     }
+
+     .pd-buy-bar button {
+          min-height: 48px;
+          border-radius: 10px;
+          font: 700 13px "Space Grotesk", sans-serif;
+          letter-spacing: .06em;
+          cursor: pointer;
+     }
+
+     .pd-buy-bar-bag {
+          width: 48px;
+          flex: none;
+          display: grid;
+          place-items: center;
+          background: var(--pd-yellow);
+          color: var(--pd-black);
+          border: 1px solid var(--pd-black);
+     }
+
+     .pd-buy-bar-buy {
+          flex: none;
+          padding: 0 22px;
+          background: var(--pd-blue);
+          color: var(--pd-cream);
+          border: 1px solid var(--pd-blue);
+     }
+
+     /* Room for the bar so it never hides the page footer */
+     body.has-buy-bar {
+          padding-bottom: calc(70px + env(safe-area-inset-bottom));
+     }
+
+     /* Lift the WhatsApp button above the bar */
+     body.has-buy-bar .wa-float {
+          bottom: calc(82px + env(safe-area-inset-bottom));
+     }
+}
+
+@keyframes pd-bar-in {
+     from { transform: translateY(100%); }
+     to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+     .pd-buy-bar { animation: none; }
+}

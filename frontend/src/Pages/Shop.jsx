@@ -39,6 +39,7 @@ import "../Style/Shop.css";
 // "Only N left" shows at this stock level or below.
 const LOW_STOCK = 5;
 import { showToast } from "../components/Toast";
+import LazyVideo from "../components/LazyVideo";
 
 // ==========================================
 // PRODUCT ICONS FROM DATABASE
@@ -784,15 +785,10 @@ export default function Shop() {
 
                   <div className="shop-product-visual shop-product-media-wrap">
                     {video ? (
-                      <video
+                      <LazyVideo
                         src={video}
-                        poster={image || undefined}
+                        poster={image}
                         className="shop-product-media"
-                        muted
-                        loop
-                        autoPlay
-                        playsInline
-                        preload="metadata"
                         aria-label={productName}
                       />
                     ) : image ? (

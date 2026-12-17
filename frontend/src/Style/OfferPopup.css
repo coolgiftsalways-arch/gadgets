@@ -1027,3 +1027,9 @@
           transition: none !important;
      }
 }
+/* Keep the small "EXTRA" label readable above the big number */
+.ge-offer-up-to {
+     position: relative;
+     z-index: 2;
+     margin-bottom: 6px;
+}
