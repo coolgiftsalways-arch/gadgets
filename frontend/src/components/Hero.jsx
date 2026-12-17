@@ -9,6 +9,8 @@ import { ArrowUpRight, Headphones, Watch, Plus, Check } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import "../Style/Hero.css";
+import { loadStoreConfig } from "../storeConfig";
+import { daysLabel } from "../shopApi";
 import LazyVideo from "./LazyVideo";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -115,6 +117,24 @@ const Hero = () => {
       alive = false;
     };
   }, []);
+
+  // Live offer (UPI discount, delivery days, COD) for the phone hero.
+  const [store, setStore] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    loadStoreConfig().then((config) => alive && setStore(config));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const upi = store?.payment?.upi;
+  const upiPercent = upi?.enabled ? Number(upi.discountPercent) || 0 : 0;
+  const fastDelivery = store?.campaign?.fastDelivery
+    ? daysLabel(store.campaign.fastDelivery)
+    : upi?.enabled && upi.delivery
+      ? daysLabel(upi.delivery)
+      : "";
+  const codOn = Boolean(store?.payment?.cod?.enabled);
 
   const rootRef = useRef(null);
 
@@ -869,6 +889,38 @@ const Hero = () => {
             <br />
             It's how you express yourself.
           </p>
+
+          {/* Phones only: the offer and a SHOP NOW button on the first screen */}
+          <div className="hero-mobile-offer">
+            {store && (upiPercent > 0 || fastDelivery || codOn) && (
+              <ul className="hero-mobile-perks">
+                {upiPercent > 0 && (
+                  <li>
+                    <strong>EXTRA {upiPercent}% OFF</strong> with UPI
+                  </li>
+                )}
+                {fastDelivery && (
+                  <li>
+                    <strong>DELIVERY IN {fastDelivery.toUpperCase()}</strong>
+                    {upiPercent > 0 ? " on UPI" : ""}
+                  </li>
+                )}
+                {codOn && (
+                  <li>
+                    <strong>CASH ON DELIVERY</strong> available
+                  </li>
+                )}
+              </ul>
+            )}
+            <button
+              type="button"
+              className="hero-mobile-shop"
+              onClick={() => navigate("/shop")}
+            >
+              SHOP NOW
+              <ArrowUpRight size={20} />
+            </button>
+          </div>
 
           <div className="hero-categories">
             <span>[01] AUDIO</span>
