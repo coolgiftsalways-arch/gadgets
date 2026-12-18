@@ -36,13 +36,30 @@ const newKey = () =>
     "",
   );
 
+
+function savedCoupon() {
+  try {
+    return sessionStorage.getItem("ge_coupon") || "";
+  } catch {
+    return "";
+  }
+}
+function forgetCoupon() {
+  try {
+    sessionStorage.removeItem("ge_coupon");
+  } catch {
+    // ignore
+  }
+}
+
 const Checkout = () => {
   const navigate = useNavigate();
   const [cart] = useState(getCart);
   const [quote, setQuote] = useState(null);
   const [quoteError, setQuoteError] = useState("");
-  const [couponInput, setCouponInput] = useState("");
-  const [couponCode, setCouponCode] = useState("");
+  // Code from a ?coupon= link (abandoned-cart message) is applied straight away.
+  const [couponInput, setCouponInput] = useState(savedCoupon);
+  const [couponCode, setCouponCode] = useState(savedCoupon);
   const [paymentMethod, setPaymentMethod] = useState("upi");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -445,6 +462,7 @@ const Checkout = () => {
                   onClick={() => {
                     setCouponCode("");
                     setCouponInput("");
+                    forgetCoupon();
                   }}
                   style={{
                     height: 42,

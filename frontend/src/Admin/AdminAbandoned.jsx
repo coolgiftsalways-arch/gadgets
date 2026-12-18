@@ -59,17 +59,98 @@ function codAdvanceLines(config, hindi = false) {
     : [`For COD, just pay ${rs(advance)} online to confirm - it is NOT extra, it comes off your total and you pay the rest in cash at delivery.`];
 }
 
+// Coupons that can be put in a message right now: switched on, started, not expired, not used up.
+function usableCoupons(list, now = Date.now()) {
+  return (list || []).filter(
+    (c) =>
+      c.active &&
+      (!c.startsAt || new Date(c.startsAt).getTime() <= now) &&
+      (!c.expiresAt || new Date(c.expiresAt).getTime() > now) &&
+      !(c.usageLimit > 0 && c.usedCount >= c.usageLimit),
+  );
+}
+
+// What the chosen coupon does for this cart, priced the same way as checkout:
+// coupon off the products first, then the UPI / COD % off what is left.
+// null when there's no coupon or the cart is below the coupon's minimum order.
+function couponOffer(coupon, subtotal, config) {
+  if (!coupon || subtotal <= 0) return null;
+  if (coupon.minOrder > 0 && subtotal < coupon.minOrder) return null;
+  let off = coupon.type === "percent" ? Math.round((subtotal * coupon.value) / 100) : Math.round(coupon.value);
+  if (coupon.type === "percent" && coupon.maxDiscount > 0) off = Math.min(off, coupon.maxDiscount);
+  off = Math.max(0, Math.min(off, subtotal - 1));
+  if (!off) return null;
+
+  const fee = config?.shipping?.fee || 0;
+  const freeAbove = config?.shipping?.freeAbove || 0;
+  const shipping = fee && !(freeAbove > 0 && subtotal >= freeAbove) ? fee : 0;
+  const after = subtotal - off;
+  const priceWith = (percent) => after - Math.round((after * (percent || 0)) / 100) + shipping;
+
+  const upi = config?.payment?.upi;
+  const cod = config?.payment?.cod;
+  const upiTotal = coupon.paymentMethod !== "cod" && upi?.enabled ? priceWith(upi.discountPercent) : 0;
+  const codTotal = coupon.paymentMethod !== "upi" && cod?.enabled ? priceWith(cod.discountPercent) : 0;
+  if (!upiTotal && !codTotal) return null;
+
+  return {
+    code: coupon.code,
+    method: coupon.paymentMethod,
+    label: coupon.type === "percent" ? `${coupon.value}% OFF` : `${rs(coupon.value)} OFF`,
+    labelHi: coupon.type === "percent" ? `${coupon.value}% की एक्स्ट्रा छूट` : `${rs(coupon.value)} की एक्स्ट्रा छूट`,
+    upiTotal,
+    codTotal,
+    until: coupon.expiresAt
+      ? new Date(coupon.expiresAt).toLocaleDateString("en-IN", { day: "numeric", month: "short" })
+      : "",
+    once: coupon.perCustomerLimit === 1,
+  };
+}
+
+// "SPECIAL FOR YOU: use code CART for an EXTRA 10% OFF on UPI - only Rs.647 ..."
+function couponLines(offer, hindi = false) {
+  if (!offer) return [];
+  const where = { upi: hindi ? " UPI पर" : " on UPI", cod: hindi ? " कैश ऑन डिलीवरी पर" : " on Cash on Delivery", any: "" }[offer.method] || "";
+  const both = offer.upiTotal && offer.codTotal;
+  if (hindi) {
+    const price = both
+      ? `UPI पर सिर्फ ${rs(offer.upiTotal)}, COD पर ${rs(offer.codTotal)}`
+      : `सिर्फ ${rs(offer.upiTotal || offer.codTotal)}`;
+    const terms = [offer.until ? `${offer.until} तक` : "", offer.once ? "सिर्फ एक बार" : ""].filter(Boolean).join(", ");
+    return [
+      `आपके लिए खास: कोड ${offer.code} से${where} ${offer.labelHi} - ${price}${terms ? ` (${terms})` : ""}।`,
+      "नीचे दिए लिंक से खोलने पर कोड अपने आप लग जाएगा।",
+    ];
+  }
+  const price = both
+    ? `UPI only ${rs(offer.upiTotal)}, COD ${rs(offer.codTotal)}`
+    : `your price only ${rs(offer.upiTotal || offer.codTotal)}`;
+  const terms = [offer.until ? `valid till ${offer.until}` : "", offer.once ? "one time use" : ""].filter(Boolean).join(", ");
+  return [
+    `SPECIAL FOR YOU: use code ${offer.code} for an EXTRA ${offer.label}${where} - ${price}${terms ? ` (${terms})` : ""}.`,
+    "The code is applied automatically when you open the link below.",
+  ];
+}
+
+// Product page for a one-item cart, otherwise the cart. With a coupon, the link carries
+// ?coupon=CODE so the site applies it at checkout without the shopper typing anything.
+function cartLink(items, offer) {
+  const item = items[0];
+  const base =
+    item && items.length === 1 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
+  return offer ? `${base}?coupon=${encodeURIComponent(offer.code)}` : base;
+}
+
 // Default reminder text for one shopper (the admin reviews / edits it before sending).
 // Lists each product with its price, then the UPI (discounted) and COD totals.
-function draftMessage(row, config) {
+function draftMessage(row, config, coupon) {
   const items = row.items || [];
-  const item = items[0];
-  const link =
-    item && items.length === 1 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
   const lines = items.map(
     (i) => `- ${i.name}${i.quantity > 1 ? ` x${i.quantity}` : ""}: ${rs(i.price * i.quantity)}`,
   );
   const subtotal = items.reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 1), 0);
+  const offer = couponOffer(coupon, subtotal, config);
+  const link = cartLink(items, offer);
 
   const upi = config?.payment?.upi;
   const cod = config?.payment?.cod;
@@ -97,6 +178,7 @@ function draftMessage(row, config) {
         (items.length ? `You left these in your cart and they're still available:` : "You left some items in your cart."),
       ...lines,
       ...(prices.length ? ["", ...prices] : []),
+      ...(offer ? ["", ...couponLines(offer)] : []),
       ...(droppedAtCodAdvance(row) ? ["", ...codAdvanceLines(config)] : []),
       "",
       `Complete your order here: ${link}`,
@@ -111,19 +193,19 @@ const TEMPLATES = {
   christmas: "Christmas offer (English + Hindi)",
 };
 const TEMPLATE_KEY = "gad-abandoned-template";
+const COUPON_KEY = "gad-abandoned-coupon";
 
 // Christmas offer, English then Hindi in one message. Uses TODAY's product prices
 // (prices: slug -> current product), so shoppers see the new, lower price.
-function christmasMessage(row, config, prices) {
+function christmasMessage(row, config, prices, coupon) {
   const items = (row.items || []).map((i) => {
     const now = prices?.[i.slug];
     const price = now?.price > 0 ? now.price : i.price || 0;
     return { ...i, oldPrice: i.price || 0, price, name: now?.name || i.name };
   });
-  const item = items[0];
-  const link =
-    item && items.length === 1 ? `https://${BUSINESS.website}/product/${item.slug}` : `https://${BUSINESS.website}/cart`;
   const subtotal = items.reduce((sum, i) => sum + i.price * (i.quantity || 1), 0);
+  const offer = couponOffer(coupon, subtotal, config);
+  const link = cartLink(items, offer);
   const lines = items.map((i) => {
     const qty = i.quantity || 1;
     const was = i.oldPrice > i.price ? ` (was ${rs(i.oldPrice * qty)})` : "";
@@ -162,6 +244,7 @@ function christmasMessage(row, config, prices) {
       : []),
     ...(voucher && upi?.enabled ? [`Plus a ${voucher} voucher for your next order.`] : []),
     ...(cod?.enabled ? [`Cash on Delivery: ${rs(codTotal)}`] : []),
+    ...(offer ? ["", ...couponLines(offer), ""] : []),
     ...(droppedAtCodAdvance(row) ? codAdvanceLines(config) : []),
     "Hurry, the offer is for a limited time only.",
   ];
@@ -174,6 +257,7 @@ function christmasMessage(row, config, prices) {
       : []),
     ...(voucher && upi?.enabled ? [`साथ में अगले ऑर्डर के लिए ${voucher} का वाउचर।`] : []),
     ...(cod?.enabled ? [`कैश ऑन डिलीवरी: ${rs(codTotal)}`] : []),
+    ...(offer ? ["", ...couponLines(offer, true), ""] : []),
     ...(droppedAtCodAdvance(row) ? codAdvanceLines(config, true) : []),
     "जल्दी करें, ऑफर सीमित समय के लिए है।",
   ];
@@ -223,11 +307,20 @@ const AdminAbandoned = () => {
     TEMPLATES[localStorage.getItem(TEMPLATE_KEY)] ? localStorage.getItem(TEMPLATE_KEY) : "reminder",
   );
   const [prices, setPrices] = useState({});
+  // Coupon to offer in every message ("" = none), remembered on this computer.
+  const [coupons, setCoupons] = useState([]);
+  const [couponCode, setCouponCode] = useState(() => localStorage.getItem(COUPON_KEY) || "");
+  const coupon = coupons.find((c) => c.code === couponCode) || null;
+  const chooseCoupon = (code) => {
+    setCouponCode(code);
+    localStorage.setItem(COUPON_KEY, code);
+  };
   const chooseTemplate = (key) => {
     setTemplate(key);
     localStorage.setItem(TEMPLATE_KEY, key);
   };
-  const draft = (row) => (template === "christmas" ? christmasMessage(row, config, prices) : draftMessage(row, config));
+  const draft = (row) =>
+    template === "christmas" ? christmasMessage(row, config, prices, coupon) : draftMessage(row, config, coupon);
   const chooseBulkTarget = (target) => {
     setBulkTarget(target);
     localStorage.setItem(BULK_TARGET_KEY, target);
@@ -236,6 +329,9 @@ const AdminAbandoned = () => {
     loadStoreConfig().then(setConfig);
     adminFetch("/products")
       .then((data) => setPrices(Object.fromEntries((data.products || []).map((p) => [p.slug, p]))))
+      .catch(() => {});
+    adminFetch("/coupons")
+      .then((data) => setCoupons(usableCoupons(data.coupons)))
       .catch(() => {});
   }, []);
 
@@ -384,6 +480,25 @@ const AdminAbandoned = () => {
             >
               {Object.entries(TEMPLATES).map(([key, label]) => (
                 <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
+          </label>
+          <label
+            style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 700 }}
+            title="Adds this coupon to every message, with the shopper's final price. The link applies it at checkout by itself."
+          >
+            COUPON
+            <select
+              value={coupon ? couponCode : ""}
+              onChange={(e) => chooseCoupon(e.target.value)}
+              style={{ height: 36, padding: "0 8px", borderRadius: 8, border: "1px solid currentColor", background: "transparent", color: "inherit", fontFamily: "inherit", fontSize: 12 }}
+            >
+              <option value="">No coupon</option>
+              {coupons.map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.code} · {c.type === "percent" ? `${c.value}%` : rs(c.value)} off
+                  {c.paymentMethod === "upi" ? " · UPI only" : c.paymentMethod === "cod" ? " · COD only" : ""}
+                </option>
               ))}
             </select>
           </label>
