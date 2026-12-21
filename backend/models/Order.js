@@ -158,6 +158,7 @@ const orderSchema = new mongoose.Schema(
       linkId: { type: String, index: true, sparse: true }, // Razorpay payment link
       linkUrl: String,
       linkExpiresAt: Date,
+      rzpOrderId: { type: String, index: true, sparse: true }, // Razorpay order (pop-up checkout)
       paymentId: String, // Razorpay payment id (pay_…)
       paidAt: Date,
       refundedAt: Date,

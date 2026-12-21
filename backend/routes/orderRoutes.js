@@ -7,6 +7,7 @@ import {
   paymentCallback,
   quote,
   trackOrder,
+  verifyPayment,
 } from "../controllers/orderController.js";
 import { saveLead } from "../controllers/abandonedController.js";
 import { checkoutLimiter, leadLimiter, statusLimiter, trackLimiter } from "../middleware/rateLimiters.js";
@@ -26,6 +27,7 @@ router.get("/:orderNumber/tracking", trackLimiter, trackOrder);
 // The customer's own order pages: looked up by the private order key
 router.get("/:token/status", statusLimiter, orderStatus);
 router.post("/:token/cancel-payment", statusLimiter, cancelPayment);
+router.post("/:token/verify-payment", statusLimiter, verifyPayment);
 router.get("/:token", statusLimiter, getOrder);
 
 export default router;

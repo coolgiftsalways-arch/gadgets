@@ -28,6 +28,7 @@ import {
 import "../Style/Checkout.css";
 import SavingsCelebration from "../components/SavingsCelebration";
 import { loadStoreConfig } from "../storeConfig";
+import { openRazorpay } from "../razorpayCheckout";
 import { STATES } from "../data/indianStates";
 
 const newKey = () =>
@@ -213,9 +214,10 @@ const Checkout = () => {
       } else {
         setUpiOrder(order);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        // Everyone goes straight to Razorpay — no extra screen to understand.
-        // If they come back, the Pay page (QR + Pay button) is still here.
-        if (order.paymentUrl) window.location.assign(order.paymentUrl);
+        // Razorpay's pay window opens right here, already on UPI, without
+        // asking for the phone again. If they close it, the Pay page
+        // (QR + Pay button) is still underneath.
+        startPayment(order, navigate);
       }
     } catch (err) {
       setError(err.message);
@@ -779,6 +781,32 @@ const isPhone = () =>
   (window.matchMedia?.("(pointer: coarse)").matches ||
     /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""));
 
+// Opens Razorpay's pop-up on this page. Falls back to the payment link page
+// if the pop-up can't be used (older order, script blocked, no internet).
+function startPayment(order, navigate) {
+  const goToLink = () => {
+    if (order.paymentUrl) window.location.assign(order.paymentUrl);
+  };
+
+  if (!order.checkout) return goToLink();
+
+  openRazorpay(order.checkout, {
+    onPaid: async (response) => {
+      try {
+        const status = await api(`/orders/${order.orderId}/verify-payment`, {
+          body: response,
+        });
+        if (status.placed) {
+          navigate(`/order-success?order=${order.orderId}`);
+          return;
+        }
+      } catch {
+        /* the page keeps checking on its own */
+      }
+    },
+  }).catch(goToLink);
+}
+
 // Step 2 for UPI: QR code of the Razorpay payment link + a Pay button.
 // On phones only the Pay button (they are sent to Razorpay right away).
 function UpiPayment({ order, onCancel }) {
@@ -1009,8 +1037,16 @@ function UpiPayment({ order, onCancel }) {
             </button>
           </>
         )}
-        <a className="ge-place-order" href={order.paymentUrl}>
-          PAY {formatPrice(payNow)} WITH UPI / RAZORPAY <ArrowRight size={20} />
+        <a
+          className="ge-place-order"
+          href={order.paymentUrl}
+          onClick={(event) => {
+            if (!order.checkout) return;
+            event.preventDefault();
+            startPayment(order, navigate);
+          }}
+        >
+          PAY {formatPrice(payNow)} WITH UPI <ArrowRight size={20} />
         </a>
         <p style={{ marginTop: 14, fontSize: 13 }}>
           ⏳ Waiting for payment… this page updates automatically.

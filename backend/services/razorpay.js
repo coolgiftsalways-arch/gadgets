@@ -87,6 +87,23 @@ export function createPaymentLink({
   return request("/payment_links", { method: "POST", body: payload });
 }
 
+// Razorpay Orders — used by the pop-up checkout on our own page (the same
+// flow autogadgetsshop.in uses). amount is in rupees.
+export const createOrder = ({ amount, receipt, notes }) =>
+  request("/orders", {
+    method: "POST",
+    body: {
+      amount: Math.round(amount * 100),
+      currency: "INR",
+      receipt: String(receipt).slice(0, 40),
+      payment_capture: 1,
+      notes,
+    },
+  });
+
+export const fetchOrderPayments = (orderId) =>
+  request(`/orders/${encodeURIComponent(orderId)}/payments`);
+
 export const fetchPaymentLink = (linkId) =>
   request(`/payment_links/${encodeURIComponent(linkId)}`);
 
@@ -110,6 +127,12 @@ export function verifyCallbackSignature({ linkId, referenceId, status, paymentId
     `${linkId}|${referenceId}|${status}|${paymentId}`,
   );
   return safeEqual(expected, signature);
+}
+
+// Proves a pop-up checkout success really came from Razorpay.
+export function verifyPaymentSignature({ orderId, paymentId, signature }) {
+  if (!isConfigured() || !orderId || !paymentId || !signature) return false;
+  return safeEqual(hmac(env.razorpay.keySecret, `${orderId}|${paymentId}`), signature);
 }
 
 // Proves a webhook body really came from Razorpay. rawBody must be the exact

@@ -383,6 +383,29 @@ function checkoutResponse(order) {
         : 0,
     paymentUrl: awaiting ? order.payment.linkUrl || null : null,
     expiresAt: awaiting ? order.payment.linkExpiresAt || null : null,
+    checkout: awaiting ? popupCheckout(order) : null,
+  };
+}
+
+// Everything the Razorpay pop-up needs. The phone (and email, if given) are
+// sent filled in and hidden, so the shopper isn't asked for them again.
+function popupCheckout(order) {
+  if (!order.payment.rzpOrderId || !env.razorpay.keyId) return null;
+  const amount =
+    order.payment.method === "cod" ? order.payment.advance || 0 : order.total;
+  return {
+    key: env.razorpay.keyId,
+    orderId: order.payment.rzpOrderId,
+    amount: Math.round(amount * 100),
+    currency: "INR",
+    name: env.store.name,
+    description: `Order ${order.orderNumber}`,
+    upiOnly: env.razorpay.upiOnly,
+    prefill: {
+      name: `${order.customer.firstName} ${order.customer.lastName}`.trim(),
+      email: order.customer.email || "",
+      contact: order.customer.phone ? `+91${order.customer.phone}` : "",
+    },
   };
 }
 
@@ -579,6 +602,22 @@ export async function checkout(req, res) {
       notes: { brand: env.store.name, orderNumber: order.orderNumber },
     });
 
+    // The pop-up checkout on our own page needs a Razorpay order. If that
+    // fails the payment link above still works, so don't stop the checkout.
+    try {
+      const rzpOrder = await razorpay.createOrder({
+        amount: method === "cod" ? order.payment.advance : order.total,
+        receipt: order.orderNumber,
+        notes: { brand: env.store.name, orderNumber: order.orderNumber },
+      });
+      order.payment.rzpOrderId = rzpOrder.id;
+    } catch (error) {
+      console.error(
+        `Razorpay order error for ${order.orderNumber} (payment link still works):`,
+        error.message,
+      );
+    }
+
     order.payment.linkId = link.id;
     order.payment.linkUrl = link.short_url;
     order.payment.linkExpiresAt = expiresAt;
@@ -643,6 +682,41 @@ export async function paymentCallback(req, res) {
   res.redirect(`${site}/order-success?order=${order.accessToken}`);
 }
 
+// POST /api/orders/:token/verify-payment
+// The Razorpay pop-up on our page reports a successful payment here.
+export async function verifyPayment(req, res) {
+  let order = await findByToken(req.params.token);
+  const {
+    razorpay_order_id: orderId,
+    razorpay_payment_id: paymentId,
+    razorpay_signature: signature,
+  } = req.body || {};
+
+  const allStrings = [orderId, paymentId, signature].every(
+    (value) => typeof value === "string" && value.length > 0 && value.length < 200,
+  );
+
+  const genuine =
+    allStrings &&
+    orderId === order.payment.rzpOrderId &&
+    razorpay.verifyPaymentSignature({ orderId, paymentId, signature });
+
+  if (!genuine) {
+    // Not proof on its own — ask Razorpay directly before giving up.
+    try {
+      order = await syncPayment(order);
+    } catch {
+      /* keep the order as it is */
+    }
+  } else {
+    await markPaid(order._id, paymentId);
+    order = await Order.findById(order._id);
+  }
+
+  res.set("Cache-Control", "no-store");
+  res.json(statusPayload(order));
+}
+
 // POST /api/payments/razorpay/webhook
 // Optional but recommended: Razorpay calls this from its own servers, so the
 // order is confirmed even if the customer closes the page right after paying.
@@ -677,6 +751,20 @@ export async function razorpayWebhook(req, res) {
       link?.id && typeof link.id === "string"
         ? await Order.findOne({ "payment.linkId": link.id })
         : null;
+
+    // Pop-up checkout payments carry the Razorpay order id instead.
+    const popupOrder =
+      !order && typeof payment?.order_id === "string" && payment.order_id
+        ? await Order.findOne({ "payment.rzpOrderId": payment.order_id })
+        : null;
+
+    if (
+      popupOrder &&
+      ["payment.captured", "order.paid"].includes(event.event) &&
+      (event.event === "order.paid" || payment?.status === "captured")
+    ) {
+      await markPaid(popupOrder._id, typeof payment?.id === "string" ? payment.id : "");
+    }
 
     if (order) {
       if (event.event === "payment_link.paid") {

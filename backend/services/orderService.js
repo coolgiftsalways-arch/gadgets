@@ -280,8 +280,22 @@ export async function expireOrder(orderId, { cancelLink = true, message } = {}) 
 // Returns the up-to-date order.
 export async function syncPayment(order) {
   const unpaid = ["awaiting_payment", "expired"].includes(order.status);
-  if (!unpaid || !["upi", "cod"].includes(order.payment?.method) || !order.payment.linkId) return order;
+  if (!unpaid || !["upi", "cod"].includes(order.payment?.method)) return order;
+  if (!order.payment.linkId && !order.payment.rzpOrderId) return order;
   if (!razorpay.isConfigured()) return order;
+
+  // Paid through the pop-up checkout?
+  if (order.payment.rzpOrderId) {
+    const result = await razorpay.fetchOrderPayments(order.payment.rzpOrderId);
+    const items = Array.isArray(result?.items) ? result.items : [];
+    const captured = items.find((payment) => payment.status === "captured");
+    if (captured) {
+      await markPaid(order._id, captured.id || "");
+      return Order.findById(order._id);
+    }
+  }
+
+  if (!order.payment.linkId) return order;
 
   const link = await razorpay.fetchPaymentLink(order.payment.linkId);
 
