@@ -67,11 +67,22 @@ export function createPaymentLink({
     notes,
   };
 
+  // Fewer steps for the shopper: we already know their phone (and email, when
+  // they gave one), so Razorpay shows them filled in and locked instead of
+  // asking again, and the page opens on UPI.
+  const checkout = {
+    prefill: { method: "upi" },
+    readonly: {
+      ...(customer?.contact ? { contact: true } : {}),
+      ...(customer?.email ? { email: true } : {}),
+    },
+  };
+
   if (env.razorpay.upiOnly) {
-    payload.options = {
-      checkout: { method: { upi: true, card: false, netbanking: false, wallet: false } },
-    };
+    checkout.method = { upi: true, card: false, netbanking: false, wallet: false };
   }
+
+  payload.options = { checkout };
 
   return request("/payment_links", { method: "POST", body: payload });
 }

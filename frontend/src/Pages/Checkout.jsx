@@ -213,9 +213,9 @@ const Checkout = () => {
       } else {
         setUpiOrder(order);
         window.scrollTo({ top: 0, behavior: "smooth" });
-        // Phones go straight to Razorpay. If they come back, the Pay page is still here.
-        if (isPhone() && order.paymentUrl)
-          window.location.assign(order.paymentUrl);
+        // Everyone goes straight to Razorpay — no extra screen to understand.
+        // If they come back, the Pay page (QR + Pay button) is still here.
+        if (order.paymentUrl) window.location.assign(order.paymentUrl);
       }
     } catch (err) {
       setError(err.message);
