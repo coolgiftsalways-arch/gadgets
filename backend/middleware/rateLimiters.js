@@ -63,3 +63,11 @@ export const leadLimiter = limiter({
   limit: 30,
   message: "Too many requests. Please slow down.",
 });
+
+// Visitor counting: one small request per page opened. Mobile networks share IP
+// addresses between many shoppers, so this is roomy.
+export const visitLimiter = limiter({
+  minutes: 5,
+  limit: 600,
+  message: "Too many requests. Please slow down.",
+});

@@ -13,6 +13,7 @@ import { email as cleanEmail, integer, line } from "../utils/validate.js";
 import { signAdminToken } from "../middleware/requireAdmin.js";
 import { sendMail, verifyConnection, fromAddress } from "../services/mailer.js";
 import { testEmail } from "../services/emailTemplates.js";
+import { dayKey, visitSummary } from "../services/visitStats.js";
 
 // ---------- sign in ----------
 
@@ -54,8 +55,6 @@ const OPEN_STATUSES = ["pending", "processing", "shipped", "out_for_delivery"];
 // Orders that count as sales, and money actually received.
 const SALES = { status: { $in: NOT_CANCELLED } };
 const COLLECTED = { "payment.status": "paid", status: { $in: NOT_CANCELLED } };
-
-const dayKey = (date) => new Date(date).toLocaleDateString("en-CA", { timeZone: env.store.timezone });
 
 // COD orders by payment status -> { total, orders, toCollect, toCollectOrders, collected, collectedOrders }
 function codSummary(rows) {
@@ -184,6 +183,8 @@ export async function stats(req, res) {
     });
   }
 
+  const visits = await visitSummary(chart.map((day) => day.date), now);
+
   const periodSales = chart.reduce((sum, day) => sum + day.sales, 0);
   const periodOrders = chart.reduce((sum, day) => sum + day.orders, 0);
   const previous = sumOf(previousAgg);
@@ -217,6 +218,7 @@ export async function stats(req, res) {
     },
     today: { sales: today?.sales || 0, orders: today?.orders || 0 },
     chart,
+    visits,
     recent,
     lowStock,
     lowStockThreshold: env.store.lowStockThreshold,

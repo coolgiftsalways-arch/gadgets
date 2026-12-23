@@ -25,6 +25,7 @@ import OfferPopup from "./components/OfferPopup";
 import HomeVideos from "./components/HomeVideos";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
+import VisitCounter from "./components/VisitCounter";
 import { usePageMeta } from "./usePageMeta";
 
 // ==========================================
@@ -597,6 +598,7 @@ function NotFoundPage() {
 function App() {
   return (
     <BrowserRouter>
+      <VisitCounter />
       <ScrollManager />
 
       <PageLoader />
