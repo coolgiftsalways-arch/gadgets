@@ -1,13 +1,24 @@
 import { recordVisit } from "../services/visitStats.js";
+import { cleanPath, deviceOf, sourceOf } from "../utils/visitInfo.js";
 
 const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless|python|curl|wget/i;
 
-// POST /api/store/visit  { visitor, page: "product" | "checkout" | "other" }
+// POST /api/store/visit
+// { visitor, path, bag, utm, campaign, click, referrer } — path "" = only the bag changed
 export async function addVisit(req, res) {
-  const visitor = String(req.body?.visitor || "");
-  if (/^[a-z0-9]{16,40}$/.test(visitor) && !BOTS.test(req.get("user-agent") || "bot")) {
+  const body = req.body || {};
+  const visitor = String(body.visitor || "");
+  const ua = req.get("user-agent") || "";
+  if (/^[a-z0-9]{16,40}$/.test(visitor) && ua && !BOTS.test(ua)) {
     try {
-      await recordVisit(visitor, String(req.body?.page || ""));
+      await recordVisit({
+        visitor,
+        path: body.path ? cleanPath(body.path) : "",
+        bag: body.bag === true,
+        source: sourceOf(body, ua, req.hostname || ""),
+        campaign: String(body.campaign || "").replace(/[^\w .|&+-]/g, "").trim().slice(0, 80),
+        ...deviceOf(ua),
+      });
     } catch (error) {
       console.error("Visit not counted:", error.message); // never the shopper's problem
     }

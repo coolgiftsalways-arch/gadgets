@@ -181,8 +181,9 @@ export function PrivacyPolicy() {
             understand which pages and products are popular, and show you relevant ads on Google, Facebook and Instagram.
           </p>
           <p>
-            We also count visits ourselves, using a random code saved in your browser. It isn't linked to your name,
-            phone number or orders, and these records are deleted after 90 days.
+            We also keep our own visit records, using a random code saved in your browser: the pages you open, whether you
+            add to your bag, reach checkout or order, the site or ad you came from, and your type of device and browser.
+            These records don't contain your name, phone number, email or IP address, and are deleted after 90 days.
           </p>
           <p>
             Your cart is saved in your browser's local storage so it is still there when you come back. You can clear

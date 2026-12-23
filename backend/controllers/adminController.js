@@ -222,13 +222,13 @@ export async function stats(req, res) {
   });
 }
 
-// GET /api/admin/visitors?days=7
+// GET /api/admin/visitors?days=7&step=checkout
 export async function visitors(req, res) {
   const days = [7, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 7;
   const now = new Date();
   const keys = Array.from({ length: days }, (_, i) => dayKey(now.getTime() - (days - 1 - i) * 86400000));
   res.set("Cache-Control", "no-store");
-  res.json(await visitSummary(keys, now));
+  res.json(await visitSummary(keys, { now, step: String(req.query.step || "") }));
 }
 
 // ---------- notifications ----------

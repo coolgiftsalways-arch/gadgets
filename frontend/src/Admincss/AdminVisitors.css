@@ -1,0 +1,212 @@
+/* Admin → Visitors (the cards, panels and bars come from AdminDashboard.css) */
+
+.gad-dashboard-stats.gad-visit-cards {
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.gad-visit-chart span {
+     white-space: nowrap;
+}
+
+.gad-visit-recent {
+     margin-top: 17px;
+}
+
+.gad-visit-filters {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin-bottom: 12px;
+}
+
+.gad-visit-filters button {
+     min-height: 36px;
+     padding: 0 14px;
+     border: 1px solid var(--gad-admin-line);
+     border-radius: 99px;
+     background: transparent;
+     color: var(--gad-admin-text);
+     font-size: 12px;
+     font-weight: 600;
+     font-family: inherit;
+     cursor: pointer;
+}
+
+.gad-visit-filters button[aria-pressed="true"] {
+     border-color: #164e74;
+     background: #164e74;
+     color: #fff;
+}
+
+.gad-visit-list {
+     max-height: 620px;
+     overflow-y: auto;
+}
+
+.gad-visit-list details {
+     border-top: 1px solid var(--gad-admin-line);
+     color: var(--gad-admin-text);
+     font-size: 13px;
+}
+
+.gad-visit-list summary {
+     display: grid;
+     grid-template-columns: 1fr 1fr 1.6fr 130px;
+     align-items: center;
+     gap: 14px;
+     padding: 12px 4px;
+     cursor: pointer;
+     list-style: none;
+}
+
+.gad-visit-list summary::-webkit-details-marker {
+     display: none;
+}
+
+.gad-visit-list summary:hover,
+.gad-visit-list details[open] summary {
+     background: var(--gad-admin-page);
+}
+
+.gad-visit-list summary>span {
+     min-width: 0;
+     overflow-wrap: anywhere;
+}
+
+.gad-visit-list small {
+     display: block;
+     margin-top: 3px;
+     color: var(--gad-admin-muted);
+     font-size: 11px;
+}
+
+.gad-visit-list em {
+     justify-self: end;
+     padding: 5px 10px;
+     border-radius: 99px;
+     background: rgba(120, 120, 110, .15);
+     font-size: 11px;
+     font-style: normal;
+     font-weight: 700;
+     white-space: nowrap;
+}
+
+.gad-visit-list em.bag {
+     background: #f5dfa6;
+     color: #5c4100;
+}
+
+.gad-visit-list em.checkout {
+     background: #164e74;
+     color: #fff;
+}
+
+.gad-visit-list em.ordered {
+     background: #1d7a3a;
+     color: #fff;
+}
+
+.gad-visit-list dl {
+     display: grid;
+     grid-template-columns: repeat(3, minmax(0, 1fr));
+     gap: 10px;
+     margin: 0;
+     padding: 12px 4px;
+}
+
+.gad-visit-list dt {
+     color: var(--gad-admin-muted);
+     font-size: 11px;
+}
+
+.gad-visit-list dd {
+     margin: 3px 0 0;
+     overflow-wrap: anywhere;
+}
+
+.gad-visit-list ol {
+     margin: 0 0 14px 4px;
+     padding: 0 0 0 14px;
+     border-left: 2px solid #164e74;
+     list-style: none;
+}
+
+.gad-visit-list li {
+     padding: 4px 0;
+}
+
+.gad-visit-list time {
+     display: inline-block;
+     min-width: 74px;
+     margin-right: 8px;
+     color: var(--gad-admin-muted);
+     font-size: 11px;
+}
+
+.gad-visit-panels {
+     display: grid;
+     grid-template-columns: repeat(2, minmax(0, 1fr));
+     gap: 15px;
+     margin-top: 17px;
+}
+
+.gad-rank-row {
+     padding: 8px 0;
+     color: var(--gad-admin-text);
+     font-size: 13px;
+}
+
+.gad-rank-row>div {
+     display: flex;
+     align-items: baseline;
+     gap: 10px;
+}
+
+.gad-rank-row span {
+     flex: 1;
+     min-width: 0;
+     overflow-wrap: anywhere;
+}
+
+.gad-rank-row small {
+     min-width: 66px;
+     color: var(--gad-admin-muted);
+     font-size: 11px;
+     text-align: right;
+}
+
+.gad-rank-row>i {
+     display: block;
+     height: 5px;
+     margin-top: 6px;
+     border-radius: 3px;
+     background: #164e74;
+}
+
+:root[data-admin-theme="dark"] .gad-rank-row>i {
+     background: #eff04c;
+}
+
+@media (max-width: 760px) {
+
+     .gad-dashboard-stats.gad-visit-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+
+     .gad-visit-panels {
+          grid-template-columns: minmax(0, 1fr);
+     }
+
+     .gad-visit-list {
+          max-height: none;
+     }
+
+     .gad-visit-list summary {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px 12px;
+     }
+
+     .gad-visit-list dl {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+     }
+}
