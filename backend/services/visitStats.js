@@ -28,7 +28,9 @@ export async function recordVisit(visitor, page) {
   }
 }
 
-// dayKeys: the days on the dashboard, oldest first.
+export const countVisitors = (day) => Visit.countDocuments({ day });
+
+// dayKeys: the days to show, oldest first.
 export async function visitSummary(dayKeys, now = new Date()) {
   const inPeriod = { day: { $gte: dayKeys[0], $lte: dayKeys[dayKeys.length - 1] } };
 

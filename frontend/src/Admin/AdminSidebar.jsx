@@ -14,6 +14,7 @@ import {
   X,
   LogOut,
   Settings,
+  Users,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -66,6 +67,11 @@ const AdminSidebar = () => {
       path: "/admin",
       icon: LayoutDashboard,
       end: true,
+    },
+    {
+      name: "Visitors",
+      path: "/admin/visitors",
+      icon: Users,
     },
     {
       name: "Orders",

@@ -549,28 +549,10 @@
 
 /* WEBSITE VISITORS */
 
-.gad-visit-numbers {
-     display: grid;
-     grid-template-columns: repeat(4, minmax(0, 1fr));
-     gap: 12px;
-}
-
-.gad-visit-numbers strong {
-     display: block;
-     color: var(--gad-admin-text);
-     font-family: "Anton", sans-serif;
-     font-size: 28px;
-     font-weight: 400;
-}
-
-.gad-visit-numbers small,
-.gad-visit-share {
-     color: var(--gad-admin-muted);
-     font-size: 11px;
-}
-
 .gad-visit-share {
      min-width: 42px;
+     color: var(--gad-admin-muted);
+     font-size: 11px;
      text-align: right;
 }
 
@@ -609,10 +591,6 @@
 }
 
 @media (max-width: 560px) {
-     .gad-visit-numbers {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-     }
-
      .gad-visit-chart {
           gap: 2px;
      }

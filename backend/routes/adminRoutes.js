@@ -9,6 +9,7 @@ import {
   sendTestEmail,
   stats,
   system,
+  visitors,
 } from "../controllers/adminController.js";
 import {
   deleteOrder,
@@ -74,6 +75,7 @@ router.use(requireAdmin);
 
 router.get("/me", me);
 router.get("/stats", stats);
+router.get("/visitors", visitors);
 router.get("/notifications", notifications);
 router.post("/notifications/read-all", readAllNotifications);
 router.get("/system", system);

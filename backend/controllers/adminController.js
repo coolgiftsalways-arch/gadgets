@@ -13,7 +13,7 @@ import { email as cleanEmail, integer, line } from "../utils/validate.js";
 import { signAdminToken } from "../middleware/requireAdmin.js";
 import { sendMail, verifyConnection, fromAddress } from "../services/mailer.js";
 import { testEmail } from "../services/emailTemplates.js";
-import { dayKey, visitSummary } from "../services/visitStats.js";
+import { countVisitors, dayKey, visitSummary } from "../services/visitStats.js";
 
 // ---------- sign in ----------
 
@@ -183,8 +183,6 @@ export async function stats(req, res) {
     });
   }
 
-  const visits = await visitSummary(chart.map((day) => day.date), now);
-
   const periodSales = chart.reduce((sum, day) => sum + day.sales, 0);
   const periodOrders = chart.reduce((sum, day) => sum + day.orders, 0);
   const previous = sumOf(previousAgg);
@@ -216,13 +214,21 @@ export async function stats(req, res) {
       salesChange: percentChange(periodSales, previous.total),
       ordersChange: percentChange(periodOrders, previous.count),
     },
-    today: { sales: today?.sales || 0, orders: today?.orders || 0 },
+    today: { sales: today?.sales || 0, orders: today?.orders || 0, visitors: await countVisitors(dayKey(now)) },
     chart,
-    visits,
     recent,
     lowStock,
     lowStockThreshold: env.store.lowStockThreshold,
   });
+}
+
+// GET /api/admin/visitors?days=7
+export async function visitors(req, res) {
+  const days = [7, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 7;
+  const now = new Date();
+  const keys = Array.from({ length: days }, (_, i) => dayKey(now.getTime() - (days - 1 - i) * 86400000));
+  res.set("Cache-Control", "no-store");
+  res.json(await visitSummary(keys, now));
 }
 
 // ---------- notifications ----------

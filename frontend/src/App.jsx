@@ -61,6 +61,7 @@ const CancellationPolicy = legal("CancellationPolicy");
 const AdminLayout = lazy(() => import("./Admin/AdminLayout"));
 const AdminLogin = lazy(() => import("./Admin/AdminLogin"));
 const AdminDashboard = lazy(() => import("./Admin/AdminDashboard"));
+const AdminVisitors = lazy(() => import("./Admin/AdminVisitors"));
 const AdminOrders = lazy(() => import("./Admin/AdminOrders"));
 const AdminProducts = lazy(() => import("./Admin/AdminProducts"));
 const AdminCoupons = lazy(() => import("./Admin/AdminCoupons"));
@@ -682,6 +683,7 @@ function App() {
 
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
+            <Route path="visitors" element={<AdminVisitors />} />
             <Route path="orders" element={<AdminOrders />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="coupons" element={<AdminCoupons />} />

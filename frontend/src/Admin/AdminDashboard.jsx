@@ -14,9 +14,6 @@ import {
   ExternalLink,
   AlertTriangle,
   Banknote,
-  Eye,
-  CreditCard,
-  Smartphone,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -83,32 +80,6 @@ const AdminDashboard = () => {
     () => Math.max(1, ...(stats?.chart || []).map((day) => day.sales)),
     [stats],
   );
-
-  // Shared by the visitor and sales panels.
-  const periodSelect = (
-    <select
-      className="gad-panel-period"
-      value={days}
-      onChange={(event) => setDays(Number(event.target.value))}
-      aria-label="Period"
-    >
-      <option value={7}>LAST 7 DAYS</option>
-      <option value={14}>LAST 14 DAYS</option>
-      <option value={30}>LAST 30 DAYS</option>
-    </select>
-  );
-
-  const visits = stats?.visits;
-  const maxVisitors = Math.max(1, ...(visits?.chart || []).map((day) => day.visitors));
-  const ofVisitors = (count) =>
-    visits?.visitors ? `${Math.round((count / visits.visitors) * 1000) / 10}%` : "—";
-  const visitRows = [
-    ["visitors", "Visitors", Users, visits?.visitors],
-    ["product", "Opened a product", Eye, visits?.product],
-    ["checkout", "Reached checkout", CreditCard, visits?.checkout],
-    ["upi", "UPI orders", Smartphone, visits?.upiOrders],
-    ["cod", "Cash on Delivery orders", Banknote, visits?.codOrders],
-  ];
 
   const counts = stats?.statusCounts || {};
 
@@ -250,7 +221,7 @@ const AdminDashboard = () => {
             {money(stats?.today?.sales)} <em>sales today.</em>
           </h2>
           <p>
-            {stats?.today?.orders ?? 0} order(s) today
+            {stats?.today?.orders ?? 0} order(s) today · {stats?.today?.visitors ?? 0} visitor(s) today
             {stats?.attentionCount ? ` · ${stats.attentionCount} order(s) need attention` : ""}
             {stats?.unreadMessages ? ` · ${stats.unreadMessages} unread customer message(s)` : ""}
           </p>
@@ -295,65 +266,22 @@ const AdminDashboard = () => {
       </section>
 
       <section className="gad-dashboard-main-grid">
-        <article className="gad-dashboard-panel">
-          <div className="gad-panel-heading">
-            <div>
-              <span className="gad-dashboard-eyebrow">WEBSITE TRAFFIC</span>
-              <h2>Visitors<span>.</span></h2>
-            </div>
-            {periodSelect}
-          </div>
-
-          <div className="gad-visit-numbers">
-            <div><strong>{visits?.today ?? "—"}</strong><small>Today</small></div>
-            <div><strong>{visits?.online ?? "—"}</strong><small>Active in last 5 min</small></div>
-            <div><strong>{visits?.visitors ?? "—"}</strong><small>Last {days} days</small></div>
-            <div><strong>{visits?.views ?? "—"}</strong><small>Pages viewed</small></div>
-          </div>
-
-          <div className="gad-visit-chart" role="img" aria-label={`Visitors per day, last ${days} days`}>
-            {(visits?.chart || []).map((day, index, all) => (
-              <div key={day.date} title={`${day.date}: ${day.visitors} visitor(s)`}>
-                {days === 7 && <b>{day.visitors}</b>}
-                <i style={{ height: `${(day.visitors / maxVisitors) * 100}px` }} />
-                <span>{days < 30 || (all.length - 1 - index) % 5 === 0 ? day.date.slice(8) : "\u00a0"}</span>
-              </div>
-            ))}
-          </div>
-          <p className="gad-panel-footnote">
-            {visits?.since
-              ? `Showing visits from ${formatDateTime(visits.since)}. Your own visits and known bots are left out.`
-              : "No visitors counted yet. Your own visits and known bots are left out."}
-          </p>
-        </article>
-
-        <article className="gad-dashboard-panel">
-          <div className="gad-panel-heading">
-            <div>
-              <span className="gad-dashboard-eyebrow">LAST {days} DAYS</span>
-              <h2>Visit to order<span>.</span></h2>
-            </div>
-          </div>
-          {visitRows.map(([key, label, Icon, count]) => (
-            <div className="gad-status-row" key={key}>
-              <span className="gad-status-icon processing"><Icon size={17} /></span>
-              <span>{label}</span>
-              <strong>{count ?? "—"}</strong>
-              <small className="gad-visit-share">{key === "visitors" ? "" : ofVisitors(count || 0)}</small>
-            </div>
-          ))}
-          <p className="gad-panel-footnote">% is out of all visitors. Orders are counted over the same time as the visits.</p>
-        </article>
-      </section>
-
-      <section className="gad-dashboard-main-grid">
         <article className="gad-dashboard-panel gad-sales-panel">
           <div className="gad-panel-heading">
             <div>
               <span className="gad-dashboard-eyebrow">PERFORMANCE</span>
               <h2>Sales overview<span>.</span></h2>
             </div>
-            {periodSelect}
+            <select
+              className="gad-panel-period"
+              value={days}
+              onChange={(event) => setDays(Number(event.target.value))}
+              aria-label="Chart period"
+            >
+              <option value={7}>LAST 7 DAYS</option>
+              <option value={14}>LAST 14 DAYS</option>
+              <option value={30}>LAST 30 DAYS</option>
+            </select>
           </div>
 
           <div className="gad-sales-empty-chart">
