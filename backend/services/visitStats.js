@@ -12,6 +12,12 @@ const STEPS = ["product", "bag", "checkout", "ordered"];
 
 export const dayKey = (date) => new Date(date).toLocaleDateString("en-CA", { timeZone: env.store.timezone });
 
+// The last `count` days up to and including `day`, oldest first.
+export const daysUpTo = (day, count) =>
+  Array.from({ length: count }, (_, i) =>
+    new Date(Date.parse(`${day}T12:00:00Z`) - (count - 1 - i) * 86400000).toISOString().slice(0, 10),
+  );
+
 // path "" = not a new page, just "something was put in the bag".
 export async function recordVisit({ visitor, path = "", bag = false, ...info }) {
   const now = new Date();
@@ -93,14 +99,15 @@ async function recentVisitors(inPeriod, step) {
   });
 }
 
-// dayKeys: the days to show, oldest first.
-export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}) {
+// dayKeys: the days to count, oldest first. chartKeys: the days in the chart.
+export async function visitSummary(dayKeys, { now = new Date(), step = "", chartKeys = dayKeys } = {}) {
   const inPeriod = { day: { $gte: dayKeys[0], $lte: dayKeys[dayKeys.length - 1] } };
+  const inChart = { day: { $gte: chartKeys[0], $lte: chartKeys[chartKeys.length - 1] } };
   const filter = STEPS.includes(step) ? step : "";
 
-  const [daily, totals, first, online, sources, campaigns, devices, systems, browsers, hours, products, pages, recent] =
+  const [daily, totals, first, today, online, sources, campaigns, devices, systems, browsers, hours, products, pages, recent] =
     await Promise.all([
-      Visit.aggregate([{ $match: inPeriod }, { $group: { _id: "$day", visitors: { $sum: 1 } } }]),
+      Visit.aggregate([{ $match: inChart }, { $group: { _id: "$day", visitors: { $sum: 1 } } }]),
       // Someone who comes back on another day is still one visitor.
       Visit.aggregate([
         { $match: inPeriod },
@@ -125,6 +132,7 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}
         },
       ]),
       Visit.findOne(inPeriod).sort({ createdAt: 1 }).select("createdAt").lean(),
+      countVisitors(dayKey(now)),
       Visit.countDocuments({ lastSeenAt: { $gte: new Date(now.getTime() - ONLINE_MS) } }),
       breakdown(inPeriod, "source"),
       breakdown({ ...inPeriod, campaign: { $nin: ["", null] } }, "campaign"),
@@ -141,7 +149,7 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}
       recentVisitors(inPeriod, filter),
     ]);
 
-  // Only orders since counting began, so they can be compared with the visitors.
+  // Only orders in these days, and since counting began, so they can be compared with the visitors.
   const orders = { upi: 0, cod: 0 };
   if (first) {
     const rows = await Order.aggregate([
@@ -151,6 +159,8 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}
           placedAt: { $gte: first.createdAt },
         },
       },
+      { $set: { day: { $dateToString: { format: "%Y-%m-%d", date: "$placedAt", timezone: env.store.timezone } } } },
+      { $match: inPeriod },
       { $group: { _id: "$payment.method", count: { $sum: 1 } } },
     ]);
     for (const row of rows) orders[row._id] = row.count;
@@ -169,7 +179,7 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}
   const total = totals[0] || {};
   return {
     since: first?.createdAt || null,
-    today: byDay.get(dayKeys[dayKeys.length - 1]) || 0,
+    today,
     online,
     visitors: total.visitors || 0,
     views: total.views || 0,
@@ -180,7 +190,7 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "" } = {}
     checkout: total.checkout || 0,
     upiOrders: orders.upi,
     codOrders: orders.cod,
-    chart: dayKeys.map((day) => ({ date: day, visitors: byDay.get(day) || 0 })),
+    chart: chartKeys.map((day) => ({ date: day, visitors: byDay.get(day) || 0 })),
     hours: Array.from({ length: 24 }, (_, hour) => byHour.get(hour) || 0),
     sources,
     campaigns,

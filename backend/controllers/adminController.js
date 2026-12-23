@@ -13,7 +13,7 @@ import { email as cleanEmail, integer, line } from "../utils/validate.js";
 import { signAdminToken } from "../middleware/requireAdmin.js";
 import { sendMail, verifyConnection, fromAddress } from "../services/mailer.js";
 import { testEmail } from "../services/emailTemplates.js";
-import { countVisitors, dayKey, visitSummary } from "../services/visitStats.js";
+import { countVisitors, dayKey, daysUpTo, visitSummary } from "../services/visitStats.js";
 
 // ---------- sign in ----------
 
@@ -222,13 +222,23 @@ export async function stats(req, res) {
   });
 }
 
-// GET /api/admin/visitors?days=7&step=checkout
+// GET /api/admin/visitors?days=10&day=2026-12-23&step=checkout
+// day: show only that day (the chart still shows the days around it).
 export async function visitors(req, res) {
-  const days = [7, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 7;
+  const days = [7, 10, 14, 30].includes(Number(req.query.days)) ? Number(req.query.days) : 10;
   const now = new Date();
-  const keys = Array.from({ length: days }, (_, i) => dayKey(now.getTime() - (days - 1 - i) * 86400000));
+  const today = dayKey(now);
+  const asked = String(req.query.day || "");
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(asked) && !Number.isNaN(Date.parse(asked)) && asked <= today ? asked : "";
+
+  // The chart ends today, or on the chosen day when that is further back.
+  let chartKeys = daysUpTo(today, days);
+  if (day && day < chartKeys[0]) chartKeys = daysUpTo(day, days);
+
   res.set("Cache-Control", "no-store");
-  res.json(await visitSummary(keys, { now, step: String(req.query.step || "") }));
+  res.json(
+    await visitSummary(day ? [day] : chartKeys, { now, chartKeys, step: String(req.query.step || "") }),
+  );
 }
 
 // ---------- notifications ----------

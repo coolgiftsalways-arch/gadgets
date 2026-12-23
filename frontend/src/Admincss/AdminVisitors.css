@@ -8,6 +8,83 @@
      white-space: nowrap;
 }
 
+.gad-visit-chart>button {
+     padding: 0;
+     border: 0;
+     background: transparent;
+     font-family: inherit;
+     cursor: pointer;
+}
+
+.gad-visit-chart>button:hover i {
+     opacity: .75;
+}
+
+.gad-visit-chart>button.dim i {
+     opacity: .3;
+}
+
+.gad-visit-chart>button[aria-pressed="true"] span {
+     color: var(--gad-admin-text);
+     font-weight: 700;
+}
+
+.gad-visit-when {
+     display: flex;
+     align-items: center;
+     justify-content: flex-end;
+     flex-wrap: wrap;
+     gap: 10px 14px;
+}
+
+.gad-visit-when label {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     color: var(--gad-admin-muted);
+     font-size: 12px;
+     font-weight: 600;
+     white-space: nowrap;
+}
+
+.gad-visit-when input,
+.gad-visit-when select {
+     min-height: 38px;
+     padding: 0 10px;
+     border: 1px solid var(--gad-admin-line);
+     border-radius: 6px;
+     background: var(--gad-admin-panel);
+     color: var(--gad-admin-text);
+     font-family: inherit;
+     font-size: 12px;
+}
+
+:root[data-admin-theme="dark"] .gad-visit-when input {
+     color-scheme: dark;
+}
+
+.gad-visit-day {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 6px 12px;
+     margin: 0 0 14px;
+     color: var(--gad-admin-text);
+     font-size: 13px;
+}
+
+.gad-visit-day button {
+     padding: 6px 12px;
+     border: 1px solid var(--gad-admin-line);
+     border-radius: 99px;
+     background: var(--gad-admin-panel);
+     color: var(--gad-admin-text);
+     font-family: inherit;
+     font-size: 12px;
+     font-weight: 600;
+     cursor: pointer;
+}
+
 .gad-visit-recent {
      margin-top: 17px;
 }
@@ -188,6 +265,15 @@
 }
 
 @media (max-width: 760px) {
+
+     .gad-dashboard-header:has(.gad-visit-when) {
+          flex-direction: column;
+          gap: 14px;
+     }
+
+     .gad-visit-when {
+          justify-content: flex-start;
+     }
 
      .gad-dashboard-stats.gad-visit-cards {
           grid-template-columns: repeat(2, minmax(0, 1fr));

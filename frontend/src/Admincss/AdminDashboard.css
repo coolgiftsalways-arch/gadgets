@@ -563,7 +563,8 @@
      margin-top: 18px;
 }
 
-.gad-visit-chart>div {
+.gad-visit-chart>div,
+.gad-visit-chart>button {
      flex: 1;
      min-width: 0;
      display: flex;

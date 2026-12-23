@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Banknote, CalendarDays, CreditCard, Eye, FileText, Radio, RotateCcw, ShoppingBag, Smartphone, Users } from "lucide-react";
-import { adminFetch, formatDateTime, formatTime } from "./api";
+import { adminFetch, formatDate, formatDateTime, formatTime } from "./api";
 import "../Admincss/AdminDashboard.css";
 import "../Admincss/AdminVisitors.css";
 
@@ -23,6 +23,10 @@ const FILTERS = [
   ["checkout", "Reached checkout"],
   ["ordered", "Ordered"],
 ];
+
+// "2026-12-23" for today (0) or an earlier day, in India time.
+const dateKey = (daysAgo) =>
+  new Date(Date.now() - daysAgo * 86400000).toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
 function ago(date) {
   const minutes = Math.floor((Date.now() - new Date(date).getTime()) / 60000);
@@ -74,13 +78,14 @@ function RankPanel({ eyebrow, title, rows, empty, extra }) {
 
 const AdminVisitors = () => {
   const [visits, setVisits] = useState(null);
-  const [days, setDays] = useState(7);
+  const [days, setDays] = useState(10);
+  const [day, setDay] = useState(""); // "" = the whole period
   const [step, setStep] = useState("");
   const [error, setError] = useState("");
 
   const load = useCallback(
-    () => adminFetch(`/visitors?days=${days}&step=${step}`),
-    [days, step],
+    () => adminFetch(`/visitors?days=${days}&day=${day}&step=${step}`),
+    [days, day, step],
   );
 
   // Load now, then refresh every 20 seconds.
@@ -102,7 +107,8 @@ const AdminVisitors = () => {
     };
   }, [load]);
 
-  const period = `LAST ${days} DAYS`;
+  const dayName = day ? formatDate(`${day}T12:00:00+05:30`) : "";
+  const period = day ? dayName.toUpperCase() : `LAST ${days} DAYS`;
   const pageName = (path) =>
     path.startsWith("/product/")
       ? visits?.productNames?.[path.slice(9)] || path.slice(9)
@@ -114,8 +120,8 @@ const AdminVisitors = () => {
     ["TODAY", visits?.today, "Visitors today", CalendarDays],
     ["RIGHT NOW", visits?.online, "Active in the last 5 minutes", Radio],
     [period, visits?.visitors, "Different visitors", Users],
-    ["CAME BACK", visits?.returning, `${share(visits?.returning || 0)} came on more than one day`, RotateCcw],
-    ["PAGES VIEWED", visits?.views, `In the last ${days} days`, FileText],
+    ["CAME BACK", visits?.returning, day ? "Had visited on an earlier day" : `${share(visits?.returning || 0)} came on more than one day`, RotateCcw],
+    ["PAGES VIEWED", visits?.views, day ? `On ${dayName}` : `In the last ${days} days`, FileText],
     ["LEFT AFTER 1 PAGE", visits?.onePage, `${share(visits?.onePage || 0)} of visitors`, Eye],
   ];
 
@@ -129,7 +135,7 @@ const AdminVisitors = () => {
   ];
 
   const chart = visits?.chart || [];
-  const max = Math.max(1, ...chart.map((day) => day.visitors));
+  const max = Math.max(1, ...chart.map((item) => item.visitors));
   const hours = visits?.hours || [];
   const maxHour = Math.max(1, ...hours);
   const busiest = hours.some(Boolean) ? hours.indexOf(Math.max(...hours)) : -1;
@@ -149,17 +155,41 @@ const AdminVisitors = () => {
           </h1>
           <p>Who visits your shop, what they look at, and how many go on to order.</p>
         </div>
-        <select
-          className="gad-panel-period"
-          value={days}
-          onChange={(event) => setDays(Number(event.target.value))}
-          aria-label="Period"
-        >
-          <option value={7}>LAST 7 DAYS</option>
-          <option value={14}>LAST 14 DAYS</option>
-          <option value={30}>LAST 30 DAYS</option>
-        </select>
+        <div className="gad-visit-when">
+          <select
+            className="gad-panel-period"
+            value={day ? "" : days}
+            onChange={(event) => {
+              setDays(Number(event.target.value));
+              setDay("");
+            }}
+            aria-label="Period"
+          >
+            {day && <option value="" disabled>ONE DAY</option>}
+            <option value={7}>LAST 7 DAYS</option>
+            <option value={10}>LAST 10 DAYS</option>
+            <option value={14}>LAST 14 DAYS</option>
+            <option value={30}>LAST 30 DAYS</option>
+          </select>
+          <label>
+            Check a day
+            <input
+              type="date"
+              value={day}
+              min={dateKey(89) /* records are kept for 90 days */}
+              max={dateKey(0)}
+              onChange={(event) => setDay(event.target.value)}
+            />
+          </label>
+        </div>
       </header>
+
+      {day && (
+        <p className="gad-visit-day">
+          Showing only <strong>{dayName}</strong>
+          <button type="button" onClick={() => setDay("")}>Show last {days} days</button>
+        </p>
+      )}
 
       {error && <p role="alert">{error}</p>}
 
@@ -180,25 +210,33 @@ const AdminVisitors = () => {
         <article className="gad-dashboard-panel">
           <div className="gad-panel-heading">
             <div>
-              <span className="gad-dashboard-eyebrow">{period}</span>
+              <span className="gad-dashboard-eyebrow">TAP A DAY TO SEE ONLY THAT DAY</span>
               <h2>Visitors per day<span>.</span></h2>
             </div>
           </div>
-          <div className="gad-visit-chart" role="img" aria-label={`Visitors per day, last ${days} days`}>
-            {chart.map((day, index) => (
-              <div key={day.date} title={`${day.date}: ${day.visitors} visitor(s)`}>
-                {chart.length === 7 && <b>{number(day.visitors)}</b>}
-                <i style={{ height: `${(day.visitors / max) * 220}px` }} />
+          <div className="gad-visit-chart" role="group" aria-label="Visitors per day">
+            {chart.map((item, index) => (
+              <button
+                type="button"
+                key={item.date}
+                title={`${formatDate(`${item.date}T12:00:00+05:30`)}: ${item.visitors} visitor(s)`}
+                aria-label={`${formatDate(`${item.date}T12:00:00+05:30`)}: ${item.visitors} visitors`}
+                aria-pressed={item.date === day}
+                className={day && item.date !== day ? "dim" : ""}
+                onClick={() => setDay(item.date === day ? "" : item.date)}
+              >
+                {chart.length <= 14 && <b>{number(item.visitors)}</b>}
+                <i style={{ height: `${(item.visitors / max) * 220}px` }} />
                 <span>
-                  {chart.length < 30 || (chart.length - 1 - index) % 5 === 0 ? day.date.slice(8) : "\u00a0"}
+                  {chart.length < 30 || (chart.length - 1 - index) % 5 === 0 ? item.date.slice(8) : "\u00a0"}
                 </span>
-              </div>
+              </button>
             ))}
           </div>
           <p className="gad-panel-footnote">
             {visits?.since
               ? `Showing visits from ${formatDateTime(visits.since)}.`
-              : "No visitors counted yet."}{" "}
+              : day ? `No visitors counted on ${dayName}.` : "No visitors counted yet."}{" "}
             Your own visits and known bots are left out.
           </p>
         </article>
@@ -279,7 +317,7 @@ const AdminVisitors = () => {
               </details>
             );
           })}
-          {visits && !visits.recent.length && <p className="gad-panel-footnote">No visitors to show yet.</p>}
+          {visits && !visits.recent.length && <p className="gad-panel-footnote">No visitors to show.</p>}
         </div>
       </section>
 
