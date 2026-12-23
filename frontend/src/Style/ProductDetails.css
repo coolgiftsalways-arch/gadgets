@@ -24,101 +24,439 @@
      margin: auto;
 }
 
+/* =========================================
+   PRODUCT: PHOTO, PRICE CARDS, BUY BUTTONS
+========================================= */
+
 .pd-breadcrumb {
      display: flex;
      align-items: center;
-     gap: 10px;
-     padding: 24px 0;
-     color: rgba(16, 16, 14, .5);
-     font-size: 9px;
-     letter-spacing: .13em;
+     gap: 6px;
+     padding: 18px 0;
+     color: #6b6b63;
+     font-size: 13px;
 }
 
 .pd-breadcrumb a {
      color: inherit;
-     text-decoration: none;
+}
+
+.pd-breadcrumb svg {
+     flex: none;
 }
 
 .pd-breadcrumb span {
      color: var(--pd-black);
+     overflow: hidden;
+     text-overflow: ellipsis;
+     white-space: nowrap;
 }
 
 .pd-product-layout {
      display: grid;
-     grid-template-columns: 1.08fr .92fr;
-     gap: clamp(35px, 6vw, 100px);
-     padding: 12px 0 100px;
-     align-items: center;
+     grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+     gap: clamp(32px, 5vw, 80px);
+     padding: 4px 0 80px;
+     align-items: start;
 }
 
-.pd-gallery {
-     min-height: 650px;
-     position: relative;
+.pd-stage {
+     aspect-ratio: 1;
+     overflow: hidden;
+     border-radius: 18px;
+     background: #f1e9d8;
+}
+
+.pd-stage>img,
+.pd-stage>video {
+     display: block;
+     width: 100%;
+     height: 100%;
+     object-fit: contain;
+}
+
+.pd-stage>video {
+     background: #000;
+}
+
+.pd-stage>.pd-artwork {
+     height: 100%;
+}
+
+.pd-thumbs {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 10px;
+     margin-top: 12px;
+}
+
+.pd-thumb {
+     width: 64px;
+     height: 64px;
+     padding: 0;
+     display: grid;
+     place-items: center;
+     overflow: hidden;
+     border: 2px solid transparent;
+     border-radius: 12px;
+     background: var(--pd-black);
+     color: #fff;
+     cursor: pointer;
+}
+
+.pd-thumb.active {
+     border-color: var(--pd-blue);
+}
+
+.pd-thumb img {
+     width: 100%;
+     height: 100%;
+     object-fit: cover;
+}
+
+.pd-info {
+     max-width: 600px;
+}
+
+.pd-title-row {
+     display: flex;
+     align-items: flex-start;
+     justify-content: space-between;
+     gap: 14px;
+}
+
+.pd-info h1 {
+     margin: 0;
+     font: 700 clamp(26px, 2.8vw, 38px)/1.15 "Space Grotesk", sans-serif;
+     letter-spacing: -.03em;
+}
+
+.pd-wishlist {
+     flex: none;
+     width: 42px;
+     height: 42px;
+     display: grid;
+     place-items: center;
+     border: 1px solid #10100e30;
+     border-radius: 50%;
+     background: transparent;
+     color: var(--pd-black);
+     cursor: pointer;
+}
+
+.pd-wishlist.active {
+     color: var(--pd-blue);
+}
+
+.pd-price-row {
+     display: flex;
+     align-items: center;
+     flex-wrap: wrap;
+     gap: 6px 12px;
+     margin-top: 16px;
+}
+
+.pd-price-row>strong {
+     font-size: 34px;
+     line-height: 1.1;
+     letter-spacing: -.04em;
+}
+
+.pd-price-row del {
+     color: #6b6b63;
+     font-size: 18px;
+}
+
+.pd-discount {
+     padding: 5px 11px;
+     border-radius: 99px;
+     background: var(--pd-yellow);
+     font-size: 12px;
+     font-weight: 700;
+}
+
+.pd-price-note {
+     margin: 6px 0 0;
+     color: #5d5d55;
+     font-size: 14px;
+}
+
+.pd-price-note strong {
+     color: #14693a;
+}
+
+/* UPI price | Cash on Delivery price */
+
+.pd-pay-options {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 10px;
+     margin-top: 18px;
+}
+
+.pd-pay-card {
+     min-width: 0;
+     display: flex;
+     flex-direction: column;
+     align-items: flex-start;
+     gap: 6px;
+     padding: 14px;
+     border: 1.5px solid #10100e2b;
+     border-radius: 16px;
+     background: #fff;
+     color: var(--pd-black);
+     font-family: inherit;
+     text-align: left;
+     cursor: pointer;
+     transition: border-color .2s ease, background .2s ease;
+}
+
+.pd-pay-card.selected {
+     border-color: #1d7a3a;
+     background: #edf6ea;
+     box-shadow: 0 0 0 1px #1d7a3a;
+}
+
+.pd-pay-name {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     font-size: 14px;
+     font-weight: 600;
+     line-height: 1.2;
+}
+
+.pd-pay-radio {
+     flex: none;
+     width: 18px;
+     height: 18px;
+     border: 1.5px solid #10100e70;
+     border-radius: 50%;
+}
+
+.pd-pay-card.selected .pd-pay-radio {
+     border: 5px solid #1d7a3a;
+     background: #fff;
+}
+
+.pd-pay-card>strong {
+     font-size: 24px;
+     line-height: 1.1;
+     letter-spacing: -.03em;
+}
+
+.pd-pay-badge {
+     padding: 3px 8px;
+     border-radius: 6px;
+     background: #1d7a3a;
+     color: #fff;
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: .04em;
+}
+
+.pd-pay-card small {
+     color: #5d5d55;
+     font-size: 13px;
+     line-height: 1.35;
+}
+
+.pd-upi-perk,
+.pd-free-delivery {
+     display: flex;
+     align-items: flex-start;
+     gap: 9px;
+     margin: 12px 0 0;
+     font-size: 14px;
+     line-height: 1.4;
+}
+
+.pd-upi-perk {
+     padding: 11px 13px;
+     border-radius: 12px;
+     background: #f8ecd0;
+}
+
+.pd-upi-perk svg,
+.pd-free-delivery svg {
+     flex: none;
+     margin-top: 1px;
+     color: var(--pd-blue);
+}
+
+.pd-option-block {
+     margin-top: 22px;
+}
+
+.pd-option-heading {
+     color: #5d5d55;
+     font-size: 14px;
+}
+
+.pd-option-heading strong {
+     color: var(--pd-black);
+     text-transform: capitalize;
+}
+
+.pd-size-block .pd-option-heading strong {
+     text-transform: none;
+}
+
+.pd-color-options {
+     display: flex;
+     flex-wrap: wrap;
+     gap: 8px;
+     margin-top: 10px;
+}
+
+.pd-color {
+     min-height: 44px;
+     padding: 0 16px 0 12px;
+     display: inline-flex;
+     align-items: center;
+     gap: 8px;
+     border: 1.5px solid #10100e2b;
+     border-radius: 99px;
+     background: #fff;
+     color: var(--pd-black);
+     font: 600 14px "Space Grotesk", sans-serif;
+     text-transform: capitalize;
+     cursor: pointer;
+}
+
+.pd-color i {
+     width: 18px;
+     height: 18px;
+     border: 1px solid #10100e30;
+     border-radius: 50%;
+}
+
+.pd-color.selected {
+     border-color: var(--pd-blue);
+     box-shadow: 0 0 0 1px var(--pd-blue);
+}
+
+.pd-quantity-row {
+     display: flex;
+     align-items: center;
+     gap: 16px;
+     margin: 22px 0 18px;
+}
+
+.pd-quantity {
+     display: flex;
+     align-items: center;
+     border: 1.5px solid #10100e2b;
+     border-radius: 99px;
+     background: #fff;
+}
+
+.pd-quantity button {
+     width: 44px;
+     height: 44px;
+     display: grid;
+     place-items: center;
+     border: 0;
+     background: transparent;
+     color: var(--pd-black);
+     cursor: pointer;
+}
+
+.pd-quantity strong {
+     min-width: 26px;
+     text-align: center;
+     font-size: 15px;
+}
+
+.pd-stock {
+     display: flex;
+     align-items: center;
+     gap: 8px;
+     margin: 0 0 14px;
+     font-size: 14px;
+     font-weight: 600;
+}
+
+.pd-stock.low {
+     color: #a4500a;
+}
+
+.pd-stock-dot {
+     width: 8px;
+     height: 8px;
+     border-radius: 50%;
+     background: currentColor;
+}
+
+.pd-actions {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     gap: 10px;
+}
+
+.pd-actions button {
+     min-height: 54px;
+     padding: 0 10px;
      display: flex;
      align-items: center;
      justify-content: center;
-     overflow: hidden;
-     padding: 25px;
+     gap: 9px;
+     border: 1.5px solid var(--pd-blue);
+     border-radius: 12px;
+     font: 700 14px "Space Grotesk", sans-serif;
+     letter-spacing: .03em;
+     cursor: pointer;
+}
+
+.pd-add-button {
+     background: transparent;
+     color: var(--pd-blue);
+}
+
+.pd-buy-button {
      background: var(--pd-blue);
      color: var(--pd-cream);
 }
 
-.pd-gallery:before {
-     content: "";
-     position: absolute;
-     width: 70%;
+/* Out of stock: buttons still answer a tap (with a message) but look switched off */
+
+.pd-actions.is-sold-out button {
+     opacity: .45;
+     cursor: not-allowed;
+}
+
+.pd-page button:focus-visible {
+     outline: 2px solid var(--pd-black);
+     outline-offset: 3px;
+}
+
+.pd-overview-photo {
+     width: 100%;
      aspect-ratio: 1;
-     border: 1px solid rgba(244, 237, 218, .17);
-     border-radius: 50%;
-     left: 14%;
-     top: 14%;
+     object-fit: cover;
+     border-radius: 16px;
 }
 
-.pd-gallery-rail {
-     position: absolute;
-     z-index: 3;
-     left: 25px;
-     top: 25px;
-     bottom: 25px;
-     display: flex;
-     flex-direction: column;
-     align-items: center;
-     gap: 15px;
+@media (max-width: 900px) {
+     .pd-product-layout {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 20px;
+          padding-bottom: 56px;
+     }
+
+     .pd-info {
+          max-width: none;
+     }
 }
 
-.pd-gallery-count {
-     font-size: 9px;
-     letter-spacing: .12em;
-}
+@media (max-width: 600px) {
+     .pd-breadcrumb {
+          padding: 14px 0;
+     }
 
-.pd-thumb {
-     width: 52px;
-     height: 52px;
-     display: grid;
-     place-items: center;
-     border: 1px solid var(--pd-yellow);
-     color: var(--pd-yellow);
-}
-
-.pd-rail-note {
-     writing-mode: vertical-rl;
-     transform: rotate(180deg);
-     margin-top: auto;
-     font-size: 8px;
-     letter-spacing: .16em;
-     opacity: .65;
-}
-
-.pd-gallery-bottom {
-     position: absolute;
-     bottom: 22px;
-     left: 25px;
-     right: 25px;
-     display: flex;
-     justify-content: space-between;
-     font-size: 8px;
-     letter-spacing: .13em;
-     opacity: .7;
+     .pd-pay-card {
+          padding: 12px;
+     }
 }
 
 .pd-artwork {
@@ -131,13 +469,6 @@
      overflow: hidden;
      background: linear-gradient(145deg, #2d8058, #164b35 70%);
      color: var(--pd-cream);
-}
-
-.pd-artwork-large {
-     width: 88%;
-     min-height: 510px;
-     background: transparent;
-     overflow: visible;
 }
 
 .pd-artwork-grid {
@@ -214,17 +545,6 @@
      font-size: 42px;
 }
 
-.pd-info {
-     padding: 12px 0;
-     max-width: 620px;
-}
-
-.pd-info-topline {
-     display: flex;
-     justify-content: space-between;
-     align-items: center;
-}
-
 .pd-eyebrow {
      display: inline-flex;
      align-items: center;
@@ -242,154 +562,13 @@
      border-radius: 50%;
 }
 
-.pd-wishlist {
-     width: 42px;
-     height: 42px;
-     display: grid;
-     place-items: center;
-     border: 1px solid #10100e40;
-     border-radius: 50%;
-     background: transparent;
-     cursor: pointer;
-}
-
-.pd-wishlist.active {
-     background: var(--pd-yellow);
-}
-
-.pd-index {
-     display: block;
-     margin-top: 40px;
-     color: #10100e80;
-     font-size: 9px;
-     letter-spacing: .16em;
-}
-
-.pd-info h1 {
-     margin: 10px 0 0;
-     font: 400 clamp(54px, 7vw, 100px)/.95 "Anton", sans-serif;
-     letter-spacing: -.025em;
-}
-
-.pd-info h1 span,
 .pd-details-title h2 em {
      color: var(--pd-blue);
-}
-
-.pd-tagline {
-     margin: 14px 0 18px;
-     font-size: 10px;
-     letter-spacing: .2em;
-     font-weight: 700;
-}
-
-.pd-rating {
-     display: flex;
-     align-items: center;
-     gap: 8px;
-     font-size: 10px;
-}
-
-.pd-stars {
-     display: flex;
-     gap: 2px;
-     color: var(--pd-blue);
-}
-
-.pd-rating>span:last-child {
-     color: #10100e80;
-}
-
-.pd-price-row {
-     display: flex;
-     align-items: center;
-     flex-wrap: wrap;
-     gap: 13px;
-     margin: 22px 0 15px;
-}
-
-.pd-price-row>strong {
-     font-size: 34px;
-     letter-spacing: -.06em;
-}
-
-.pd-price-row del {
-     color: #10100e70;
-     font-size: 13px;
-}
-
-.pd-discount {
-     padding: 6px 9px;
-     background: var(--pd-yellow);
-     font-size: 9px;
-     font-weight: 700;
-}
-
-.pd-description {
-     max-width: 520px;
-     color: #10100eb0;
-     font-size: 12px;
-     line-height: 1.8;
-}
-
-.pd-option-block {
-     margin-top: 26px;
-     padding-top: 18px;
-     border-top: 1px solid #10100e25;
-}
-
-.pd-option-heading {
-     display: flex;
-     justify-content: space-between;
-     font-size: 9px;
-     letter-spacing: .12em;
-}
-
-.pd-color-options {
-     display: flex;
-     gap: 12px;
-     margin-top: 15px;
-}
-
-.pd-swatch {
-     width: 31px;
-     height: 31px;
-     display: grid;
-     place-items: center;
-     border: 1px solid #10100e40;
-     border-radius: 50%;
-     background: #e8dfc8;
-     color: var(--pd-blue);
-     cursor: pointer;
-}
-
-.pd-midnight,
-.pd-black {
-     background: #10100e;
-     color: var(--pd-yellow);
-}
-
-.pd-blue {
-     background: var(--pd-blue);
-     color: var(--pd-yellow);
-}
-
-.pd-silver {
-     background: #c5c8c8;
-}
-
-.pd-swatch.selected {
-     outline: 2px solid var(--pd-blue);
-     outline-offset: 3px;
 }
 
 /* ---------- size picker ---------- */
 .pd-size-block {
      margin-top: 22px;
-}
-
-.pd-size-block .pd-option-heading strong {
-     letter-spacing: .08em;
 }
 
 .pd-size-options {
@@ -449,9 +628,6 @@
      background: #10100e55;
      transform: rotate(-24deg);
 }
-
-/* "please pick a size" state */
-.pd-size-block.has-error .pd-option-heading strong,
 .pd-size-error {
      color: #c2410c;
 }
@@ -507,43 +683,6 @@
      }
 }
 
-.pd-quantity-row {
-     display: flex;
-     align-items: center;
-     gap: 18px;
-     margin: 24px 0 16px;
-}
-
-.pd-quantity {
-     height: 41px;
-     display: flex;
-     align-items: center;
-     border: 1px solid #10100e50;
-}
-
-.pd-quantity button {
-     width: 39px;
-     height: 39px;
-     display: grid;
-     place-items: center;
-     border: 0;
-     background: transparent;
-     cursor: pointer;
-}
-
-.pd-quantity strong {
-     min-width: 35px;
-     text-align: center;
-     font-size: 11px;
-}
-
-.pd-actions {
-     display: grid;
-     grid-template-columns: 1.15fr .85fr;
-     gap: 10px;
-}
-
-.pd-actions button,
 .pd-primary-button {
      min-height: 54px;
      padding: 0 18px;
@@ -558,68 +697,16 @@
      transition: transform .25s;
 }
 
-.pd-actions button:hover {
-     transform: translateY(-3px);
-}
-
-.pd-add-button,
 .pd-primary-button {
      background: var(--pd-yellow);
      color: var(--pd-black);
      border: 1px solid var(--pd-yellow);
 }
 
-.pd-buy-button {
-     background: var(--pd-blue);
-     color: var(--pd-cream);
-     border: 1px solid var(--pd-blue);
-}
-
-/* Stock left / out of stock */
-.pd-stock {
-     display: flex;
-     align-items: center;
-     gap: 8px;
-     margin: 4px 0 14px;
-     color: #1d7a3a;
-     font-size: 11px;
-     font-weight: 700;
-     letter-spacing: .1em;
-}
-
-.pd-stock-dot {
-     width: 8px;
-     height: 8px;
-     border-radius: 50%;
-     background: currentColor;
-}
-
-.pd-stock.low {
-     color: #b8620c;
-}
-
-.pd-stock.low .pd-stock-dot {
-     animation: pd-stock-pulse 1.4s ease-in-out infinite;
-}
-
-.pd-stock.out {
-     color: var(--pd-black);
-}
-
 @keyframes pd-stock-pulse {
      50% {
           opacity: .35;
      }
-}
-
-/* Out of stock: buttons still answer a tap (with a message) but look switched off */
-.pd-actions.is-sold-out button {
-     opacity: .45;
-     cursor: not-allowed;
-}
-
-.pd-actions.is-sold-out button:hover {
-     transform: none;
 }
 
 .pd-back-in-stock {
@@ -641,40 +728,6 @@
      gap: 6px;
      color: var(--pd-blue);
      font-size: 11px;
-}
-
-.pd-service-points {
-     display: grid;
-     grid-template-columns: repeat(3, 1fr);
-     gap: 12px;
-     margin-top: 24px;
-     padding-top: 20px;
-     border-top: 1px solid #10100e25;
-}
-
-.pd-service-points>div {
-     display: flex;
-     gap: 8px;
-     align-items: flex-start;
-     color: var(--pd-blue);
-}
-
-.pd-service-points svg {
-     width: 18px;
-}
-
-.pd-service-points span {
-     color: var(--pd-black);
-     font-size: 8px;
-     font-weight: 700;
-}
-
-.pd-service-points small {
-     display: block;
-     margin-top: 4px;
-     color: #10100e80;
-     font-size: 8px;
-     font-weight: 400;
 }
 
 .pd-details {
@@ -991,23 +1044,6 @@
 }
 
 @media(max-width:900px) {
-     .pd-product-layout {
-          grid-template-columns: 1fr;
-          gap: 35px;
-          padding-bottom: 65px;
-     }
-
-     .pd-gallery {
-          min-height: 560px;
-     }
-
-     .pd-artwork-large {
-          min-height: 450px;
-     }
-
-     .pd-info {
-          max-width: none;
-     }
 
      .pd-details {
           grid-template-columns: 1fr;
@@ -1021,89 +1057,8 @@
           width: calc(100% - 32px);
      }
 
-     .pd-breadcrumb {
-          padding: 17px 0;
-          font-size: 8px;
-     }
-
-     .pd-product-layout {
-          padding-top: 0;
-          gap: 28px;
-     }
-
-     .pd-gallery {
-          min-height: 390px;
-          padding: 12px;
-     }
-
-     .pd-gallery-rail {
-          left: 12px;
-          top: 15px;
-          bottom: 15px;
-          gap: 9px;
-     }
-
-     .pd-thumb {
-          width: 39px;
-          height: 39px;
-     }
-
-     .pd-artwork-large {
-          min-height: 350px;
-          width: 90%;
-     }
-
      .pd-art-disc {
           width: 190px;
-     }
-
-     .pd-gallery-bottom {
-          left: 12px;
-          right: 12px;
-          bottom: 12px;
-          font-size: 7px;
-     }
-
-     .pd-index {
-          margin-top: 25px;
-     }
-
-     .pd-info h1 {
-          font-size: 56px;
-     }
-
-     .pd-tagline {
-          font-size: 9px;
-          letter-spacing: .14em;
-     }
-
-     .pd-price-row>strong {
-          font-size: 29px;
-     }
-
-     .pd-description {
-          font-size: 11px;
-     }
-
-     .pd-actions {
-          grid-template-columns: 1fr;
-     }
-
-     .pd-service-points {
-          gap: 7px;
-     }
-
-     .pd-service-points>div {
-          gap: 5px;
-     }
-
-     .pd-service-points svg {
-          width: 15px;
-     }
-
-     .pd-service-points span,
-     .pd-service-points small {
-          font-size: 7px;
      }
 
      .pd-details {
@@ -1285,30 +1240,6 @@
      .pd-related .pd-related-meta h3 {
           font-size: 16px;
      }
-}
-
-/* Price after the UPI discount, right under the main price */
-.pd-upi-price {
-     display: flex;
-     align-items: flex-start;
-     gap: 8px;
-     margin: -4px 0 16px;
-     padding: 10px 12px;
-     border: 1px dashed #1d7a3a;
-     border-radius: 10px;
-     background: rgba(29, 122, 58, .08);
-     color: #14532d;
-     font-size: 13px;
-     line-height: 1.4;
-}
-
-.pd-upi-price svg {
-     flex: none;
-     margin-top: 2px;
-}
-
-.pd-upi-price strong {
-     font-size: 16px;
 }
 
 /* Phones: price + BUY NOW stuck to the bottom of the screen */

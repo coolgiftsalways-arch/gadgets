@@ -2,19 +2,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
-  Banknote,
   ArrowUpRight,
   Check,
   ChevronRight,
+  Gift,
   Heart,
   Minus,
   Package,
   Play,
   Plus,
-  RotateCcw,
   ShieldCheck,
   ShoppingBag,
-  Smartphone,
   Sparkles,
   Truck,
 } from "lucide-react";
@@ -39,10 +37,10 @@ function getCart() {
   }
 }
 
-function ProductArtwork({ product, large = false }) {
+function ProductArtwork({ product }) {
   const Icon = product.icon;
   return (
-    <div className={`pd-artwork ${large ? "pd-artwork-large" : ""}`}>
+    <div className="pd-artwork">
       <div className="pd-artwork-grid" />
       <div className="pd-orbit pd-orbit-one" />
       <div className="pd-orbit pd-orbit-two" />
@@ -165,6 +163,8 @@ export default function ProductDetails() {
   const [sizeError, setSizeError] = useState(false);
   const [tab, setTab] = useState("overview");
   const [added, setAdded] = useState(false);
+  // Which price card is picked; BUY NOW opens the checkout with the same choice.
+  const [payChoice, setPayChoice] = useState("upi");
   const [saved, setSaved] = useState(false);
 
   // "You may also like": your real products from the database —
@@ -355,18 +355,38 @@ export default function ProductDetails() {
   };
 
   const buyNow = () => {
-    if (addToCart()) navigate("/checkout");
+    if (addToCart()) {
+      navigate("/checkout", { state: { paymentMethod: payMethod } });
+    }
   };
 
-  // Price after the UPI discount (same rounding as the checkout).
-  const basePrice = Number(product?.numericPrice) || 0;
-  const upiPercent = store?.payment?.upi?.enabled
-    ? Number(store.payment.upi.discountPercent) || 0
-    : 0;
-  const upiPrice =
-    upiPercent > 0 && basePrice > 0
-      ? basePrice - Math.round((basePrice * upiPercent) / 100)
-      : 0;
+  // UPI and Cash on Delivery prices for one piece (same rounding as the checkout).
+  const basePrice = Number(product.numericPrice) || 0;
+  const mrp = live?.compareAtPrice > basePrice ? live.compareAtPrice : basePrice;
+  const upi = store?.payment?.upi;
+  const cod = store?.payment?.cod;
+  const priceFor = (option) => {
+    const price =
+      basePrice -
+      Math.round((basePrice * (Number(option?.discountPercent) || 0)) / 100);
+    return {
+      price,
+      saving: mrp - price,
+      percentOff: mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0,
+    };
+  };
+  const upiPrice = priceFor(upi);
+  const codPrice = priceFor(cod);
+  const payMethod =
+    upi?.enabled && cod?.enabled ? payChoice : cod?.enabled ? "cod" : "upi";
+  const picked = payMethod === "cod" ? codPrice : upiPrice;
+  const upiExtra = codPrice.price - upiPrice.price;
+  const codAdvance = Math.min(Number(cod?.advance) || 0, codPrice.price);
+  const upiGifts = [
+    store?.campaign?.gift && "free surprise gift",
+    store?.campaign?.voucher &&
+      `${rupees(store.campaign.voucher.amount)} voucher for your next order`,
+  ].filter(Boolean);
 
   return (
     <main className="pd-page">
@@ -381,78 +401,10 @@ export default function ProductDetails() {
 
         <section className="pd-product-layout">
           <div className="pd-gallery">
-            <div className="pd-gallery-rail">
-              <span className="pd-gallery-count">
-                {String(media.length ? activeMedia + 1 : 1).padStart(2, "0")} /{" "}
-                {String(media.length || 1).padStart(2, "0")}
-              </span>
-              {media.length ? (
-                media.map((item, index) => (
-                  <button
-                    type="button"
-                    key={item.src}
-                    className="pd-thumb"
-                    onClick={() => setActiveMedia(index)}
-                    aria-label={`Show ${item.type} ${index + 1}`}
-                    style={{
-                      padding: 0,
-                      overflow: "hidden",
-                      outline:
-                        index === activeMedia ? "2px solid #164e74" : "none",
-                      cursor: "pointer",
-                    }}
-                  >
-                    {item.type === "image" ? (
-                      <img
-                        src={item.src}
-                        alt=""
-                        style={{
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                        }}
-                      />
-                    ) : (
-                      <Play size={22} />
-                    )}
-                  </button>
-                ))
-              ) : (
-                <div className="pd-thumb">
-                  <product.icon size={25} strokeWidth={1.3} />
-                </div>
-              )}
-              <span className="pd-rail-note">OBJECT / DETAIL</span>
-            </div>
-            {current?.type === "image" ? (
-              <div
-                className="pd-artwork pd-artwork-large"
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  overflow: "hidden",
-                }}
-              >
-                <img
-                  src={current.src}
-                  alt={product.name}
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                  }}
-                />
-              </div>
-            ) : current?.type === "video" ? (
-              <div
-                className="pd-artwork pd-artwork-large"
-                style={{
-                  display: "grid",
-                  placeItems: "center",
-                  overflow: "hidden",
-                  background: "#000",
-                }}
-              >
+            <div className="pd-stage">
+              {current?.type === "image" ? (
+                <img src={current.src} alt={product.name} />
+              ) : current?.type === "video" ? (
                 <video
                   key={current.src}
                   src={current.src}
@@ -461,45 +413,46 @@ export default function ProductDetails() {
                   autoPlay
                   muted
                   loop
-                  style={{
-                    width: "100%",
-                    height: "100%",
-                    objectFit: "contain",
-                  }}
                 />
-              </div>
-            ) : (
-              <ProductArtwork product={product} large />
-            )}
-            <div className="pd-gallery-bottom">
-              <span>DESIGNED FOR EVERYDAY</span>
-              <span>GADGETÉ® — 2026</span>
+              ) : (
+                <ProductArtwork product={product} />
+              )}
             </div>
+            {media.length > 1 && (
+              <div className="pd-thumbs">
+                {media.map((item, index) => (
+                  <button
+                    type="button"
+                    key={item.src}
+                    className={`pd-thumb ${index === activeMedia ? "active" : ""}`}
+                    onClick={() => setActiveMedia(index)}
+                    aria-label={`Show ${item.type} ${index + 1}`}
+                    aria-pressed={index === activeMedia}
+                  >
+                    {item.type === "image" ? (
+                      <img src={item.src} alt="" />
+                    ) : (
+                      <Play size={20} fill="currentColor" />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="pd-info">
-            <div className="pd-info-topline">
-              <span className="pd-eyebrow">
-                <i />
-                {product.category}
-              </span>
+            <div className="pd-title-row">
+              <h1>{product.name}</h1>
               <button
                 className={`pd-wishlist ${saved ? "active" : ""}`}
                 onClick={() => setSaved(!saved)}
                 aria-label="Save product"
+                aria-pressed={saved}
                 type="button"
               >
                 <Heart size={19} fill={saved ? "currentColor" : "none"} />
               </button>
             </div>
-            <span className="pd-index">
-              OBJECT NO. {product.id} / GADGETÉ SELECT
-            </span>
-            <h1>
-              {product.name}
-              <span>.</span>
-            </h1>
-            <p className="pd-tagline">{product.label}</p>
             {reviewData?.summary?.count > 0 && (
               <a href="#reviews" className="pd-rating-link">
                 <Stars value={reviewData.summary.average} />
@@ -511,44 +464,110 @@ export default function ProductDetails() {
               </a>
             )}
             <div className="pd-price-row">
-              <strong>{product.price}</strong>
-              <del>{product.oldPrice}</del>
-              <span className="pd-discount">{product.discount}</span>
+              <strong>{rupees(picked.price)}</strong>
+              {picked.saving > 0 && (
+                <>
+                  <del>MRP {rupees(mrp)}</del>
+                  <span className="pd-discount">{picked.percentOff}% OFF</span>
+                </>
+              )}
             </div>
-            {upiPrice > 0 && (
-              <p className="pd-upi-price">
-                <Smartphone size={15} />
+            <p className="pd-price-note">
+              {picked.saving > 0 && (
+                <>
+                  You save <strong>{rupees(picked.saving)}</strong>
+                  {store &&
+                    (payMethod === "cod"
+                      ? " with Cash on Delivery"
+                      : " when you pay by UPI")}
+                  {" · "}
+                </>
+              )}
+              Inclusive of all taxes
+            </p>
+
+            {upi?.enabled && cod?.enabled && (
+              <div
+                className="pd-pay-options"
+                role="group"
+                aria-label="Price by payment method"
+              >
+                <button
+                  type="button"
+                  aria-pressed={payMethod === "upi"}
+                  className={`pd-pay-card ${payMethod === "upi" ? "selected" : ""}`}
+                  onClick={() => setPayChoice("upi")}
+                >
+                  <span className="pd-pay-name">
+                    <i className="pd-pay-radio" />
+                    Pay by UPI
+                  </span>
+                  <strong>{rupees(upiPrice.price)}</strong>
+                  {upiExtra > 0 && (
+                    <span className="pd-pay-badge">BEST PRICE</span>
+                  )}
+                  <small>Delivery in {daysLabel(upi.delivery)}</small>
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={payMethod === "cod"}
+                  className={`pd-pay-card ${payMethod === "cod" ? "selected" : ""}`}
+                  onClick={() => setPayChoice("cod")}
+                >
+                  <span className="pd-pay-name">
+                    <i className="pd-pay-radio" />
+                    Cash on Delivery
+                  </span>
+                  <strong>{rupees(codPrice.price)}</strong>
+                  {codAdvance > 0 && (
+                    <small>Pay {rupees(codAdvance)} now, rest on delivery</small>
+                  )}
+                  <small>Delivery in {daysLabel(cod.delivery)}</small>
+                </button>
+              </div>
+            )}
+            {upi?.enabled && (upiExtra > 0 || upiGifts.length > 0) && (
+              <p className="pd-upi-perk">
+                <Gift size={16} />
                 <span>
-                  <strong>{rupees(upiPrice)}</strong> with UPI — you save{" "}
-                  {rupees(basePrice - upiPrice)}
-                  {store?.campaign?.fastDelivery &&
-                    ` · delivery in ${daysLabel(store.campaign.fastDelivery)}`}
+                  {cod?.enabled && upiExtra > 0 ? (
+                    <>
+                      UPI saves you <strong>{rupees(upiExtra)}</strong> more
+                    </>
+                  ) : (
+                    "Pay by UPI"
+                  )}
+                  {upiGifts.length > 0 && ` + ${upiGifts.join(" + ")}`}
                 </span>
               </p>
             )}
-            <p className="pd-description">{product.longDescription}</p>
+            {store && !store.shipping?.fee && (
+              <p className="pd-free-delivery">
+                <Truck size={17} /> Free delivery across India
+              </p>
+            )}
 
-            <div className="pd-option-block">
-              <div className="pd-option-heading">
-                <span>SELECT COLOUR</span>
-                <strong>{color}</strong>
+            {product.colors.length > 0 && (
+              <div className="pd-option-block">
+                <div className="pd-option-heading">
+                  Colour: <strong>{color}</strong>
+                </div>
+                <div className="pd-color-options">
+                  {product.colors.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      aria-pressed={color === item}
+                      className={`pd-color ${color === item ? "selected" : ""}`}
+                      onClick={() => setColor(item)}
+                    >
+                      <i style={swatchStyle(item)} />
+                      {item}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="pd-color-options">
-                {product.colors.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    title={item}
-                    aria-label={`Select ${item}`}
-                    className={`pd-swatch ${color === item ? "selected" : ""}`}
-                    style={swatchStyle(item)}
-                    onClick={() => setColor(item)}
-                  >
-                    {color === item && <Check size={14} />}
-                  </button>
-                ))}
-              </div>
-            </div>
+            )}
 
             {needsSize && (
               <div
@@ -556,9 +575,9 @@ export default function ProductDetails() {
                 className={`pd-option-block pd-size-block ${sizeError ? "has-error" : ""}`}
               >
                 <div className="pd-option-heading">
-                  <span>SELECT SIZE</span>
+                  Size:{" "}
                   <strong>
-                    {size || (sizeError ? "PLEASE CHOOSE A SIZE" : "—")}
+                    {size || (sizeError ? "please choose a size" : "—")}
                   </strong>
                 </div>
                 <div
@@ -598,7 +617,7 @@ export default function ProductDetails() {
             )}
 
             <div className="pd-quantity-row">
-              <span className="pd-option-heading">QUANTITY</span>
+              <span className="pd-option-heading">Quantity</span>
               <div className="pd-quantity">
                 <button
                   type="button"
@@ -607,7 +626,7 @@ export default function ProductDetails() {
                 >
                   <Minus size={14} />
                 </button>
-                <strong>{String(quantity).padStart(2, "0")}</strong>
+                <strong>{quantity}</strong>
                 <button
                   type="button"
                   aria-label="Increase quantity"
@@ -618,16 +637,12 @@ export default function ProductDetails() {
               </div>
             </div>
 
-            {stockLeft !== null && (
-              <p
-                className={`pd-stock ${soldOut ? "out" : stockLeft <= 5 ? "low" : ""}`}
-              >
+            {(soldOut || (stockLeft !== null && stockLeft <= 5)) && (
+              <p className={`pd-stock ${soldOut ? "out" : "low"}`}>
                 <span className="pd-stock-dot" />
                 {soldOut
-                  ? "OUT OF STOCK — restocking soon"
-                  : stockLeft <= 5
-                    ? `ONLY ${stockLeft} LEFT — HURRY!`
-                    : `IN STOCK · ${stockLeft} LEFT`}
+                  ? "Out of stock — restocking soon"
+                  : `Only ${stockLeft} left`}
               </p>
             )}
 
@@ -675,72 +690,6 @@ export default function ProductDetails() {
               </p>
             )}
 
-            {store && (
-              <div className="pd-promise">
-                {store.payment?.upi?.enabled && (
-                  <p>
-                    <Truck />
-                    <span>
-                      <strong>
-                        {store.shipping?.fee ? "Delivery" : "Free delivery"} by{" "}
-                        {deliveryWindow(store.payment.upi.delivery)}
-                      </strong>{" "}
-                      with UPI
-                    </span>
-                  </p>
-                )}
-                {store.payment?.cod?.enabled && (
-                  <p>
-                    <Banknote />
-                    <span>
-                      <strong>Cash on Delivery available</strong> across India
-                      {store.payment.cod.discountPercent > 0 &&
-                        ` — ${store.payment.cod.discountPercent}% off`}
-                      {store.payment.cod.advance > 0 &&
-                        ` (pay ₹${store.payment.cod.advance.toLocaleString("en-IN")} online to confirm, rest on delivery)`}
-                    </span>
-                  </p>
-                )}
-                {store.payment?.upi?.enabled &&
-                  store.payment.upi.discountPercent > 0 && (
-                    <p>
-                      <Smartphone />
-                      <span>
-                        <strong>
-                          Extra {store.payment.upi.discountPercent}% off
-                        </strong>{" "}
-                        when you pay by UPI
-                        {store.campaign?.fastDelivery &&
-                          ` + delivery in ${daysLabel(store.campaign.fastDelivery)}`}
-                        {store.campaign?.gift && " + a FREE surprise gift"}
-                        {store.campaign?.voucher &&
-                          ` + ₹${store.campaign.voucher.amount.toLocaleString("en-IN")} voucher for your next order`}
-                      </span>
-                    </p>
-                  )}
-              </div>
-            )}
-
-            <div className="pd-service-points">
-              <div>
-                <Truck />
-                <span>
-                  FAST DELIVERY<small>Across India</small>
-                </span>
-              </div>
-              <div>
-                <ShieldCheck />
-                <span>
-                  SECURE CHECKOUT<small>UPI, cards &amp; COD</small>
-                </span>
-              </div>
-              <div>
-                <RotateCcw />
-                <span>
-                  CUSTOMER CARE<small>We're here to help</small>
-                </span>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -777,7 +726,16 @@ export default function ProductDetails() {
 
             {tab === "overview" && (
               <div className="pd-overview">
-                <ProductArtwork product={product} />
+                {product.images?.length ? (
+                  <img
+                    className="pd-overview-photo"
+                    src={product.images[1] || product.images[0]}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : (
+                  <ProductArtwork product={product} />
+                )}
                 <div>
                   <span className="pd-overline">
                     01 / MADE TO FIT YOUR WORLD
@@ -923,20 +881,17 @@ export default function ProductDetails() {
         {showBuyBar && (
           <div className="pd-buy-bar" role="region" aria-label="Buy this product">
             <div className="pd-buy-bar-price">
-              {upiPrice > 0 ? (
-                <>
-                  <strong>{rupees(upiPrice)}</strong>
-                  <span>
-                    with UPI · <del>{rupees(basePrice)}</del>
-                  </span>
-                </>
-              ) : (
-                <>
-                  <strong>{product.price}</strong>
-                  {store?.payment?.cod?.enabled && (
-                    <span>Cash on Delivery available</span>
+              <strong>{rupees(picked.price)}</strong>
+              {store && (
+                <span>
+                  {payMethod === "cod" ? "Cash on Delivery" : "with UPI"}
+                  {picked.saving > 0 && (
+                    <>
+                      {" · "}
+                      <del>{rupees(mrp)}</del>
+                    </>
                   )}
-                </>
+                </span>
               )}
             </div>
             <button

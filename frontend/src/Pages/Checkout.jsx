@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 import {
   ArrowRight,
@@ -54,13 +54,18 @@ function forgetCoupon() {
 
 const Checkout = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const [cart] = useState(getCart);
   const [quote, setQuote] = useState(null);
   const [quoteError, setQuoteError] = useState("");
   // Code from a ?coupon= link (abandoned-cart message) is applied straight away.
   const [couponInput, setCouponInput] = useState(savedCoupon);
   const [couponCode, setCouponCode] = useState(savedCoupon);
-  const [paymentMethod, setPaymentMethod] = useState("upi");
+  // Starts on the option picked on the product page (UPI unless COD was chosen there).
+  const codPreselected = location.state?.paymentMethod === "cod";
+  const [paymentMethod, setPaymentMethod] = useState(
+    codPreselected ? "cod" : "upi",
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [upiOrder, setUpiOrder] = useState(null);
@@ -90,15 +95,19 @@ const Checkout = () => {
       .then((data) => {
         setQuote(data);
         if (!data.options.upi.enabled) setPaymentMethod("cod");
-        // UPI is picked by default, so celebrate the UPI saving once as checkout
-        // opens (before the shopper starts typing). Not again on coupon / cart changes.
-        else if (!celebratedOnLoad.current && data.options.upi.discount > 0) {
+        // Unless COD was chosen on the product page, UPI is picked by default, so
+        // celebrate its saving once as checkout opens (before the shopper starts typing). Not again on coupon / cart changes.
+        else if (
+          !celebratedOnLoad.current &&
+          !codPreselected &&
+          data.options.upi.discount > 0
+        ) {
           celebratedOnLoad.current = true;
           setCelebration((n) => n + 1);
         }
       })
       .catch((err) => setQuoteError(err.message));
-  }, [items, couponCode]);
+  }, [items, couponCode, codPreselected]);
 
   // Once a valid mobile number is typed, save the cart so the store can follow up
   // on WhatsApp if the shopper leaves without ordering. Never blocks checkout.
