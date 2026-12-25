@@ -72,6 +72,22 @@ function codSummary(rows) {
   };
 }
 
+// Online (UPI) orders by payment status -> { total, orders, paid, paidOrders, pending, pendingOrders }
+function onlineSummary(rows) {
+  const by = Object.fromEntries(rows.map((row) => [row._id, row]));
+  const pick = (status) => ({ total: by[status]?.total || 0, count: by[status]?.count || 0 });
+  const paid = pick("paid");
+  const pending = pick("pending");
+  return {
+    total: rows.reduce((sum, row) => sum + row.total, 0),
+    orders: rows.reduce((sum, row) => sum + row.count, 0),
+    paid: paid.total,
+    paidOrders: paid.count,
+    pending: pending.total,
+    pendingOrders: pending.count,
+  };
+}
+
 const sumOf = (rows) => ({ total: rows[0]?.total || 0, count: rows[0]?.count || 0 });
 
 const percentChange = (current, previous) => {
@@ -108,6 +124,7 @@ export async function stats(req, res) {
     unseenOrders,
     attentionCount,
     codAgg,
+    onlineAgg,
   ] = await Promise.all([
     Order.aggregate([{ $match: COLLECTED }, totals]),
     Order.aggregate([{ $match: SALES }, totals]),
@@ -165,6 +182,11 @@ export async function stats(req, res) {
         },
       },
     ]),
+    // Online (UPI) orders (not cancelled), split by whether the money has been received.
+    Order.aggregate([
+      { $match: { "payment.method": "upi", status: { $in: NOT_CANCELLED } } },
+      { $group: { _id: "$payment.status", total: { $sum: "$total" }, count: { $sum: 1 } } },
+    ]),
   ]);
 
   // One bar per day, including days with no sales.
@@ -197,6 +219,7 @@ export async function stats(req, res) {
     sales: sumOf(salesAgg).total,
     pendingCod: sumOf(pendingCodAgg).total,
     cod: codSummary(codAgg),
+    online: onlineSummary(onlineAgg),
     totalOrders,
     statusCounts,
     toFulfil: (statusCounts.pending || 0) + (statusCounts.processing || 0),

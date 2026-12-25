@@ -14,6 +14,7 @@ import {
   ExternalLink,
   AlertTriangle,
   Banknote,
+  CreditCard,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -248,18 +249,31 @@ const AdminDashboard = () => {
             <span>CASH ON DELIVERY</span>
             <span className="gad-stat-icon"><Banknote size={19} /></span>
           </div>
-          <div className="gad-cod-grid">
+          <div className="gad-split-grid">
+            <div>
+              <strong className="gad-stat-value">{stats?.cod?.orders ?? 0}</strong>
+              <small>Orders</small>
+            </div>
             <div>
               <strong className="gad-stat-value">{money(stats?.cod?.total)}</strong>
-              <small>COD total · {stats?.cod?.orders ?? 0} order(s)</small>
+              <small>Amount · {money(stats?.cod?.toCollect)} to collect · {money(stats?.cod?.collected)} collected</small>
+            </div>
+          </div>
+        </article>
+
+        <article className="gad-stat-card gad-stat-card-online">
+          <div className="gad-stat-top">
+            <span>ONLINE PAYMENT</span>
+            <span className="gad-stat-icon"><CreditCard size={19} /></span>
+          </div>
+          <div className="gad-split-grid">
+            <div>
+              <strong className="gad-stat-value">{stats?.online?.orders ?? 0}</strong>
+              <small>Orders</small>
             </div>
             <div>
-              <strong className="gad-stat-value">{money(stats?.cod?.toCollect)}</strong>
-              <small>To collect · {stats?.cod?.toCollectOrders ?? 0} order(s)</small>
-            </div>
-            <div>
-              <strong className="gad-stat-value">{money(stats?.cod?.collected)}</strong>
-              <small>Collected · {stats?.cod?.collectedOrders ?? 0} order(s)</small>
+              <strong className="gad-stat-value">{money(stats?.online?.total)}</strong>
+              <small>Amount · {money(stats?.online?.paid)} paid · {money(stats?.online?.pending)} pending</small>
             </div>
           </div>
         </article>
