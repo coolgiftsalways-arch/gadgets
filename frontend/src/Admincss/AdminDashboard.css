@@ -548,56 +548,6 @@
      font-size: 10px;
 }
 
-/* WEBSITE VISITORS */
-
-.gad-visit-share {
-     min-width: 42px;
-     color: var(--gad-admin-muted);
-     font-size: 11px;
-     text-align: right;
-}
-
-.gad-visit-chart {
-     display: flex;
-     align-items: flex-end;
-     gap: 4px;
-     margin-top: 18px;
-}
-
-.gad-visit-chart>div,
-.gad-visit-chart>button {
-     flex: 1;
-     min-width: 0;
-     display: flex;
-     align-items: center;
-     flex-direction: column;
-     gap: 5px;
-     color: var(--gad-admin-muted);
-     font-size: 11px;
-}
-
-.gad-visit-chart b {
-     color: var(--gad-admin-text);
-}
-
-.gad-visit-chart i {
-     width: 70%;
-     max-width: 42px;
-     min-height: 2px;
-     border-radius: 4px 4px 0 0;
-     background: #164e74;
-}
-
-:root[data-admin-theme="dark"] .gad-visit-chart i {
-     background: #eff04c;
-}
-
-@media (max-width: 560px) {
-     .gad-visit-chart {
-          gap: 2px;
-     }
-}
-
 /* ORDER STATUS */
 
 .gad-status-row {
@@ -749,26 +699,27 @@
 }
 
 /* COD card: full row under the stat cards */
-.gad-stat-card-cod {
-     grid-column: 1 / -1;
+.gad-stat-card-cod,
+.gad-stat-card-online {
+     grid-column: span 2;
 }
 
-.gad-cod-grid {
+.gad-split-grid {
      display: grid;
-     grid-template-columns: repeat(3, minmax(0, 1fr));
+     grid-template-columns: repeat(2, minmax(0, 1fr));
      gap: 15px;
 }
 
-.gad-cod-grid > div {
+.gad-split-grid > div {
      min-width: 0;
 }
 
-.gad-cod-grid > div + div {
+.gad-split-grid > div + div {
      padding-left: 15px;
      border-left: 1px solid var(--gad-admin-line);
 }
 
-.gad-cod-grid small {
+.gad-split-grid small {
      display: block;
      margin-top: 4px;
      color: var(--gad-admin-muted);
@@ -776,12 +727,12 @@
 }
 
 @media (max-width: 560px) {
-     .gad-cod-grid {
+     .gad-split-grid {
           grid-template-columns: 1fr;
           gap: 10px;
      }
 
-     .gad-cod-grid > div + div {
+     .gad-split-grid > div + div {
           padding-left: 0;
           padding-top: 10px;
           border-left: 0;
