@@ -15,6 +15,8 @@ import {
   AlertTriangle,
   Banknote,
   CreditCard,
+  Undo2,
+  Wallet,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -27,12 +29,18 @@ import {
 } from "./api";
 import "../Admincss/AdminDashboard.css";
 
+// Earnings are shown to the paisa, so they can be matched with Razorpay.
+const exactMoney = (value) =>
+  `₹${Number(value || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
 const AdminDashboard = () => {
   const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [notes, setNotes] = useState({ unread: 0, items: [] });
   const [days, setDays] = useState(7);
   const [error, setError] = useState("");
+  const [earnings, setEarnings] = useState(null);
+  const [earningsError, setEarningsError] = useState("");
   const [bellOpen, setBellOpen] = useState(false);
   const bellRef = useRef(null);
 
@@ -56,6 +64,20 @@ const AdminDashboard = () => {
     const timer = setInterval(load, 20000);
     return () => clearInterval(timer);
   }, [load]);
+
+  // Checked with Razorpay payment by payment, so refreshed less often.
+  useEffect(() => {
+    const loadEarnings = () =>
+      adminFetch("/earnings")
+        .then((data) => {
+          setEarnings(data);
+          setEarningsError("");
+        })
+        .catch((err) => setEarningsError(err.message));
+    loadEarnings();
+    const timer = setInterval(loadEarnings, 5 * 60 * 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     const handleOutside = (event) => {
@@ -82,7 +104,34 @@ const AdminDashboard = () => {
     [stats],
   );
 
-  const counts = stats?.statusCounts || {};
+  // RTO parcels are still "Shipped" on the order, so take them out of the other rows.
+  const rtoCounts = stats?.rtoCounts || {};
+  const counts = Object.fromEntries(
+    Object.entries(stats?.statusCounts || {}).map(([key, count]) => [key, count - (rtoCounts[key] || 0)]),
+  );
+  counts.rto = Object.values(rtoCounts).reduce((sum, count) => sum + count, 0);
+
+  const upi = earnings?.razorpay?.upi;
+  const advance = earnings?.razorpay?.codAdvance;
+  const fees = (upi?.fees || 0) + (advance?.fees || 0);
+  const refunds = (upi?.refunded || 0) + (advance?.refunded || 0);
+  const undelivered = earnings?.notEarned?.undelivered;
+  const rtoPaid = earnings?.notEarned?.rto;
+  const cancelledPaid = earnings?.notEarned?.cancelled;
+  const earningRows = earnings
+    ? [
+        ["UPI orders (Razorpay)", `${upi.orders} delivered`, upi.received],
+        ["COD advance (Razorpay)", `${advance.orders} delivered`, advance.received],
+        ["COD cash (collected by courier)", `${earnings.codCash.orders} delivered`, earnings.codCash.amount],
+        ["Refunds", "", -refunds],
+        ["Razorpay fees + GST", "", -fees],
+      ]
+    : [];
+  const sourceText = {
+    razorpay: "Online amounts checked live with Razorpay.",
+    partial: `${earnings?.unverified} payment(s) couldn't be checked with Razorpay — store records used for those, without fees.`,
+    records: "Razorpay isn't set up — these are store records, without fees.",
+  }[earnings?.source];
 
   const cards = [
     {
@@ -116,6 +165,7 @@ const AdminDashboard = () => {
     ["processing", "Processing", ShoppingBag],
     ["shipped", "Shipped", Truck],
     ["delivered", "Delivered", CheckCircle2],
+    ["rto", "RTO (returned)", Undo2],
   ];
 
   return (
@@ -276,6 +326,74 @@ const AdminDashboard = () => {
               <small>Amount · {money(stats?.online?.paid)} paid · {money(stats?.online?.pending)} pending</small>
             </div>
           </div>
+        </article>
+      </section>
+
+      <section className="gad-dashboard-main-grid">
+        <article className="gad-dashboard-panel">
+          <div className="gad-panel-heading">
+            <div>
+              <span className="gad-dashboard-eyebrow">DELIVERED ORDERS ONLY</span>
+              <h2>Money earned<span>.</span></h2>
+            </div>
+            <span className="gad-stat-icon"><Wallet size={19} /></span>
+          </div>
+          {earningsError && <p className="gad-panel-footnote">Couldn’t load earnings: {earningsError}</p>}
+          {!earnings && !earningsError && <p className="gad-panel-footnote">Checking with Razorpay…</p>}
+          {earnings && (
+            <>
+              <strong className="gad-stat-value">{exactMoney(earnings.earned)}</strong>
+              <p className="gad-panel-footnote">
+                {exactMoney(earnings.razorpay.net)} through Razorpay + {exactMoney(earnings.codCash.amount)} COD cash,
+                from {earnings.deliveredOrders} delivered order(s)
+              </p>
+              {earningRows.map(([label, note, amount]) => (
+                <div className="gad-status-row" key={label}>
+                  <span>{label}{note && <small className="gad-row-note"> · {note}</small>}</span>
+                  <strong>{amount < 0 ? "− " : ""}{exactMoney(Math.abs(amount))}</strong>
+                </div>
+              ))}
+              <p className="gad-panel-footnote">
+                Not counted (paid online, after refunds and fees): {exactMoney(undelivered.net)} not delivered yet ·{" "}
+                {exactMoney(rtoPaid.net)} RTO · {exactMoney(cancelledPaid.net)} cancelled. {sourceText} Courier charges
+                and product cost are not taken off.
+              </p>
+            </>
+          )}
+        </article>
+
+        <article className="gad-dashboard-panel">
+          <div className="gad-panel-heading">
+            <div>
+              <span className="gad-dashboard-eyebrow">RETURN TO ORIGIN</span>
+              <h2>RTO<span>.</span></h2>
+            </div>
+            <span className="gad-stat-icon"><Undo2 size={19} /></span>
+          </div>
+          {earnings && (
+            <>
+              <strong className="gad-stat-value">{earnings.rto.orders}</strong>
+              <p className="gad-panel-footnote">
+                {earnings.rto.returning} on the way back · {earnings.rto.back} back with you ·{" "}
+                {money(earnings.rto.codLost)} COD not collected
+              </p>
+              <div className="gad-rto-list">
+                {earnings.rto.items.map((order) => (
+                  <button type="button" className="gad-quick-action" key={order._id} onClick={() => openOrder(order._id)}>
+                    <span className="gad-quick-action-copy">
+                      <strong>{order.orderNumber} · {customerName(order.customer)}</strong>
+                      <small>
+                        {order.method === "cod" ? "COD" : "Paid online"} · {order.courierStatus}
+                        {order.courier ? ` · ${order.courier}` : ""}
+                      </small>
+                    </span>
+                    <b>{money(order.total)}</b>
+                  </button>
+                ))}
+              </div>
+              {!earnings.rto.orders && <p className="gad-panel-footnote">No returned parcels.</p>}
+            </>
+          )}
         </article>
       </section>
 

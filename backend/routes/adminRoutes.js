@@ -2,6 +2,7 @@ import { Router } from "express";
 import requireAdmin from "../middleware/requireAdmin.js";
 import { loginLimiter } from "../middleware/rateLimiters.js";
 import {
+  earnings,
   login,
   me,
   notifications,
@@ -75,6 +76,7 @@ router.use(requireAdmin);
 
 router.get("/me", me);
 router.get("/stats", stats);
+router.get("/earnings", earnings);
 router.get("/visitors", visitors);
 router.get("/notifications", notifications);
 router.post("/notifications/read-all", readAllNotifications);

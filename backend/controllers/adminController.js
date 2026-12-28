@@ -13,6 +13,8 @@ import { email as cleanEmail, integer, line } from "../utils/validate.js";
 import { signAdminToken } from "../middleware/requireAdmin.js";
 import { sendMail, verifyConnection, fromAddress } from "../services/mailer.js";
 import { testEmail } from "../services/emailTemplates.js";
+import { earningsSummary } from "../services/earnings.js";
+import { RTO_MATCH } from "../services/rto.js";
 import { countVisitors, dayKey, daysUpTo, visitSummary } from "../services/visitStats.js";
 
 // ---------- sign in ----------
@@ -125,12 +127,13 @@ export async function stats(req, res) {
     attentionCount,
     codAgg,
     onlineAgg,
+    rtoAgg,
   ] = await Promise.all([
     Order.aggregate([{ $match: COLLECTED }, totals]),
     Order.aggregate([{ $match: SALES }, totals]),
     Order.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     Order.aggregate([
-      { $match: { "payment.method": "cod", "payment.status": "pending", status: { $in: OPEN_STATUSES } } },
+      { $match: { "payment.method": "cod", "payment.status": "pending", status: { $in: OPEN_STATUSES }, $nor: [RTO_MATCH] } },
       totals,
     ]),
     Order.aggregate([
@@ -165,7 +168,7 @@ export async function stats(req, res) {
     Order.countDocuments({ attention: { $nin: ["", null] }, status: { $in: NOT_CANCELLED } }),
     // Cash on Delivery orders (not cancelled), split by whether the cash has come in.
     Order.aggregate([
-      { $match: { "payment.method": "cod", status: { $in: NOT_CANCELLED } } },
+      { $match: { "payment.method": "cod", status: { $in: NOT_CANCELLED }, $nor: [RTO_MATCH] } },
       {
         $group: {
           _id: "$payment.status",
@@ -186,6 +189,11 @@ export async function stats(req, res) {
     Order.aggregate([
       { $match: { "payment.method": "upi", status: { $in: NOT_CANCELLED } } },
       { $group: { _id: "$payment.status", total: { $sum: "$total" }, count: { $sum: 1 } } },
+    ]),
+    // Parcels returning / returned to you, by order status.
+    Order.aggregate([
+      { $match: { $and: [RTO_MATCH, SALES] } },
+      { $group: { _id: "$status", count: { $sum: 1 } } },
     ]),
   ]);
 
@@ -220,6 +228,7 @@ export async function stats(req, res) {
     pendingCod: sumOf(pendingCodAgg).total,
     cod: codSummary(codAgg),
     online: onlineSummary(onlineAgg),
+    rtoCounts: Object.fromEntries(rtoAgg.map((row) => [row._id, row.count])),
     totalOrders,
     statusCounts,
     toFulfil: (statusCounts.pending || 0) + (statusCounts.processing || 0),
@@ -243,6 +252,12 @@ export async function stats(req, res) {
     lowStock,
     lowStockThreshold: env.store.lowStockThreshold,
   });
+}
+
+// GET /api/admin/earnings — money from delivered orders (Razorpay + COD cash) and the RTO parcels
+export async function earnings(req, res) {
+  res.set("Cache-Control", "no-store");
+  res.json(await earningsSummary());
 }
 
 // GET /api/admin/visitors?days=10&day=2026-12-23&step=checkout

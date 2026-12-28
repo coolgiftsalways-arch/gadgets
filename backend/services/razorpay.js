@@ -93,6 +93,10 @@ export const fetchPaymentLink = (linkId) =>
 export const cancelPaymentLink = (linkId) =>
   request(`/payment_links/${encodeURIComponent(linkId)}/cancel`, { method: "POST" });
 
+// One payment (pay_…): amount, amount_refunded and fee are in paise.
+export const fetchPayment = (paymentId) =>
+  request(`/payments/${encodeURIComponent(paymentId)}`);
+
 const hmac = (secret, value) =>
   crypto.createHmac("sha256", secret).update(value).digest("hex");
 

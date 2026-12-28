@@ -6,6 +6,7 @@ import { changeOrderStatus } from "./orderService.js";
 import { conflict } from "../utils/httpError.js";
 import { cleanParcel, parcelFor } from "./parcel.js";
 import { refreshShiprocketTracking } from "./shiprocketShipping.js";
+import { isRtoShipment } from "./rto.js";
 
 // Saves a parcel typed in the admin panel (weight + box) on the order.
 export function applyParcel(order, raw) {
@@ -21,6 +22,8 @@ const PROGRESS = ["pending", "processing", "shipped", "out_for_delivery", "deliv
 export async function advanceTo(order, mapped) {
   if (!mapped || ["cancelled", "delivered"].includes(order.status)) return;
   if (PROGRESS.indexOf(mapped) <= PROGRESS.indexOf(order.status)) return;
+  // "Delivered" scans on a returning parcel mean it came back to you, not that the customer paid.
+  if (mapped === "delivered" && isRtoShipment(order.shipping)) return;
   await changeOrderStatus(order, mapped);
 }
 
