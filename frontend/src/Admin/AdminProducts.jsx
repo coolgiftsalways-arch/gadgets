@@ -1113,8 +1113,8 @@ const AdminProducts = () => {
                   <div className="gad-product-shipping-head">
                     <strong>SHIPPING (FOR COURIER)</strong>
                     <span>
-                      One unit, fully packed. Leave empty to use the store
-                      default.
+                      For your reference only. Every order ships with the standard
+                      parcel (0.47 kg, 21×16×7 cm); change it on the order if needed.
                     </span>
                   </div>
                   <div className="gad-product-form-grid four">

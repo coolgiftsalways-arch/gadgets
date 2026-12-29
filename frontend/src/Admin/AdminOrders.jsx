@@ -1008,9 +1008,7 @@ function CourierSection({ order, onUpdated, provider: P }) {
             <span>
               {order.parcel?.source === "order"
                 ? "Saved for this order"
-                : order.parcel?.source === "products"
-                  ? "From the products' shipping details"
-                  : "From product details / store defaults — check it"}
+                : "Standard parcel for every order — change it here if this one is different"}
             </span>
           </div>
           <div className="gad-ship-parcel-grid">
