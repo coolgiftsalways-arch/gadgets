@@ -23,6 +23,7 @@ import {
   Save,
   AlertTriangle,
   Trash2,
+  Undo2,
   ShieldCheck,
   MessageCircle,
   Pencil,
@@ -61,16 +62,19 @@ const AdminOrders = ({ codToShip = false }) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
 
+  // COD to ship page: showing the orders taken off the list instead.
+  const showRemoved = codToShip && statusFilter === "removed";
+
   const filters = useCallback(() => {
     const qs = new URLSearchParams({ sort: sortBy });
     if (query.trim()) qs.set("q", query.trim());
-    if (statusFilter) qs.set("status", statusFilter);
+    if (statusFilter && !showRemoved) qs.set("status", statusFilter);
     const payment = codToShip ? "cod" : paymentFilter;
-    const shipping = codToShip ? "toship" : shippingFilter;
+    const shipping = codToShip ? (showRemoved ? "toship-removed" : "toship") : shippingFilter;
     if (payment) qs.set("payment", payment);
     if (shipping) qs.set("shipping", shipping);
     return qs;
-  }, [codToShip, query, statusFilter, paymentFilter, shippingFilter, sortBy]);
+  }, [codToShip, showRemoved, query, statusFilter, paymentFilter, shippingFilter, sortBy]);
 
   const load = useCallback(() => {
     const qs = filters();
@@ -92,6 +96,17 @@ const AdminOrders = ({ codToShip = false }) => {
   }, [load]);
 
   const openOrder = (id) => setParams(id ? { open: id } : {});
+
+  const setRemoved = async (order, removed) => {
+    if (removed && !window.confirm(`Remove ${order.orderNumber} from this list?\n\nIt is only removed from COD to ship. The order stays in Orders and is not cancelled. You can put it back from "Removed from list".`)) return;
+    try {
+      await adminFetch(`/orders/${order._id}`, { method: "PATCH", body: { removedFromShipList: removed } });
+      load();
+      window.dispatchEvent(new Event("gadgete-admin-refresh")); // sidebar counts
+    } catch (err) {
+      setError(err.message);
+    }
+  };
 
   const exportOrders = () =>
     adminDownload(`/orders/export.csv?${filters()}`, "gadgete-orders.csv").catch((err) =>
@@ -180,6 +195,7 @@ const AdminOrders = ({ codToShip = false }) => {
               {STATUS_OPTIONS.filter(([value]) => !codToShip || ["pending", "processing"].includes(value)).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
+              {codToShip && <option value="removed">Removed from list</option>}
               {!codToShip && <option value="unpaid">Unpaid checkouts (UPI / COD advance)</option>}
             </select>
             <ChevronDown size={14} />
@@ -293,6 +309,20 @@ const AdminOrders = ({ codToShip = false }) => {
                       <button type="button" className="gad-order-view-button" aria-label={`View ${order.orderNumber}`}>
                         <Eye size={16} />
                       </button>
+                      {codToShip && (
+                        <button
+                          type="button"
+                          className={`gad-order-view-button gad-order-list-button ${showRemoved ? "" : "remove"}`}
+                          title={showRemoved ? "Put back on this list" : "Remove from this list (stays in Orders)"}
+                          aria-label={`${showRemoved ? "Put back" : "Remove from list"} ${order.orderNumber}`}
+                          onClick={(event) => {
+                            event.stopPropagation(); // don't open the order
+                            setRemoved(order, !showRemoved);
+                          }}
+                        >
+                          {showRemoved ? <Undo2 size={16} /> : <Trash2 size={16} />}
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -302,8 +332,8 @@ const AdminOrders = ({ codToShip = false }) => {
           {data && orders.length === 0 && (
             <div className="gad-orders-empty">
               <ShoppingBag size={28} />
-              <strong>{codToShip ? "No COD orders to ship" : "No orders found"}</strong>
-              <span>{codToShip ? "New Cash on Delivery orders will appear here." : "Orders placed on the website will appear here."}</span>
+              <strong>{showRemoved ? "Nothing removed" : codToShip ? "No COD orders to ship" : "No orders found"}</strong>
+              <span>{showRemoved ? "Orders you remove from this list will appear here." : codToShip ? "New Cash on Delivery orders will appear here." : "Orders placed on the website will appear here."}</span>
             </div>
           )}
           {!data && !error && <div className="gad-orders-empty"><strong>Loading orders…</strong></div>}

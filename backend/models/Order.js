@@ -183,6 +183,7 @@ const orderSchema = new mongoose.Schema(
       voucherMinOrder: Number,
     },
     codConfirmedAt: Date, // admin confirmed the order with the customer (call / WhatsApp)
+    shipListRemovedAt: Date, // admin removed it from the "COD to ship" page (it stays in Orders)
     seenByAdmin: { type: Boolean, default: true, index: true },
 
     shipping: {
@@ -261,6 +262,7 @@ orderSchema.index({ status: 1, "payment.linkExpiresAt": 1 });
 // (A "mock" test send never reached the courier service, so it still counts.)
 export const TO_SHIP = {
   status: { $in: ["pending", "processing"] },
+  shipListRemovedAt: null,
   $or: [
     { "shipping.pushedAt": null, "shipping.awb": { $in: ["", null] } },
     { "shipping.testMode": "mock" },

@@ -1236,3 +1236,18 @@
 .gad-order-ship-none {
      color: var(--gad-admin-muted);
 }
+
+/* COD to ship: take an order off the list / put it back */
+.gad-order-list-button {
+     margin-top: 6px;
+}
+
+.gad-order-list-button.remove {
+     color: #c0392b;
+}
+
+.gad-order-list-button.remove:hover {
+     border-color: #9b1c1c;
+     background: #9b1c1c;
+     color: white;
+}

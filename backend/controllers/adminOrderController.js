@@ -32,8 +32,9 @@ function buildFilter(query) {
 
   // Shipping: still to be shipped / not sent to any courier service yet / in Shipway / in Shiprocket.
   const shipping = line(query.shipping, 20);
-  if (shipping === "toship") {
+  if (["toship", "toship-removed"].includes(shipping)) {
     if (!TO_SHIP.status.$in.includes(status)) filter.status = TO_SHIP.status;
+    filter.shipListRemovedAt = shipping === "toship" ? null : { $ne: null };
     filter.$or = TO_SHIP.$or;
   } else if (shipping === "none") {
     filter["shipping.awb"] = { $in: ["", null] };
@@ -227,7 +228,7 @@ function applyShipping(order, raw) {
 
 // PATCH /api/admin/orders/:id
 // body (all optional): { status, cancelReason, notify, shipping: { courier,
-//   awb, trackingUrl, estimatedDelivery }, adminNote, refunded }
+//   awb, trackingUrl, estimatedDelivery }, adminNote, refunded, removedFromShipList }
 export async function updateOrder(req, res) {
   const order = await findOrder(req.params.id);
   const body = req.body || {};
@@ -249,6 +250,11 @@ export async function updateOrder(req, res) {
       order.codConfirmedAt = undefined;
       note(order, "Order confirmation removed.");
     }
+  }
+
+  // Only takes it off (or puts it back on) the "COD to ship" page.
+  if (body.removedFromShipList !== undefined) {
+    order.shipListRemovedAt = boolean(body.removedFromShipList) ? new Date() : undefined;
   }
 
   if (body.refunded !== undefined) await setRefunded(order, boolean(body.refunded));
