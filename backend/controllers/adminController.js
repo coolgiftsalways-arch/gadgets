@@ -1,7 +1,7 @@
 // Admin sign-in, the dashboard numbers, new-order notifications and the
 // "is everything set up?" status page.
 import crypto from "node:crypto";
-import Order from "../models/Order.js";
+import Order, { TO_SHIP } from "../models/Order.js";
 import Product from "../models/Product.js";
 import Subscriber from "../models/Subscriber.js";
 import Contact from "../models/Contact.js";
@@ -281,21 +281,22 @@ export async function visitors(req, res) {
 
 // ---------- notifications ----------
 
-// GET /api/admin/notifications -> { unread, items: latest orders, newest first }
+// GET /api/admin/notifications -> { unread, codToShip, items: latest orders, newest first }
 export async function notifications(req, res) {
   const placed = { status: { $in: PLACED_STATUSES } };
 
-  const [items, unread, unreadMessages] = await Promise.all([
+  const [items, unread, unreadMessages, codToShip] = await Promise.all([
     Order.find(placed)
       .sort({ placedAt: -1 })
       .limit(20)
       .select("orderNumber customer.firstName customer.lastName shippingAddress.city total payment.method status placedAt seenByAdmin items.quantity"),
     Order.countDocuments({ ...placed, seenByAdmin: false }),
     Contact.countDocuments({ read: false }),
+    Order.countDocuments({ ...TO_SHIP, "payment.method": "cod" }),
   ]);
 
   res.set("Cache-Control", "no-store");
-  res.json({ unread, unreadMessages, items });
+  res.json({ unread, unreadMessages, codToShip, items });
 }
 
 // POST /api/admin/notifications/read-all

@@ -15,6 +15,7 @@ import {
   LogOut,
   Settings,
   Users,
+  Truck,
 } from "lucide-react";
 
 import { adminFetch, logout } from "./api";
@@ -27,13 +28,18 @@ const AdminSidebar = () => {
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [codToShip, setCodToShip] = useState(0);
 
-  // Live count of new (unopened) orders, refreshed every 30 seconds.
+  // Live counts of new (unopened) orders and COD orders to ship, refreshed every 30 seconds.
   useEffect(() => {
     let alive = true;
     const load = () =>
       adminFetch("/notifications")
-        .then((data) => alive && setUnread(data.unread))
+        .then((data) => {
+          if (!alive) return;
+          setUnread(data.unread);
+          setCodToShip(data.codToShip || 0);
+        })
         .catch(() => {});
     load();
     const timer = setInterval(load, 30000);
@@ -77,6 +83,13 @@ const AdminSidebar = () => {
       name: "Orders",
       path: "/admin/orders",
       icon: ShoppingCart,
+      badge: unread,
+    },
+    {
+      name: "COD to ship",
+      path: "/admin/cod-to-ship",
+      icon: Truck,
+      badge: codToShip,
     },
     {
       name: "Products",
@@ -165,9 +178,9 @@ const AdminSidebar = () => {
 
                 <span>{item.name}</span>
 
-                {item.name === "Orders" && unread > 0 && (
+                {item.badge > 0 && (
                   <span className="gad-sidebar-order-badge">
-                    {unread > 99 ? "99+" : unread}
+                    {item.badge > 99 ? "99+" : item.badge}
                   </span>
                 )}
               </NavLink>

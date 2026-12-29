@@ -1,5 +1,5 @@
 // Admin: list, search, export and manage orders.
-import Order from "../models/Order.js";
+import Order, { TO_SHIP } from "../models/Order.js";
 import { INDIAN_STATES, ORDER_STATUSES, PAYMENT_METHODS, PLACED_STATUSES, STATUS_LABELS } from "../config/store.js";
 import { env } from "../config/env.js";
 import { HttpError, badRequest, conflict, notFound } from "../utils/httpError.js";
@@ -30,9 +30,12 @@ function buildFilter(query) {
   const payment = line(query.payment, 10);
   if (PAYMENT_METHODS.includes(payment)) filter["payment.method"] = payment;
 
-  // Shipping: not sent to any courier service yet / in Shipway / in Shiprocket.
+  // Shipping: still to be shipped / not sent to any courier service yet / in Shipway / in Shiprocket.
   const shipping = line(query.shipping, 20);
-  if (shipping === "none") {
+  if (shipping === "toship") {
+    if (!TO_SHIP.status.$in.includes(status)) filter.status = TO_SHIP.status;
+    filter.$or = TO_SHIP.$or;
+  } else if (shipping === "none") {
     filter["shipping.awb"] = { $in: ["", null] };
     filter["shipping.pushedAt"] = null;
   } else if (["shipway", "shiprocket"].includes(shipping)) {

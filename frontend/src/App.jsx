@@ -684,7 +684,8 @@ function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
             <Route path="visitors" element={<AdminVisitors />} />
-            <Route path="orders" element={<AdminOrders />} />
+            <Route path="orders" element={<AdminOrders key="all" />} />
+            <Route path="cod-to-ship" element={<AdminOrders key="cod" codToShip />} />
             <Route path="products" element={<AdminProducts />} />
             <Route path="coupons" element={<AdminCoupons />} />
             <Route path="abandoned" element={<AdminAbandoned />} />

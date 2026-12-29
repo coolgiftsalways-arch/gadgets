@@ -46,7 +46,9 @@ import {
 } from "./api";
 import "../Admincss/AdminOrders.css";
 
-const AdminOrders = () => {
+// codToShip: the "COD to ship" page — only COD orders not sent to a courier yet.
+// An order leaves that list as soon as it is sent; the Orders page always has them all.
+const AdminOrders = ({ codToShip = false }) => {
   const [params, setParams] = useSearchParams();
   const openId = params.get("open");
 
@@ -54,7 +56,7 @@ const AdminOrders = () => {
   const [statusFilter, setStatusFilter] = useState("");
   const [paymentFilter, setPaymentFilter] = useState("");
   const [shippingFilter, setShippingFilter] = useState("");
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState(codToShip ? "oldest" : "newest");
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [error, setError] = useState("");
@@ -63,10 +65,12 @@ const AdminOrders = () => {
     const qs = new URLSearchParams({ sort: sortBy });
     if (query.trim()) qs.set("q", query.trim());
     if (statusFilter) qs.set("status", statusFilter);
-    if (paymentFilter) qs.set("payment", paymentFilter);
-    if (shippingFilter) qs.set("shipping", shippingFilter);
+    const payment = codToShip ? "cod" : paymentFilter;
+    const shipping = codToShip ? "toship" : shippingFilter;
+    if (payment) qs.set("payment", payment);
+    if (shipping) qs.set("shipping", shipping);
     return qs;
-  }, [query, statusFilter, paymentFilter, shippingFilter, sortBy]);
+  }, [codToShip, query, statusFilter, paymentFilter, shippingFilter, sortBy]);
 
   const load = useCallback(() => {
     const qs = filters();
@@ -75,6 +79,8 @@ const AdminOrders = () => {
       .then((result) => {
         setData(result);
         setError("");
+        // The last order on this page was just shipped: go back a page.
+        if (page > result.pages) setPage(result.pages);
       })
       .catch((err) => setError(err.message));
   }, [filters, page]);
@@ -109,15 +115,19 @@ const AdminOrders = () => {
       <header className="gad-orders-header">
         <div>
           <span className="gad-orders-eyebrow">GADGETÉ / SALES & FULFILMENT</span>
-          <h1>ORDERS<span>.</span></h1>
-          <p>Every order, every detail — all in one place.</p>
+          <h1>{codToShip ? "COD TO SHIP" : "ORDERS"}<span>.</span></h1>
+          <p>
+            {codToShip
+              ? "Cash on Delivery orders waiting to go to Shiprocket. Once sent, they leave this list and stay in Orders."
+              : "Every order, every detail — all in one place."}
+          </p>
         </div>
         <button type="button" className="gad-orders-export" onClick={exportOrders}>
           <Download size={16} /> EXPORT ORDERS
         </button>
       </header>
 
-      <section className="gad-orders-stats">
+      {!codToShip && <section className="gad-orders-stats">
         {statCards.map(([label, value, note, Icon, tone]) => (
           <article className="gad-orders-stat" key={label}>
             <span className={`gad-orders-stat-icon ${tone}`}><Icon size={19} /></span>
@@ -126,14 +136,18 @@ const AdminOrders = () => {
             <em>{note}</em>
           </article>
         ))}
-      </section>
+      </section>}
 
       <section className="gad-orders-panel">
         <div className="gad-orders-panel-heading">
           <div>
             <span className="gad-orders-eyebrow">ORDER MANAGEMENT</span>
-            <h2>ALL <span>ORDERS.</span></h2>
-            <p>Search orders, review customer details and update fulfilment status.</p>
+            <h2>{codToShip ? "WAITING" : "ALL"} <span>{codToShip ? "TO SHIP." : "ORDERS."}</span></h2>
+            <p>
+              {codToShip
+                ? "Open an order, check the parcel, then press SEND TO SHIPROCKET."
+                : "Search orders, review customer details and update fulfilment status."}
+            </p>
           </div>
           <span className="gad-orders-record-count">
             {String(data?.total ?? 0).padStart(2, "0")} RECORDS
@@ -163,15 +177,15 @@ const AdminOrders = () => {
             <SlidersHorizontal size={15} />
             <select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}>
               <option value="">All orders</option>
-              {STATUS_OPTIONS.map(([value, label]) => (
+              {STATUS_OPTIONS.filter(([value]) => !codToShip || ["pending", "processing"].includes(value)).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
-              <option value="unpaid">Unpaid checkouts (UPI / COD advance)</option>
+              {!codToShip && <option value="unpaid">Unpaid checkouts (UPI / COD advance)</option>}
             </select>
             <ChevronDown size={14} />
           </label>
 
-          <label className="gad-orders-filter">
+          {!codToShip && <><label className="gad-orders-filter">
             <select value={paymentFilter} onChange={(event) => { setPaymentFilter(event.target.value); setPage(1); }}>
               <option value="">All payments</option>
               <option value="upi">Online (UPI)</option>
@@ -188,7 +202,7 @@ const AdminOrders = () => {
               <option value="shipway">In Shipway</option>
             </select>
             <ChevronDown size={14} />
-          </label>
+          </label></>}
 
           <label className="gad-orders-filter gad-orders-sort">
             <select value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
@@ -288,8 +302,8 @@ const AdminOrders = () => {
           {data && orders.length === 0 && (
             <div className="gad-orders-empty">
               <ShoppingBag size={28} />
-              <strong>No orders found</strong>
-              <span>Orders placed on the website will appear here.</span>
+              <strong>{codToShip ? "No COD orders to ship" : "No orders found"}</strong>
+              <span>{codToShip ? "New Cash on Delivery orders will appear here." : "Orders placed on the website will appear here."}</span>
             </div>
           )}
           {!data && !error && <div className="gad-orders-empty"><strong>Loading orders…</strong></div>}
@@ -307,7 +321,16 @@ const AdminOrders = () => {
         </div>
       </section>
 
-      {openId && <OrderDrawer id={openId} onClose={() => openOrder(null)} onChanged={load} />}
+      {openId && (
+        <OrderDrawer
+          id={openId}
+          onClose={() => openOrder(null)}
+          onChanged={() => {
+            load();
+            window.dispatchEvent(new Event("gadgete-admin-refresh")); // sidebar counts
+          }}
+        />
+      )}
     </div>
   );
 };

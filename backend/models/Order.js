@@ -257,6 +257,16 @@ orderSchema.index({ status: 1, placedAt: -1 });
 orderSchema.index({ "payment.method": 1, status: 1 });
 orderSchema.index({ status: 1, "payment.linkExpiresAt": 1 });
 
+// Still has to be handed to a courier service: not sent, booked or shipped by hand yet.
+// (A "mock" test send never reached the courier service, so it still counts.)
+export const TO_SHIP = {
+  status: { $in: ["pending", "processing"] },
+  $or: [
+    { "shipping.pushedAt": null, "shipping.awb": { $in: ["", null] } },
+    { "shipping.testMode": "mock" },
+  ],
+};
+
 orderSchema.virtual("customer.name").get(function customerName() {
   return [this.customer?.firstName, this.customer?.lastName]
     .filter(Boolean)
