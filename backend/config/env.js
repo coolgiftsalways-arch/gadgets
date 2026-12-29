@@ -52,6 +52,9 @@ export const env = {
   adminPassword: process.env.ADMIN_PASSWORD ? String(process.env.ADMIN_PASSWORD) : "",
   adminSessionHours: clamp(int("ADMIN_SESSION_HOURS", 12), 1, 24 * 7),
 
+  // Secret key for the read-only business report (/api/report). Empty = the report is off.
+  reportKey: str("REPORT_KEY"),
+
   clientUrls,
   clientUrl: clientUrls[0],
   // Public address of this API. Leave empty to detect it from each request.
@@ -217,6 +220,10 @@ export function checkEnv() {
     );
   } else if (env.isProd && env.razorpay.keyId.startsWith("rzp_test_")) {
     warnings.push("Razorpay is using TEST keys — no real money will be collected.");
+  }
+
+  if (env.reportKey && env.reportKey.length < 32) {
+    warnings.push("REPORT_KEY is too short — use at least 32 random characters. The business report stays off.");
   }
 
   if (!env.smtp.host || !env.smtp.user || !env.smtp.pass) {

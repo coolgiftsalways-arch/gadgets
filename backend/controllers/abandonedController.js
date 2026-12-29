@@ -53,8 +53,8 @@ export async function saveLead(req, res) {
   res.status(204).end();
 }
 
-// GET /api/admin/abandoned — everyone who didn't finish, newest first.
-export async function listAbandoned(req, res) {
+// Everyone who didn't finish, newest first.
+export async function abandonedRows() {
   const since = new Date(Date.now() - LOOKBACK_DAYS * 24 * 60 * 60 * 1000);
 
   const [leads, unpaid, placed] = await Promise.all([
@@ -119,7 +119,12 @@ export async function listAbandoned(req, res) {
     }
   }
 
-  const rows = [...byPhone.values()].sort((a, b) => new Date(b.at) - new Date(a.at));
+  return [...byPhone.values()].sort((a, b) => new Date(b.at) - new Date(a.at));
+}
+
+// GET /api/admin/abandoned
+export async function listAbandoned(req, res) {
+  const rows = await abandonedRows();
   res.set("Cache-Control", "no-store");
   res.json({ rows });
 }

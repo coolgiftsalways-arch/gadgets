@@ -24,6 +24,14 @@ export const loginLimiter = limiter({
   message: "Too many login attempts. Please try again in 15 minutes.",
 });
 
+// Wrong report keys only.
+export const reportLimiter = limiter({
+  minutes: 15,
+  limit: 20,
+  skipSuccessfulRequests: true,
+  message: "Too many tries. Please try again in 15 minutes.",
+});
+
 export const checkoutLimiter = limiter({
   minutes: 10,
   limit: 20,
