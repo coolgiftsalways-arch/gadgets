@@ -18,6 +18,7 @@ import adminRoutes from "./routes/adminRoutes.js";
 import contactRoutes from "./routes/contactRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import productRoutes from "./routes/productRoutes.js";
+import reportRoutes from "./routes/reportRoutes.js";
 import storeRoutes from "./routes/storeRoutes.js";
 import { isAllowedOrigin } from "./utils/origins.js";
 import { renderIndex, renderRobots, renderSitemap } from "./services/seo.js";
@@ -125,6 +126,7 @@ export function createApp() {
   app.use("/api/products", productRoutes);
   app.use("/api/orders", orderRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/report", reportRoutes);
   app.use("/api", contactRoutes);
   app.use("/api", notFoundHandler);
 
