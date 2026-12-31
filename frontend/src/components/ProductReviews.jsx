@@ -59,7 +59,7 @@ export default function ProductReviews({ slug, productName, data }) {
         <div>
           <span className="pd-eyebrow">CUSTOMER REVIEWS</span>
           <h2>
-            WHAT BUYERS <span>SAY.</span>
+            What buyers <span>say.</span>
           </h2>
         </div>
         {!open && (

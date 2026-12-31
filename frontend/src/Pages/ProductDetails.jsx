@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { getProductById, products } from "../data/products";
 import "../Style/ProductDetails.css";
+import "../Style/NewYearProduct.css";
 import { swatchStyle } from "../utils/colorSwatch";
 import ProductReviews, { Stars } from "../components/ProductReviews";
 import { loadStoreConfig } from "../storeConfig";
@@ -26,6 +27,7 @@ import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
 import LazyVideo from "../components/LazyVideo";
+import FairyLights from "../components/FairyLights";
 
 const CART_KEY = "gadgete_cart";
 
@@ -394,6 +396,7 @@ export default function ProductDetails() {
 
   return (
     <main className="pd-page">
+      <FairyLights />
       <div className="pd-shell">
         <nav className="pd-breadcrumb">
           <Link to="/">HOME</Link>
@@ -470,9 +473,9 @@ export default function ProductDetails() {
             {sale && upi?.enabled && (
               <div className="ss-price-note">
                 <span>
-                  END OF SEASON SALE · ANY PRODUCT {rupees(sale.price)} ON UPI
+                  New Year Sale: any product {rupees(sale.price)} with UPI
                 </span>
-                {sale.endsAt && <span>ENDS {saleEndLabel(sale)}</span>}
+                {sale.endsAt && <span>Ends {saleEndLabel(sale).replace("JAN", "Jan")}</span>}
               </div>
             )}
             <div className="pd-price-row">
@@ -712,9 +715,9 @@ export default function ProductDetails() {
               THE DETAILS
             </span>
             <h2>
-              GOOD DESIGN.
+              Good design.
               <br />
-              <em>BETTER EVERYDAY.</em>
+              <em>Better everyday.</em>
             </h2>
           </div>
           <div className="pd-details-main">
@@ -828,7 +831,7 @@ export default function ProductDetails() {
                 KEEP EXPLORING
               </span>
               <h2>
-                YOU MAY ALSO <em>LIKE.</em>
+                You may also <em>like.</em>
               </h2>
             </div>
             <Link to="/shop">

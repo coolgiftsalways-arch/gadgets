@@ -1,0 +1,270 @@
+/* New Year look for the product page, on top of ProductDetails.css and ProductReviews.css.
+   Kept quiet: navy, one pale gold accent, no glow. The class is doubled so these rules win
+   whichever stylesheet happens to load last. */
+.pd-page.pd-page {
+  --pd-blue: #ffdf94; /* accent */
+  --pd-yellow: #ffdf94;
+  --pd-cream: #101a48;
+  --pd-black: #f7eedc; /* text */
+  --pd-line: rgba(247, 238, 220, 0.18);
+  --pd-muted: #c3cae6;
+  --pd-card: #1b2660;
+  --pd-ink: #1b2247; /* text on gold */
+  position: relative;
+  padding-top: 46px;
+}
+.pd-page.pd-page .pd-shell {
+  position: relative;
+  z-index: 2;
+}
+
+/* quiet text */
+.pd-page.pd-page
+  :is(
+    .pd-breadcrumb,
+    .pd-price-row del,
+    .pd-price-note,
+    .pd-pay-card small,
+    .pd-option-heading,
+    .pd-overview p,
+    .pd-delivery-grid p,
+    .pd-spec-row span,
+    .pd-related-meta small,
+    .pd-buy-bar-price del,
+    .pr-empty,
+    .pr-summary > span:not(.pr-stars),
+    .pr-card-top time,
+    .pr-author span,
+    .pr-note
+  ) {
+  color: var(--pd-muted);
+}
+.pd-page.pd-page :is(.pd-price-note strong, .pd-buy-bar-price span, .pr-author em) {
+  color: #6fe3a4;
+}
+.pd-page.pd-page :is(.pd-stock.low, .pd-size-error) {
+  color: #ffb27a;
+}
+
+/* lines */
+.pd-page.pd-page
+  :is(.pd-details, .pd-tabs, .pd-spec-row, .pd-related, .pd-back-row, .pr-section) {
+  border-color: var(--pd-line);
+}
+
+/* headings */
+.pd-page.pd-page :is(.pd-details-title h2, .pd-related-heading h2, .pr-heading h2) {
+  font: 600 clamp(32px, 3.6vw, 52px) / 1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.pd-page.pd-page .pr-heading h2 span {
+  color: #ffdf94;
+}
+.pd-page.pd-page :is(.pd-overview h3, .pd-delivery-grid h3, .pd-related-meta h3) {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.pd-page.pd-page .pd-overview h3 {
+  font-size: clamp(22px, 2vw, 30px);
+  line-height: 1.25;
+}
+
+/* photo */
+.pd-page.pd-page .pd-stage {
+  background: var(--pd-card);
+}
+.pd-page.pd-page .pd-thumb {
+  background: #26327a;
+  color: #ffdf94;
+}
+.pd-page.pd-page .pd-wishlist {
+  border-color: rgba(247, 238, 220, 0.35);
+}
+
+/* sale line and price */
+.pd-page.pd-page .ss-price-note {
+  border-radius: 14px;
+  background: rgba(255, 223, 148, 0.14);
+  color: #ffdf94;
+  font-size: 14px;
+  font-weight: 500;
+}
+.pd-page.pd-page .pd-discount {
+  color: var(--pd-ink);
+}
+
+/* choices */
+.pd-page.pd-page :is(.pd-pay-card, .pd-color, .pd-quantity, .pd-upi-perk) {
+  border-color: transparent;
+  background: var(--pd-card);
+}
+.pd-page.pd-page .pd-pay-card.selected {
+  border-color: #ffdf94;
+  background: #26327a;
+  box-shadow: none;
+}
+.pd-page.pd-page .pd-pay-radio {
+  border-color: rgba(247, 238, 220, 0.5);
+}
+.pd-page.pd-page .pd-pay-card.selected .pd-pay-radio {
+  border-color: #ffdf94;
+  background: var(--pd-ink);
+}
+.pd-page.pd-page .pd-pay-badge {
+  background: #ffdf94;
+  color: var(--pd-ink);
+}
+.pd-page.pd-page .pd-size {
+  border-color: rgba(247, 238, 220, 0.4);
+  border-radius: 12px;
+}
+.pd-page.pd-page .pd-size.selected {
+  border-color: #ffdf94;
+  color: var(--pd-ink);
+  box-shadow: none;
+}
+.pd-page.pd-page .pd-size.unavailable {
+  color: rgba(247, 238, 220, 0.4);
+}
+.pd-page.pd-page .pd-size.unavailable::after {
+  background: rgba(247, 238, 220, 0.4);
+}
+.pd-page.pd-page .pd-size-block.has-error .pd-size:not(.unavailable) {
+  border-color: #ffb27a;
+}
+
+/* buttons */
+.pd-page.pd-page .pd-actions button {
+  border-radius: 28px;
+}
+.pd-page.pd-page .pd-add-button {
+  border-color: rgba(247, 238, 220, 0.45);
+  color: #f7eedc;
+}
+.pd-page.pd-page :is(.pd-buy-button, .pd-buy-bar-buy, .pr-write, .pr-submit) {
+  border-color: #ffdf94;
+  background: #ffdf94;
+  color: var(--pd-ink);
+}
+.pd-page.pd-page :is(.pd-buy-button, .pr-write, .pr-submit):hover {
+  background: #fff;
+}
+.pd-page.pd-page .pd-buy-bar {
+  border-color: var(--pd-line);
+  background: #17215a;
+}
+.pd-page.pd-page .pd-buy-bar button {
+  border-radius: 24px;
+}
+.pd-page.pd-page .pd-buy-bar-bag {
+  border-color: rgba(247, 238, 220, 0.45);
+  background: transparent;
+}
+
+/* details */
+.pd-page.pd-page .pd-tabs button {
+  color: inherit;
+  font-size: 13px;
+}
+.pd-page.pd-page :is(.pd-overline, .pd-eyebrow, .pd-delivery-grid a, .pd-related-heading > a, .pd-related-meta small) {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.pd-page.pd-page :is(.pd-overview p, .pd-overview li, .pd-delivery-grid p, .pd-spec-row) {
+  font-size: 15px;
+  line-height: 1.6;
+}
+.pd-page.pd-page .pd-delivery-grid article {
+  border-radius: 18px;
+  background: var(--pd-card);
+}
+
+/* you may also like */
+.pd-page.pd-page .pd-related-card,
+.pd-page.pd-page .pd-related-card:hover {
+  border: 0;
+  border-radius: 20px;
+  background: var(--pd-card);
+  box-shadow: none;
+}
+.pd-page.pd-page .pd-related-visual {
+  background: #17215a;
+}
+.pd-page.pd-page .pd-related-visual::after,
+.pd-page.pd-page .pd-related-visual > span {
+  display: none; /* old snow dots and "G / 01" labels */
+}
+.pd-page.pd-page .pd-related-arrow {
+  background: #ffdf94;
+  color: var(--pd-ink);
+}
+.pd-page.pd-page .pd-related-meta h3 {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.pd-page.pd-page .pd-related-meta strong {
+  background: none;
+  color: #ffdf94;
+}
+.pd-page.pd-page .pd-related-sizes {
+  border-color: var(--pd-line);
+  color: var(--pd-muted);
+}
+
+/* reviews */
+.pd-page.pd-page .pr-summary strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+}
+.pd-page.pd-page :is(.pr-write, .pr-submit) {
+  border-radius: 24px;
+}
+.pd-page.pd-page :is(.pr-summary, .pr-card, .pr-form) {
+  border-color: transparent;
+  background: var(--pd-card);
+}
+.pd-page.pd-page :is(.pr-stars, .pr-rate button.on) {
+  color: #ffd05c;
+}
+.pd-page.pd-page .pr-rate button {
+  color: rgba(247, 238, 220, 0.35);
+}
+.pd-page.pd-page .pr-rate button.on {
+  color: #ffd05c;
+}
+.pd-page.pd-page .pr-summary i {
+  background: rgba(247, 238, 220, 0.16);
+}
+.pd-page.pd-page .pr-summary b {
+  background: #ffd05c;
+}
+.pd-page.pd-page .pr-form-top button {
+  color: inherit;
+}
+.pd-page.pd-page .pr-form :is(input, textarea) {
+  border-color: rgba(247, 238, 220, 0.38);
+  background: #101a48;
+  color: #f7eedc;
+  color-scheme: dark;
+}
+.pd-page.pd-page .pr-error {
+  color: #ffb4ab;
+}
+
+.pd-page.pd-page :is(a, button):focus-visible {
+  outline: 3px solid #6fd6ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .pd-page.pd-page {
+    padding-top: 36px;
+  }
+  .pd-page.pd-page .pd-tabs {
+    flex-wrap: wrap;
+    gap: 4px 18px;
+  }
+}
