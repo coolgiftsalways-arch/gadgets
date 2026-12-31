@@ -113,3 +113,61 @@
     font-size: 17px;
   }
 }
+
+/* Slim version on the cart and checkout pages */
+.shs-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: 28px;
+  padding: 16px 28px;
+  border-radius: 22px;
+  background: #ffdf94;
+  color: #1b2247;
+  font-family: "Space Grotesk", sans-serif;
+}
+.shs-strip .shs-label {
+  display: block;
+  color: inherit;
+  font-size: 15px;
+}
+.shs-strip strong {
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.shs-strip em {
+  font-style: normal;
+  font-weight: 700;
+}
+.shs-strip .shs-clock {
+  grid-template-columns: repeat(4, 60px);
+  gap: 7px;
+}
+.shs-strip .shs-clock > div {
+  gap: 0;
+  padding: 7px 0 6px;
+  border-radius: 13px;
+  background: #1b2660;
+  color: #f7eedc;
+}
+.shs-strip .shs-clock b {
+  font-size: 21px;
+}
+.shs-strip .shs-clock span {
+  font-size: 12px;
+}
+@media (max-width: 700px) {
+  .shs-strip {
+    display: grid;
+    margin-bottom: 20px;
+    padding: 16px 18px;
+    border-radius: 20px;
+  }
+  .shs-strip .shs-clock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

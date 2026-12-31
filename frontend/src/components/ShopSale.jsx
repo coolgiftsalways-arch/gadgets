@@ -1,4 +1,5 @@
-// Shop page: the End of Season Sale panel with the countdown.
+// The New Year sale with its countdown: the panel on the shop page (default export)
+// and the slim strip on the cart and checkout pages (SaleStrip).
 import { useEffect, useState } from "react";
 import { formatPrice } from "../shopApi";
 import { saleEndLabel, useSeasonSale } from "../seasonSale";
@@ -62,6 +63,23 @@ export default function ShopSale() {
       <p className="shs-crowd">
         So many people have visited and ordered. <strong>Grab yours!</strong>
       </p>
+    </section>
+  );
+}
+
+export function SaleStrip() {
+  const { sale } = useSeasonSale();
+  if (!sale) return null;
+
+  return (
+    <section className="shs-strip" aria-label="End of Season Sale">
+      <div>
+        <span className="shs-label">New Year Sale</span>
+        <strong>
+          Any product <em>{formatPrice(sale.price)}</em> with UPI
+        </strong>
+      </div>
+      {sale.endsAt && <Countdown endsAt={sale.endsAt} />}
     </section>
   );
 }

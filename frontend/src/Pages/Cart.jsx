@@ -17,7 +17,11 @@ import {
 import { api, imageUrl } from "../shopApi";
 import { getProductById } from "../data/products";
 import { upiUnitPrice, useSeasonSale } from "../seasonSale";
+import FairyLights from "../components/FairyLights";
+import GoldStars from "../components/GoldStars";
+import { SaleStrip } from "../components/ShopSale";
 import "../Style/Cart.css";
+import "../Style/NewYearCheckout.css";
 
 const CART_KEY = "gadgete_cart";
 
@@ -164,7 +168,9 @@ const Cart = () => {
   };
 
   return (
-    <main className="ge-cart-page">
+    <main className="ge-cart-page ny-pages">
+      <GoldStars />
+      <FairyLights />
       {/* Breadcrumb */}
       <div className="ge-cart-breadcrumb">
         <Link to="/">HOME</Link>
@@ -175,21 +181,23 @@ const Cart = () => {
       {/* Page Heading */}
       <section className="ge-cart-heading">
         <h1>
-          YOUR <span>CART.</span>
+          Your <span>cart.</span>
         </h1>
 
         <div className="ge-cart-heading-description">
-          REVIEW YOUR ITEMS AND
+          Review your items and
           <br />
-          GET READY TO CHECKOUT.
+          get ready to check out.
         </div>
 
         <div className="ge-cart-item-total">
           <span></span>
-          <strong>{String(itemCount).padStart(2, "0")}</strong>
-          ITEMS
+          <strong>{itemCount}</strong>
+          {itemCount === 1 ? "item" : "items"}
         </div>
       </section>
+
+      <SaleStrip />
 
       {/* Cart Content */}
       {cart.length > 0 ? (
@@ -293,11 +301,11 @@ const Cart = () => {
             {/* Order Summary */}
             <aside className="ge-cart-summary">
               <h2>
-                ORDER <span>SUMMARY.</span>
+                Order <span>summary.</span>
               </h2>
 
               <div className="ge-summary-row">
-                <span>Subtotal ({itemCount} items)</span>
+                <span>Subtotal ({itemCount} {itemCount === 1 ? "item" : "items"})</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
 
@@ -316,7 +324,7 @@ const Cart = () => {
               {sale && upiTotal < subtotal && (
                 <div className="ss-price-note" style={{ marginBottom: 22 }}>
                   <span>
-                    END OF SEASON SALE
+                    New Year Sale
                     <br />
                     Your total when you pay by UPI
                   </span>
@@ -385,7 +393,7 @@ const Cart = () => {
           </div>
 
           <h2>
-            YOUR CART IS <span>EMPTY.</span>
+            Your cart is <span>empty.</span>
           </h2>
 
           <p>

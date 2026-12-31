@@ -25,7 +25,11 @@ import {
   getCart,
   imageUrl,
 } from "../shopApi";
+import FairyLights from "../components/FairyLights";
+import GoldStars from "../components/GoldStars";
+import { SaleStrip } from "../components/ShopSale";
 import "../Style/Checkout.css";
+import "../Style/NewYearCheckout.css";
 import SavingsCelebration from "../components/SavingsCelebration";
 import { loadStoreConfig } from "../storeConfig";
 import { STATES } from "../data/indianStates";
@@ -240,11 +244,13 @@ const Checkout = () => {
 
   if (!cart.length) {
     return (
-      <main className="ge-checkout-page">
+      <main className="ge-checkout-page ny-pages">
+        <GoldStars />
+        <FairyLights />
         <div className="ge-checkout-empty">
           <ShoppingBag size={55} />
           <h1>
-            YOUR CART IS <span>EMPTY.</span>
+            Your cart is <span>empty.</span>
           </h1>
           <p>Add some products before proceeding to checkout.</p>
           <Link to="/shop" className="ge-place-order">
@@ -284,7 +290,9 @@ const Checkout = () => {
   );
 
   return (
-    <main className="ge-checkout-page">
+    <main className="ge-checkout-page ny-pages">
+      <GoldStars />
+      <FairyLights />
       <div className="ge-checkout-breadcrumb">
         <Link to="/">HOME</Link>
         <span>›</span>
@@ -295,12 +303,12 @@ const Checkout = () => {
 
       <section className="ge-checkout-heading">
         <h1>
-          CHECK<span>OUT.</span>
+          Check<span>out.</span>
         </h1>
         <div className="ge-checkout-heading-description">
-          COMPLETE YOUR ORDER
+          Complete your order
           <br />
-          IN A FEW SIMPLE STEPS.
+          in a few simple steps.
         </div>
         <div className="ge-checkout-steps">
           <div className="ge-step active">
@@ -317,13 +325,15 @@ const Checkout = () => {
         </div>
       </section>
 
+      <SaleStrip />
+
       <form className="ge-checkout-layout" onSubmit={handleSubmit}>
         <section className="ge-shipping-card">
           <h2>
-            SHIPPING <span>DETAILS.</span>
+            Shipping <span>details.</span>
           </h2>
           <p className="ge-shipping-subtitle">
-            ENTER YOUR INFORMATION FOR DELIVERY.
+            Where should we deliver your order?
           </p>
 
           <div className="ge-form-grid">
@@ -402,7 +412,7 @@ const Checkout = () => {
           <section className="ge-order-summary">
             <div className="ge-summary-heading">
               <h2>
-                ORDER <span>SUMMARY.</span>
+                Order <span>summary.</span>
               </h2>
               <strong>
                 {String(quote?.itemCount ?? 0).padStart(2, "0")}{" "}
@@ -462,7 +472,7 @@ const Checkout = () => {
                   height: 42,
                   padding: "0 12px",
                   borderRadius: 8,
-                  border: "1px solid rgba(255,255,255,.6)",
+                  border: "1px solid rgba(247,238,220,.4)",
                   background: "transparent",
                   color: "#fff",
                   fontSize: 15,
@@ -499,8 +509,8 @@ const Checkout = () => {
                     padding: "0 16px",
                     borderRadius: 8,
                     border: 0,
-                    background: "#eff04c",
-                    color: "#10100e",
+                    background: "#ffdf94",
+                    color: "#1b2247",
                     fontWeight: 700,
                   }}
                 >
@@ -546,7 +556,7 @@ const Checkout = () => {
               <div className="ge-checkout-summary-row">
                 <span>
                   {option.seasonSalePrice
-                    ? "End of Season Sale (UPI)"
+                    ? "New Year Sale (UPI)"
                     : `${paymentMethod === "cod" ? "COD" : "UPI"} discount (${option.discountPercent}%)`}
                 </span>
                 <strong className="ge-free-shipping">
@@ -587,7 +597,7 @@ const Checkout = () => {
           <section className="ge-payment-card ge-payment-card--featured">
             <div className="ge-payment-heading ge-payment-heading--animated">
               <h2>
-                PAYMENT <span>METHOD.</span>
+                Payment <span>method.</span>
               </h2>
               <small>CHOOSE HOW YOU'D LIKE TO PAY.</small>
             </div>
@@ -609,7 +619,7 @@ const Checkout = () => {
                 {quote.options.upi.discount > 0 && (
                   <span className="ge-pay-ribbon">
                     {quote.options.upi.seasonSalePrice
-                      ? "END OF SEASON SALE PRICE"
+                      ? "NEW YEAR SALE PRICE"
                       : `BEST PRICE · ${quote.options.upi.discountPercent}% OFF`}
                   </span>
                 )}

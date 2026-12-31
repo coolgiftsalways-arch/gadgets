@@ -1,0 +1,261 @@
+/* New Year look for the cart and checkout pages, on top of Cart.css and Checkout.css.
+   Same navy, pale gold and rounded shapes as the shop page. The class is doubled so these
+   rules win whichever stylesheet happens to load last. */
+.ny-pages.ny-pages {
+  --cart-blue: #1b2660;
+  --cart-yellow: #ffdf94;
+  --cart-cream: #101a48;
+  --cart-black: #1b2247; /* text on gold */
+  --cart-border: rgba(247, 238, 220, 0.18);
+  --ge-blue: #1b2660;
+  --ge-yellow: #ffdf94;
+  --ge-black: #1b2247;
+  --ge-border: rgba(247, 238, 220, 0.18);
+  position: relative;
+  background:
+    radial-gradient(ellipse at 50% 0, #2c3a86 0, transparent 620px),
+    #101a48;
+  color: #f7eedc;
+}
+/* room for the lights above the content */
+.ny-pages.ny-pages.ge-cart-page,
+.ny-pages.ny-pages.ge-checkout-page {
+  padding-top: 84px;
+}
+.ny-pages.ny-pages > .gold-stars {
+  height: 620px;
+}
+.ny-pages.ny-pages > *:not(.gold-stars):not(.fairy-lights) {
+  position: relative;
+  z-index: 2;
+}
+
+.ny-pages.ny-pages > .gold-stars .wide {
+  display: none; /* these would sit behind the heading */
+}
+
+/* text that sits straight on the night background */
+.ny-pages.ny-pages .ge-checkout-breadcrumb a,
+.ny-pages.ny-pages .ge-cart-breadcrumb a:hover,
+.ny-pages.ny-pages .ge-cart-product-price,
+.ny-pages.ny-pages .ge-cart-quantity button,
+.ny-pages.ny-pages .ge-cart-remove,
+.ny-pages.ny-pages .ge-continue-shopping,
+.ny-pages.ny-pages .ge-clear-cart {
+  color: #f7eedc;
+}
+.ny-pages.ny-pages .ge-clear-cart:hover,
+.ny-pages.ny-pages .ge-continue-shopping:hover,
+.ny-pages.ny-pages .ge-cart-remove:hover {
+  color: #ffdf94;
+}
+
+/* headings */
+.ny-pages.ny-pages h1,
+.ny-pages.ny-pages h2,
+.ny-pages.ny-pages h3 {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  text-transform: none;
+}
+.ny-pages.ny-pages .ge-cart-heading h1,
+.ny-pages.ny-pages .ge-checkout-heading h1,
+.ny-pages.ny-pages .ge-cart-empty h2,
+.ny-pages.ny-pages .ge-checkout-empty h1 {
+  color: #f7eedc;
+  font-size: clamp(42px, 5vw, 76px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+.ny-pages.ny-pages h1 span,
+.ny-pages.ny-pages h2 span {
+  padding: 0;
+  background: none;
+  color: #ffdf94;
+}
+.ny-pages.ny-pages .ge-cart-summary h2,
+.ny-pages.ny-pages .ge-summary-heading h2,
+.ny-pages.ny-pages .ge-payment-heading h2,
+.ny-pages.ny-pages .ge-shipping-card > h2 {
+  color: #f7eedc;
+  font-size: clamp(25px, 2.2vw, 32px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.ny-pages.ny-pages .ge-cart-heading-description,
+.ny-pages.ny-pages .ge-checkout-heading-description,
+.ny-pages.ny-pages .ge-shipping-subtitle {
+  color: #d3d8ee;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ny-pages.ny-pages .ge-cart-item-total {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.ny-pages.ny-pages .ge-cart-item-total > span {
+  display: none;
+}
+.ny-pages.ny-pages .ge-cart-item-total strong,
+.ny-pages.ny-pages .ge-summary-heading > strong {
+  font-family: "Space Grotesk", sans-serif;
+  font-weight: 600;
+}
+
+/* checkout steps */
+.ny-pages.ny-pages .ge-step span {
+  border-color: rgba(247, 238, 220, 0.5);
+}
+.ny-pages.ny-pages .ge-step.active span {
+  border-color: #ffdf94;
+  color: #1b2247;
+}
+.ny-pages.ny-pages .ge-checkout-steps > i {
+  background: rgba(247, 238, 220, 0.35);
+}
+
+/* cards */
+.ny-pages.ny-pages .ge-cart-products,
+.ny-pages.ny-pages .ge-shipping-card,
+.ny-pages.ny-pages .ge-order-summary,
+.ny-pages.ny-pages .ge-payment-card,
+.ny-pages.ny-pages .ge-cart-summary,
+.ny-pages.ny-pages .ge-cart-empty {
+  border: 0;
+  border-radius: 24px;
+  background: #1b2660;
+  color: #f7eedc;
+  box-shadow: 0 0 34px rgba(255, 200, 100, 0.1);
+}
+.ny-pages.ny-pages .ge-cart-summary::before {
+  display: none;
+}
+.ny-pages.ny-pages .ge-cart-product-image {
+  border-radius: 16px;
+  background: #101a48;
+}
+.ny-pages.ny-pages .ge-cart-product-info h2 {
+  font-size: 20px;
+  font-weight: 600;
+}
+.ny-pages.ny-pages .ge-cart-product-info .ge-cart-product-desc,
+.ny-pages.ny-pages .ge-cart-category {
+  color: #d3d8ee;
+}
+.ny-pages.ny-pages .ge-cart-quantity {
+  border-color: rgba(247, 238, 220, 0.4);
+  border-radius: 20px;
+}
+.ny-pages.ny-pages .ge-cart-empty-icon {
+  background: #101a48;
+}
+.ny-pages.ny-pages .ge-checkout-product-info h3 {
+  font-size: 16px;
+}
+.ny-pages.ny-pages .ge-checkout-empty > svg {
+  color: #ffdf94;
+}
+
+/* sale total in the cart */
+.ny-pages.ny-pages .ss-price-note {
+  position: relative;
+  padding: 13px 16px;
+  border-radius: 16px;
+  background: rgba(255, 223, 148, 0.14);
+  color: #ffdf94;
+  font-size: 14px;
+  font-weight: 500;
+}
+.ny-pages.ny-pages .ss-price-note b {
+  color: #ffdf94;
+  font: 600 27px/1 "Space Grotesk", sans-serif;
+}
+
+/* buttons */
+.ny-pages.ny-pages .ge-checkout-button,
+.ny-pages.ny-pages .ge-place-order {
+  border-radius: 32px;
+}
+.ny-pages.ny-pages .ge-checkout-button:hover,
+.ny-pages.ny-pages .ge-place-order:hover {
+  background: #fff;
+}
+
+/* form */
+.ny-pages.ny-pages .ge-form-group input,
+.ny-pages.ny-pages .ge-form-group select,
+.ny-pages.ny-pages .ge-phone-input {
+  border-color: rgba(247, 238, 220, 0.38);
+  border-radius: 14px;
+  background: #101a48;
+  color: #f7eedc;
+  color-scheme: dark;
+}
+.ny-pages.ny-pages .ge-phone-input input {
+  border: 0;
+  background: transparent;
+}
+.ny-pages.ny-pages .ge-form-group input::placeholder,
+.ny-pages.ny-pages .ge-order-summary input::placeholder {
+  color: #a4aeda;
+  opacity: 1;
+}
+.ny-pages.ny-pages .ge-form-group input:focus,
+.ny-pages.ny-pages .ge-form-group select:focus,
+.ny-pages.ny-pages .ge-phone-input:focus-within {
+  border-color: #ffdf94;
+  box-shadow: 0 0 0 3px rgba(255, 223, 148, 0.2);
+}
+.ny-pages.ny-pages .ge-phone-input input:focus {
+  box-shadow: none;
+}
+/* the browser's autofill would otherwise paint fields white */
+.ny-pages.ny-pages .ge-form-group input:-webkit-autofill {
+  -webkit-text-fill-color: #f7eedc;
+  box-shadow: 0 0 0 60px #101a48 inset;
+}
+.ny-pages.ny-pages .ge-select-wrapper select option {
+  background: #101a48;
+  color: #f7eedc;
+}
+
+/* payment choice */
+.ny-pages.ny-pages .ge-payment-card--featured::before {
+  display: none;
+}
+.ny-pages.ny-pages .ge-payment-heading--animated small {
+  background: #101a48;
+  color: #d3d8ee;
+}
+.ny-pages.ny-pages .ge-pay-card {
+  border-radius: 18px;
+}
+.ny-pages.ny-pages .ge-pay-card--upi.selected {
+  box-shadow: 0 0 26px rgba(255, 200, 100, 0.28);
+}
+
+.ny-pages.ny-pages a:focus-visible,
+.ny-pages.ny-pages button:focus-visible {
+  outline: 3px solid #6fd6ff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .ny-pages.ny-pages.ge-cart-page,
+  .ny-pages.ny-pages.ge-checkout-page {
+    padding-top: 66px;
+  }
+  .ny-pages.ny-pages .ge-cart-products,
+  .ny-pages.ny-pages .ge-shipping-card,
+  .ny-pages.ny-pages .ge-order-summary,
+  .ny-pages.ny-pages .ge-payment-card,
+  .ny-pages.ny-pages .ge-cart-summary {
+    border-radius: 20px;
+  }
+  .ny-pages.ny-pages .ge-cart-product-info h2 {
+    font-size: 17px;
+  }
+}
