@@ -1,7 +1,8 @@
-// Shop page: the End of Season Sale panel with the countdown and live visitor numbers.
+// Shop page: the End of Season Sale panel with the countdown.
 import { useEffect, useState } from "react";
 import { formatPrice } from "../shopApi";
 import { saleEndLabel, useSeasonSale } from "../seasonSale";
+import FairyLights from "./FairyLights";
 import GoldStars from "./GoldStars";
 import "../Style/ShopSale.css";
 
@@ -33,39 +34,14 @@ function Countdown({ endsAt }) {
   );
 }
 
-// Small numbers don't show a busy shop, so each one only appears from this size up.
-const LEAST = { online: 5, today: 25, week: 50 };
-
-function TrafficStrip({ traffic }) {
-  const stats = [
-    ["online", "shopping right now"],
-    ["today", "visitors today"],
-    ["week", "visitors in the last 7 days"],
-  ].filter(([key]) => traffic?.[key] >= LEAST[key]);
-  if (!stats.length) return null;
-
-  return (
-    <div className="shs-traffic">
-      <strong>So many people are visiting. Grab yours fast!</strong>
-      <ul>
-        {stats.map(([key, label]) => (
-          <li key={key}>
-            {key === "online" && <i className="shs-live" />}
-            <b>{traffic[key].toLocaleString("en-IN")}</b> {label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-export default function ShopSale({ traffic }) {
+export default function ShopSale() {
   const { sale } = useSeasonSale();
   if (!sale) return null;
 
   return (
     <section className="shs" aria-label="End of Season Sale">
       <GoldStars />
+      <FairyLights />
       <div className="shs-main">
         <div className="shs-offer">
           <span className="shs-label">New Year Sale</span>
@@ -84,7 +60,9 @@ export default function ShopSale({ traffic }) {
           </div>
         )}
       </div>
-      <TrafficStrip traffic={traffic} />
+      <p className="shs-crowd">
+        So many people have visited and ordered. <strong>Grab yours!</strong>
+      </p>
     </section>
   );
 }

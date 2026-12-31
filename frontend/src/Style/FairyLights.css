@@ -1,0 +1,36 @@
+.fairy-lights {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  display: flex;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fairy-lights svg {
+  flex: none;
+  overflow: visible;
+}
+.fairy-bulb {
+  animation: fairy-glow 4s ease-in-out infinite;
+}
+@keyframes fairy-glow {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (max-width: 760px) {
+  .fairy-lights {
+    height: 54px;
+  }
+  .fairy-lights svg {
+    width: 180px;
+    height: 52px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fairy-bulb {
+    animation: none;
+  }
+}

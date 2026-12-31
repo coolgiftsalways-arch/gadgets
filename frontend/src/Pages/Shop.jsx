@@ -8,7 +8,6 @@ import React, {
 
 import {
   ArrowUpRight,
-  Eye,
   Plus,
   Search,
   SlidersHorizontal,
@@ -36,7 +35,7 @@ import gsap from "gsap";
 import { apiRequest } from "../api/api";
 import "../Style/Shop.css";
 import ShopSale from "../components/ShopSale";
-import { useTraffic } from "../useTraffic";
+import FairyLights from "../components/FairyLights";
 import GoldStars from "../components/GoldStars";
 import { BEST_SELLERS, upiUnitPrice, useSeasonSale } from "../seasonSale";
 
@@ -135,7 +134,6 @@ const readFilters = () => {
 export default function Shop() {
   const shopRef = useRef(null);
   const { sale, config: store } = useSeasonSale();
-  const traffic = useTraffic();
   const navigate = useNavigate();
   // True when returning to the shop during this visit.
   const returning = useRef(Boolean(cachedProducts)).current;
@@ -562,6 +560,7 @@ export default function Shop() {
 
       <section className="shop-hero">
         <GoldStars />
+        <FairyLights />
 
         <div className="shop-hero-content">
           <div className="shop-eyebrow">
@@ -617,7 +616,7 @@ export default function Shop() {
         </div>
       </section>
 
-      <ShopSale traffic={traffic} />
+      <ShopSale />
 
       {/* TOOLBAR */}
 
@@ -979,15 +978,6 @@ export default function Shop() {
                             </span>
                           );
                         })}
-                      </div>
-                    )}
-
-                    {traffic?.products?.[product.slug] >= 10 && (
-                      <div className="shop-product-viewed">
-                        <Eye size={15} />
-                        Viewed by{" "}
-                        {traffic.products[product.slug].toLocaleString("en-IN")}{" "}
-                        this week
                       </div>
                     )}
 

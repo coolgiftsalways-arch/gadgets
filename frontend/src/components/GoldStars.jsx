@@ -4,10 +4,8 @@ import "../Style/GoldStars.css";
 // left %, top %, size in px. "wide" ones are hidden on phones.
 const STARS = [
   [1, 24, 14],
-  [24, 8, 11, "wide"],
-  [46, 16, 20, "wide"],
-  [70, 7, 12],
-  [94, 5, 16],
+  [46, 24, 20, "wide"],
+  [96, 26, 16],
   [49, 62, 13, "wide"],
   [97, 58, 12],
   [2, 80, 12, "wide"],

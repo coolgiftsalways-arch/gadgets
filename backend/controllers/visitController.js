@@ -1,4 +1,4 @@
-import { publicTraffic, recordVisit } from "../services/visitStats.js";
+import { recordVisit } from "../services/visitStats.js";
 import { cleanPath, deviceOf, sourceOf } from "../utils/visitInfo.js";
 
 const BOTS = /bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless|python|curl|wget/i;
@@ -24,11 +24,4 @@ export async function addVisit(req, res) {
     }
   }
   res.status(204).end();
-}
-
-// GET /api/store/traffic — { online, today, week, products: { slug: visitors this week } }
-export async function getTraffic(req, res) {
-  const data = await publicTraffic();
-  res.set("Cache-Control", "public, max-age=30");
-  res.json(data);
 }

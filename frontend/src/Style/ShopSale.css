@@ -6,7 +6,7 @@
   overflow: hidden;
   margin: 0 6%;
   border-radius: 28px;
-  background: #1b2660;
+  background: radial-gradient(ellipse at 50% 0, #34418f 0, #1b2660 62%);
   color: #f7eedc;
   font-family: "Space Grotesk", sans-serif;
 }
@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 48px;
-  padding: 48px 52px;
+  padding: 76px 52px 46px;
 }
 .shs-label,
 .shs-hurry {
@@ -76,62 +76,19 @@
   font-size: 13px;
 }
 
-/* visitors */
-.shs-traffic {
+.shs .shs-crowd {
   position: relative;
   z-index: 2;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 32px;
+  max-width: none;
   padding: 18px 52px;
   background: #ffdf94;
   color: #1b2247;
-  font-size: 15px;
-}
-.shs-traffic strong {
-  font-size: 17px;
-  font-weight: 600;
-}
-.shs-traffic ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 26px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.shs-traffic b {
-  font-weight: 700;
-}
-.shs-live {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 8px;
-  border-radius: 50%;
-  background: #1f8a55;
-  animation: shs-pulse 2s ease-in-out infinite;
-}
-@keyframes shs-pulse {
-  50% {
-    opacity: 0.3;
-  }
-}
-
-/* "Viewed by 120 this week" on a product card */
-.shop-product-viewed {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 8px 0;
-  color: #ffdf94;
-  font-size: 13px;
+  font-size: 18px;
   font-weight: 500;
 }
-.shop-product-viewed svg {
-  flex: none;
+.shs .shs-crowd strong {
+  color: inherit;
+  font-weight: 700;
 }
 
 @media (max-width: 1000px) {
@@ -142,7 +99,7 @@
   .shs-main {
     display: grid;
     gap: 26px;
-    padding: 30px 22px;
+    padding: 62px 22px 28px;
   }
   .shs-clock {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -151,17 +108,8 @@
   .shs-clock b {
     font-size: 28px;
   }
-  .shs-traffic {
-    padding: 18px 22px;
-  }
-}
-@media (max-width: 600px) {
-  .shs-traffic ul {
-    display: grid;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shs-live {
-    animation: none;
+  .shs .shs-crowd {
+    padding: 16px 22px;
+    font-size: 17px;
   }
 }

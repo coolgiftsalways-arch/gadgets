@@ -204,46 +204,6 @@ export async function visitSummary(dayKeys, { now = new Date(), step = "", chart
   };
 }
 
-// Real visitor numbers for the shop page. Totals only, nothing about any one person.
-// Worked out at most once a minute, however many shoppers are on the site.
-const TRAFFIC_MS = 60 * 1000;
-let traffic = { at: 0, request: null };
-
-export function publicTraffic(now = Date.now()) {
-  if (!traffic.request || now - traffic.at > TRAFFIC_MS) {
-    const request = countTraffic(new Date(now));
-    traffic = { at: now, request };
-    request.catch(() => {
-      if (traffic.request === request) traffic = { at: 0, request: null };
-    });
-  }
-  return traffic.request;
-}
-
-async function countTraffic(now) {
-  const today = dayKey(now);
-  const inWeek = { day: { $gte: daysUpTo(today, 7)[0], $lte: today } };
-  const [online, todayCount, week, products] = await Promise.all([
-    Visit.countDocuments({ lastSeenAt: { $gte: new Date(now.getTime() - ONLINE_MS) } }),
-    countVisitors(today),
-    // Someone who comes back on another day is still one visitor.
-    Visit.aggregate([{ $match: inWeek }, { $group: { _id: "$visitor" } }, { $count: "visitors" }]),
-    Visit.aggregate([
-      { $match: { ...inWeek, product: true } },
-      { $unwind: "$pages" },
-      { $match: { "pages.path": /^\/product\// } },
-      { $group: { _id: { path: "$pages.path", visitor: "$visitor" } } },
-      { $group: { _id: "$_id.path", visitors: { $sum: 1 } } },
-    ]),
-  ]);
-  return {
-    online,
-    today: todayCount,
-    week: week[0]?.visitors || 0,
-    products: Object.fromEntries(products.map((row) => [row._id.slice("/product/".length), row.visitors])),
-  };
-}
-
 function topPages(inPeriod, pattern) {
   return Visit.aggregate([
     { $match: inPeriod },

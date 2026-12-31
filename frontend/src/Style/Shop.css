@@ -2416,9 +2416,12 @@
 }
 
 .shop-hero {
-     min-height: 540px;
-     padding: 56px 6% 64px;
-     background: #101a48;
+     min-height: 560px;
+     padding: 90px 6% 64px;
+     background:
+          radial-gradient(ellipse at 74% 55%, rgba(255, 196, 92, .26), transparent 42%),
+          radial-gradient(ellipse at 50% 0, #2c3a86 0, transparent 60%),
+          #101a48;
 }
 
 .shop-hero-content h1 {
@@ -2475,7 +2478,7 @@
      border: 0;
      border-radius: 22px;
      background: #1b2660;
-     box-shadow: none;
+     box-shadow: 0 0 34px rgba(255, 200, 100, .28);
      transform: none;
 }
 
@@ -2598,6 +2601,10 @@
      border-top: 0;
 }
 
+.shop-page .shop-product-card:hover {
+     box-shadow: 0 0 30px rgba(255, 200, 100, .3);
+}
+
 .shop-page .ss-price-note {
      border-radius: 12px;
      background: rgba(255, 223, 148, .14);
@@ -2614,7 +2621,7 @@
 @media (max-width: 1000px) {
      .shop-hero {
           min-height: 0;
-          padding: 34px 20px 40px;
+          padding: 68px 20px 40px;
      }
 
      .shop-hero-content h1 {
