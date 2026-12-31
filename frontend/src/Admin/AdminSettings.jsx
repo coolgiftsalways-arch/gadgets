@@ -190,7 +190,7 @@ export default function AdminSettings() {
         <>
           {input("seasonSaleEnabled", "SEASON SALE IS ON", {
             kind: "toggle",
-            help: "Any product at this price when paid by UPI, or the normal UPI price if that is lower. Coupons don't stack with it.",
+            help: "Any product at this price when paid by UPI. The normal UPI % is off while the sale runs. Coupons don't stack with it.",
           })}
           <div style={grid}>
             {input("seasonSalePrice", "PRICE FOR ANY PRODUCT", { suffix: "₹" })}

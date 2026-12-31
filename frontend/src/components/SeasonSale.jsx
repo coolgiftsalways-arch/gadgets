@@ -106,8 +106,7 @@ export function SeasonBanner() {
           ANY PRODUCT <em>{formatPrice(sale.price)}</em>
         </h2>
         <p>
-          <strong>Only when you pay by UPI.</strong> Applied automatically at checkout. Already
-          lower than {formatPrice(sale.price)}? You pay the lower price.
+          <strong>Only when you pay by UPI.</strong> Applied automatically at checkout.
         </p>
       </div>
       <div className="ss-side">

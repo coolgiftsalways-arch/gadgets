@@ -901,7 +901,7 @@ export default function Shop() {
                       <strong>{formatPrice(product.price)}</strong>
                     </div>
 
-                    {sale && (
+                    {sale && upiUnitPrice(Number(product.price), store) < Number(product.price) && (
                       <div className="ss-price-note">
                         <span>With UPI</span>
                         <b>{formatPrice(upiUnitPrice(Number(product.price), store))}</b>

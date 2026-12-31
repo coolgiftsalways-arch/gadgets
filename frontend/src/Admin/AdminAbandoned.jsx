@@ -52,10 +52,9 @@ function totalFor(subtotal, percent, config) {
 
 // UPI total for a cart, including the End of Season Sale while it runs.
 function upiTotalFor(items, subtotal, config) {
-  const normal = totalFor(subtotal, config?.payment?.upi?.discountPercent, config);
-  if (!saleFrom(config) || !items.length) return normal;
+  if (!saleFrom(config) || !items.length) return totalFor(subtotal, config?.payment?.upi?.discountPercent, config);
   const products = items.reduce((sum, i) => sum + upiUnitPrice(i.price || 0, config) * (i.quantity || 1), 0);
-  return Math.min(normal, products + totalFor(subtotal, 0, config) - subtotal);
+  return products + totalFor(subtotal, 0, config) - subtotal;
 }
 
 // Shoppers who chose COD but stopped at the small online advance: explain it isn't extra.
@@ -98,7 +97,7 @@ function couponOffer(coupon, items, subtotal, config) {
 
   const upi = config?.payment?.upi;
   const cod = config?.payment?.cod;
-  const upiTotal = coupon.paymentMethod !== "cod" && upi?.enabled ? priceWith(upi.discountPercent) : 0;
+  const upiTotal = coupon.paymentMethod !== "cod" && upi?.enabled ? priceWith(saleFrom(config) ? 0 : upi.discountPercent) : 0;
   const codTotal = coupon.paymentMethod !== "upi" && cod?.enabled ? priceWith(cod.discountPercent) : 0;
   if (!upiTotal && !codTotal) return null;
   // The season sale already beats this coupon (they don't stack), so don't promise it.
@@ -172,7 +171,7 @@ function draftMessage(row, config, coupon) {
     const extras = config?.campaign?.gift ? " + a FREE surprise gift" : "";
     prices.push(
       saleFrom(config)
-        ? `END OF SEASON SALE: any product at ${rs(saleFrom(config).price)} or less on UPI${extras}. Your total: only ${rs(upiTotal)}`
+        ? `END OF SEASON SALE: any product at ${rs(saleFrom(config).price)} on UPI${extras}. Your total: only ${rs(upiTotal)}`
         : upi.discountPercent > 0
         ? `Pay online (UPI) and get ${upi.discountPercent}% OFF${extras}: only ${rs(upiTotal)}`
         : `Pay online (UPI): ${rs(upiTotal)}`,
@@ -236,12 +235,12 @@ function christmasMessage(row, config, prices, coupon) {
 
   // "30% OFF + FREE surprise gift + delivery in 2 days"
   const perksEn = [
-    sale ? `any product at ${rs(sale.price)} or less` : upi?.discountPercent > 0 ? `${upi.discountPercent}% OFF` : "",
+    sale ? `any product at ${rs(sale.price)}` : upi?.discountPercent > 0 ? `${upi.discountPercent}% OFF` : "",
     campaign?.gift ? "FREE surprise gift" : "",
     days ? `delivery in ${days} days` : "",
   ].filter(Boolean);
   const perksHi = [
-    sale ? `कोई भी प्रोडक्ट ${rs(sale.price)} या उससे कम में` : upi?.discountPercent > 0 ? `${upi.discountPercent}% की छूट` : "",
+    sale ? `कोई भी प्रोडक्ट सिर्फ ${rs(sale.price)} में` : upi?.discountPercent > 0 ? `${upi.discountPercent}% की छूट` : "",
     campaign?.gift ? "फ्री सरप्राइज़ गिफ्ट" : "",
     days ? `${days} दिन में डिलीवरी` : "",
   ].filter(Boolean);

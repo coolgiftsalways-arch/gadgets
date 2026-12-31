@@ -130,7 +130,7 @@ export const env = {
   // Stops by itself after the end date (India time). Also in Admin → Settings.
   seasonSale: {
     enabled: bool("SEASON_SALE_ENABLED", true),
-    price: clamp(int("SEASON_SALE_PRICE", 700), 1, 100000),
+    price: clamp(int("SEASON_SALE_PRICE", 699), 1, 100000),
     endsAt: str("SEASON_SALE_ENDS", "2027-01-05"),
   },
 

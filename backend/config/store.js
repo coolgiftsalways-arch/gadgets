@@ -149,11 +149,12 @@ export const amountDue = (order) => Math.max(0, (order?.total || 0) - advancePai
 
 //
 // `items` ([{ price, quantity }]) is needed for the End of Season Sale: on UPI each piece
-// costs the sale price or its normal UPI price, whichever is lower. Coupons don't stack
-// with it — the shopper gets whichever total is cheaper.
+// costs the sale price (or its own price, if that is lower). The normal UPI % is off while
+// the sale runs. Coupons don't stack with it — the shopper gets whichever total is cheaper.
 export function priceOrder(subtotal, method, couponDiscount = 0, items = []) {
+  const sale = method === "upi" && items.length ? activeSeasonSale() : null;
   const discountPercent =
-    method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
+    sale ? 0 : method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
   const shippingFee = shippingFor(subtotal);
 
   const coupon = Math.max(0, Math.min(couponDiscount, subtotal + shippingFee - 1));
@@ -162,11 +163,10 @@ export function priceOrder(subtotal, method, couponDiscount = 0, items = []) {
   let discount = Math.round((afterCoupon * discountPercent) / 100);
   discount = Math.max(0, Math.min(discount, afterCoupon + shippingFee - 1));
 
-  const sale = method === "upi" ? activeSeasonSale() : null;
-  if (sale && items.length) {
+  if (sale) {
     const saleTotal = items.reduce(
       (sum, { price, quantity }) =>
-        sum + Math.min(sale.price, price - Math.round((price * discountPercent) / 100)) * quantity,
+        sum + Math.min(sale.price, price) * quantity,
       0,
     );
     if (saleTotal > 0 && saleTotal <= afterCoupon - discount) {

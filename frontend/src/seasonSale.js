@@ -1,4 +1,4 @@
-// End of Season Sale: any product for at most ₹X when paid by UPI.
+// End of Season Sale: any product for ₹X when paid by UPI.
 // The server decides whether it is running and works out every charged price
 // (backend/config/store.js); these helpers only show the same numbers.
 import { useEffect, useState } from "react";
@@ -18,12 +18,13 @@ export function saleFrom(config) {
   return sale.endsAt && Date.now() > new Date(sale.endsAt).getTime() ? null : sale;
 }
 
-// UPI price of one piece: the sale price or the normal UPI price, whichever is lower.
+// UPI price of one piece. The sale price replaces the normal UPI % while it runs;
+// a product that already costs less keeps its own price.
 export function upiUnitPrice(price, config) {
-  const percent = Number(config?.payment?.upi?.discountPercent) || 0;
-  const normal = price - Math.round((price * percent) / 100);
   const sale = saleFrom(config);
-  return sale ? Math.min(sale.price, normal) : normal;
+  if (sale) return Math.min(sale.price, price);
+  const percent = Number(config?.payment?.upi?.discountPercent) || 0;
+  return price - Math.round((price * percent) / 100);
 }
 
 // "5 JAN"
