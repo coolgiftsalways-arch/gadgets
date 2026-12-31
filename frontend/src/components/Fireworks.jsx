@@ -1,6 +1,7 @@
 // New Year fireworks drawn on a canvas that fills its parent.
 // Stops while off screen or in a background tab; with "reduce motion" it shows one still frame.
 import { useEffect, useRef } from "react";
+import "../Style/Fireworks.css";
 
 const COLORS = ["#ffd45e", "#eff04c", "#ff5f7e", "#6fd6ff", "#fff3d1", "#ff9d45"];
 const pick = (list) => list[Math.floor(Math.random() * list.length)];

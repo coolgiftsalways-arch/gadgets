@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { api, formatPrice, imageUrl } from "../shopApi";
-import { saleEndLabel, upiUnitPrice, useSeasonSale } from "../seasonSale";
+import { BEST_SELLERS, saleEndLabel, upiUnitPrice, useSeasonSale } from "../seasonSale";
 import Fireworks from "./Fireworks";
 import OfferPopup from "./OfferPopup";
 import "../Style/SeasonSale.css";
@@ -35,13 +35,6 @@ export function SaleCountdown({ endsAt }) {
     </div>
   );
 }
-
-// Shown first in the ad, in this order.
-const BEST_SELLERS = [
-  "snake-skeleton-luxury-watch",
-  "bike-wings",
-  "angelglow-motorcycle-led-angel-wings-projector-kit",
-];
 
 // The best sellers, then the products that drop the most.
 let dealsRequest = null;

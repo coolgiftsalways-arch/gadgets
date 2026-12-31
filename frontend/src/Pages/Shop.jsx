@@ -7,7 +7,6 @@ import React, {
 } from "react";
 
 import {
-  LampDesk,
   ArrowUpRight,
   Plus,
   Search,
@@ -36,7 +35,9 @@ import gsap from "gsap";
 import { apiRequest } from "../api/api";
 import "../Style/Shop.css";
 import { SeasonBanner } from "../components/SeasonSale";
-import { upiUnitPrice, useSeasonSale } from "../seasonSale";
+import Fireworks from "../components/Fireworks";
+import Skyline from "../components/Skyline";
+import { BEST_SELLERS, upiUnitPrice, useSeasonSale } from "../seasonSale";
 
 // "Only N left" shows at this stock level or below.
 const LOW_STOCK = 5;
@@ -545,6 +546,10 @@ export default function Shop() {
     }
   };
 
+  const bestSellers = BEST_SELLERS.map((slug) =>
+    products.find((product) => product.slug === slug && product.images?.[0]),
+  ).filter(Boolean);
+
   // ==========================================
   // RENDER
   // ==========================================
@@ -554,42 +559,54 @@ export default function Shop() {
       {/* HERO SECTION */}
 
       <section className="shop-hero">
+        <Skyline />
+        <Fireworks />
+
         <div className="shop-hero-content">
           <div className="shop-eyebrow">
             <span className="shop-live-dot" />
-            THE GADGETÉ COLLECTION
+            THE GADGETÉ COLLECTION / 2027
           </div>
 
           <h1 className="shop-hero-title">
-            TECH THAT
+            NEW YEAR.
             <br />
-            <span>MOVES YOU.</span>
+            <span>NEW GADGETS.</span>
           </h1>
 
           <p className="shop-hero-description">
-            Discover technology that makes everyday life extraordinary. Curated
-            essentials. Timeless design. Limitless possibilities.
+            Glowing lamps, bike lights, luxury watches and gifts to start 2027
+            in style.
           </p>
 
           <a href="#shop-products" className="shop-hero-link">
             EXPLORE COLLECTION
-            <ArrowUpRight size={17} />
+            <ArrowUpRight size={20} />
           </a>
         </div>
 
         <div className="shop-hero-art">
-          <div className="shop-hero-shape" />
-
-          <div className="shop-hero-headphone">
-            <LampDesk size={155} strokeWidth={1.1} />
-          </div>
-
-          <div className="shop-hero-art-label">
-            <span>GADGETÉ</span>
-            <span>EST. 2026</span>
-          </div>
-
-          <div className="shop-hero-art-number">01</div>
+          {bestSellers.map((product) => (
+            <Link
+              key={product.slug}
+              to={`/product/${product.slug}`}
+              className="shop-hero-card"
+            >
+              <img src={getProductImage(product)} alt="" />
+              <span className="shop-hero-card-tag">★ BEST SELLER</span>
+              <span className="shop-hero-card-info">
+                <span>{product.name}</span>
+                <b>
+                  {formatPrice(
+                    sale
+                      ? upiUnitPrice(Number(product.price), store)
+                      : product.price,
+                  )}
+                  {sale && <small> UPI</small>}
+                </b>
+              </span>
+            </Link>
+          ))}
         </div>
 
         <div className="shop-hero-bottom">

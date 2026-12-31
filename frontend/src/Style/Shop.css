@@ -2011,144 +2011,401 @@
 
 
 /* =========================================================
-   GADGETÉ CHRISTMAS THEME — UI COLOURS + CARD SNOWFALL
-   Keeps the existing shop layout and product functionality.
+   GADGETÉ NEW YEAR THEME — same midnight sky as the home page
 ========================================================= */
 
 .shop-page {
-     --shop-blue: #174d38;
-     --shop-yellow: #f2c96d;
-     --shop-cream: #f8f1e6;
-     --shop-black: #17251e;
-     background: #f8f1e6;
-     color: #17251e;
+     --shop-blue: #6fd6ff;
+     --shop-yellow: #eff04c;
+     --shop-cream: #f4edda;
+     --shop-black: #f4edda; /* text colour on the night background */
+     --shop-line: rgba(244, 237, 218, .22);
+     background: linear-gradient(180deg, #091030 0, #101a48 1400px, #0c1439 100%);
+     color: #f4edda;
 }
 
 .shop-hero {
-     background:
-          radial-gradient(ellipse at 78% 42%, rgba(184, 34, 48, .11), transparent 38%),
-          radial-gradient(ellipse at 18% 100%, rgba(23, 77, 56, .09), transparent 42%),
-          #f8f1e6;
-     border-bottom-color: rgba(23, 77, 56, .22);
+     display: grid;
+     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+     align-items: center;
+     gap: 40px;
+     min-height: 600px;
+     padding: 60px 6% 80px;
+     border-bottom: 0;
+     isolation: isolate;
+     background: radial-gradient(ellipse at 50% 105%, #3d3a8c 0%, #17235c 38%, #091030 78%);
+}
+
+.shop-hero .fireworks {
+     z-index: 1;
+}
+
+.shop-hero-content {
+     width: auto;
 }
 
 .shop-live-dot {
-     background: #b82132;
-     box-shadow: 0 0 12px rgba(184, 33, 50, .28);
+     background: #eff04c;
+     box-shadow: 0 0 12px #eff04c;
+}
+
+.shop-hero-content h1 {
+     font-size: clamp(60px, 7.4vw, 132px);
+     line-height: 1;
+     letter-spacing: -1px;
+     white-space: nowrap;
 }
 
 .shop-hero-content h1 span,
 .shop-section-heading h2 span {
-     color: #b82132;
+     color: #eff04c;
      -webkit-text-stroke: 0;
 }
 
-.shop-hero-link:hover,
-.shop-bottom-strip a:hover {
-     color: #b82132;
+.shop-hero-content>p {
+     position: static;
+     width: auto;
+     max-width: 44ch;
+     margin-top: 20px;
+     font-size: 17px;
+     font-weight: 500;
+     line-height: 1.5;
+     letter-spacing: 0;
+     text-transform: none;
 }
 
-.shop-hero-shape {
-     background: linear-gradient(135deg, #174d38, #236849);
-     border-radius: 48% 52% 42% 58%;
+.shop-hero-link,
+.shop-hero-link:hover {
+     min-height: 56px;
+     margin-top: 28px;
+     padding: 0 22px;
+     border: 0;
+     background: #eff04c;
+     color: #10100e;
+     font-size: 15px;
+     letter-spacing: .5px;
 }
 
-.shop-hero-art-label span:last-child {
-     color: #b82132;
+.shop-hero-art {
+     position: relative;
+     z-index: 3;
+     inset: auto;
+     width: 100%;
+     height: auto;
+     min-height: 330px;
+     gap: 0;
+}
+
+.shop-hero-card {
+     position: relative;
+     flex: 0 1 37%;
+     overflow: hidden;
+     border: 4px solid #f4edda;
+     background: #10100e;
+     color: #f4edda;
+     text-decoration: none;
+     box-shadow: 0 22px 50px rgba(3, 6, 22, .55);
+     transition: transform .35s;
+}
+
+.shop-hero-card:nth-child(1) {
+     transform: rotate(-7deg) translateY(16px);
+}
+
+.shop-hero-card:nth-child(2) {
+     z-index: 2;
+     margin: 0 -8px;
+     transform: translateY(-10px);
+}
+
+.shop-hero-card:nth-child(3) {
+     transform: rotate(7deg) translateY(16px);
+}
+
+/* Keep the text clear of the middle card that overlaps it. */
+.shop-hero-card:nth-child(3) .shop-hero-card-info {
+     padding-left: 34px;
+}
+
+.shop-hero-card:hover,
+.shop-hero-card:focus-visible {
+     z-index: 3;
+     transform: translateY(-14px) scale(1.04);
+}
+
+.shop-hero-card img {
+     display: block;
+     width: 100%;
+     aspect-ratio: .85;
+     object-fit: cover;
+}
+
+.shop-hero-card-tag {
+     position: absolute;
+     top: 0;
+     left: 0;
+     padding: 6px 9px;
+     background: #a50e19;
+     color: #fff;
+     font-size: 11px;
+     font-weight: 700;
+     letter-spacing: .04em;
+}
+
+.shop-hero-card-info {
+     display: grid;
+     gap: 6px;
+     padding: 11px 12px 13px;
+}
+
+.shop-hero-card-info>span {
+     overflow: hidden;
+     font-size: 13px;
+     font-weight: 600;
+     text-overflow: ellipsis;
+     white-space: nowrap;
+}
+
+.shop-hero-card-info b {
+     color: #eff04c;
+     font: 400 28px/1 "Anton", sans-serif;
+}
+
+.shop-hero-card-info small {
+     font: 700 12px/1 "Space Grotesk", sans-serif;
+}
+
+.shop-hero-bottom {
+     z-index: 3;
+     border-top-color: var(--shop-line);
+     font-size: 11px;
+}
+
+.shop-toolbar {
+     border-bottom-color: var(--shop-line);
+}
+
+.shop-category,
+.shop-search-toggle,
+.shop-sort {
+     border-color: rgba(244, 237, 218, .38);
+     border-radius: 0;
 }
 
 .shop-category {
-     border-color: rgba(23, 77, 56, .28);
+     font-size: 12px;
+}
+
+.shop-sort select {
+     font-size: 12px;
+}
+
+.shop-sort select option {
+     background: #101a48;
+     color: #f4edda;
 }
 
 .shop-category:hover,
-.shop-category.active {
-     background: #174d38;
-     border-color: #174d38;
-     color: #fff8ec;
-}
-
+.shop-category.active,
 .shop-search-toggle:hover {
-     background: #f2c96d;
+     background: #eff04c;
+     border-color: #eff04c;
+     color: #10100e;
 }
 
-.shop-product-card {
-     border: 1px solid rgba(23, 77, 56, .2);
-     border-top: 3px solid #b82132;
-     background: #fffaf1;
-     box-shadow: 0 6px 20px rgba(35, 54, 42, .07);
+.shop-search-panel {
+     border-color: #eff04c;
+     background: #101a48;
 }
 
-.shop-product-card:nth-child(even) {
-     border-top-color: #174d38;
+.shop-search-panel input::placeholder {
+     color: #b4bbda;
+}
+
+.shop-product-card,
+.shop-product-card.shop-product-highlight {
+     border: 1px solid rgba(244, 237, 218, .18);
+     border-radius: 0;
+     background: #18245c;
+     box-shadow: 0 10px 28px rgba(3, 6, 22, .35);
 }
 
 .shop-product-card:hover {
-     box-shadow: 0 16px 34px rgba(23, 77, 56, .14);
-}
-
-.shop-product-card.shop-product-highlight {
-     background: #fffaf1;
+     border-color: #eff04c;
+     box-shadow: 0 18px 40px rgba(3, 6, 22, .55);
 }
 
 .shop-product-visual.shop-product-media-wrap {
-     background: #eee7dc;
+     border-radius: 0;
+     background: #091030;
 }
 
 .shop-image-discount {
-     background: #b82132;
+     border-radius: 0;
+     background: #a50e19;
      color: #fff;
+}
+
+.shop-product-category,
+.shop-product-details>p,
+.shop-product-rating {
+     color: #d3d8ee;
+}
+
+.shop-product-title-row h3,
+.shop-product-title-row strong {
+     color: #f4edda;
+}
+
+.shop-product-original-price span:first-child {
+     color: #b4bbda;
 }
 
 .shop-product-original-price span:last-child:not(:first-child) {
-     background: #f2c96d;
-     color: #17251e;
+     border-radius: 0;
+     background: #f4edda;
+     color: #10100e;
 }
 
-.shop-product-category {
-     color: #8e2630;
-}
-
-.shop-product-title-row h3 {
-     color: #17251e;
+.shop-product-stock,
+.shop-stock-in {
+     color: #5fe39b;
 }
 
 .shop-stock-in .shop-stock-dot {
-     background: #218451;
+     background: #5fe39b;
+}
+
+.shop-stock-low {
+     color: #ffb35c;
+}
+
+.shop-product-actions button {
+     border-radius: 0;
 }
 
 .shop-add-button {
-     border-color: #174d38;
-     color: #174d38;
+     border-color: #f4edda;
+     background: transparent;
+     color: #f4edda;
 }
 
 .shop-add-button:hover:not(:disabled) {
-     background: #174d38;
-     border-color: #174d38;
-     color: #fff;
+     border-color: #f4edda;
+     background: #f4edda;
+     color: #10100e;
 }
 
 .shop-buy-button {
-     border-color: #b82132;
-     background: #b82132;
-     color: #fff;
+     border-color: #eff04c;
+     background: #eff04c;
+     color: #10100e;
 }
 
 .shop-buy-button:hover:not(:disabled) {
-     border-color: #174d38;
-     background: #174d38;
+     border-color: #fff;
+     background: #fff;
+     color: #10100e;
 }
 
 .shop-product-details {
-     border-color: rgba(23, 77, 56, .2);
+     border-color: var(--shop-line);
 }
 
-.shop-product-stock {
-     color: #23734c;
+.shop-empty button {
+     color: #10100e;
 }
 
 .shop-bottom-strip {
-     border-top-color: rgba(23, 77, 56, .2);
+     border-top-color: var(--shop-line);
+}
+
+.shop-bottom-strip a:hover {
+     color: #eff04c;
+}
+
+.shop-page a:focus-visible,
+.shop-page button:focus-visible {
+     outline: 3px solid #6fd6ff;
+     outline-offset: 2px;
+}
+
+@media (max-width: 1000px) {
+     .shop-hero {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 26px;
+          min-height: 0;
+          padding: 34px 20px 64px;
+     }
+
+     .shop-eyebrow {
+          margin-bottom: 14px;
+          font-size: 11px;
+     }
+
+     .shop-hero-content h1 {
+          font-size: clamp(52px, 16.4vw, 120px);
+     }
+
+     .shop-hero-content>p {
+          max-width: 44ch;
+          margin-top: 12px;
+          font-size: 15px;
+     }
+
+     .shop-hero-link,
+     .shop-hero-link:hover {
+          margin-top: 18px;
+     }
+
+     .shop-hero-art {
+          min-height: 0;
+          padding: 12px 6px 18px;
+     }
+
+     .shop-hero-card {
+          border-width: 3px;
+     }
+
+     .shop-hero-card-tag {
+          padding: 4px 6px;
+     }
+
+     .shop-hero-bottom {
+          right: 20px;
+          left: 20px;
+     }
+}
+
+@media (max-width: 700px) {
+     .shop-hero-card-info {
+          padding: 8px 8px 9px;
+     }
+
+     .shop-hero-card:nth-child(3) .shop-hero-card-info {
+          padding-left: 24px;
+     }
+
+     .shop-hero-card-info>span {
+          font-size: 12px;
+     }
+
+     .shop-hero-card-info b {
+          font-size: 21px;
+     }
+
+     .shop-hero-card-tag {
+          font-size: 0;
+     }
+
+     .shop-hero-card-tag::before {
+          content: "★ BEST";
+          font-size: 11px;
+     }
+
+     .shop-hero-bottom span:nth-child(2) {
+          display: none;
+     }
 }
 
 /* Snow is clipped to the product image area, not the text or buttons. */

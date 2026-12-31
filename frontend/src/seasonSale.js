@@ -4,6 +4,13 @@
 import { useEffect, useState } from "react";
 import { loadStoreConfig } from "./storeConfig";
 
+// Shown first in the ad and at the top of the shop page, in this order.
+export const BEST_SELLERS = [
+  "snake-skeleton-luxury-watch",
+  "bike-wings",
+  "angelglow-motorcycle-led-angel-wings-projector-kit",
+];
+
 // The sale while it is running, otherwise null.
 export function saleFrom(config) {
   const sale = config?.payment?.upi?.enabled ? config.seasonSale : null;
