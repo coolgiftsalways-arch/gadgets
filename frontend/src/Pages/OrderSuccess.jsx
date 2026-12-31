@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 
 import "../Style/OrderSuccess.css";
+import { gaEvent, gaItem } from "../utils/tracking";
 
 const API_URL = (
   import.meta.env.VITE_API_URL || "/api"
@@ -36,6 +37,39 @@ function trackPurchase(order) {
       },
       { eventID: `purchase_${order.orderNumber}` },
     );
+    localStorage.setItem(key, "1");
+  } catch {
+    /* never let tracking break the page */
+  }
+}
+
+// GA4 purchase: once per order, with the order number as transaction_id.
+// The order comes from the server, and only when it is placed (not cancelled).
+function trackGaPurchase(order) {
+  try {
+    if (!order?.orderNumber) return;
+    const key = `ga_purchase_${order.orderNumber}`;
+    if (localStorage.getItem(key)) return;
+    const items = order.items || [];
+    gaEvent("purchase", {
+      transaction_id: order.orderNumber,
+      currency: "INR",
+      value: Number(order.total) || 0,
+      payment_type: order.payment?.method === "cod" ? "cod" : "prepaid",
+      items: items.map((item, index) =>
+        gaItem(
+          {
+            id: item.slug,
+            name: item.name,
+            color: item.color,
+            size: item.size,
+            price: item.price,
+            quantity: item.quantity,
+          },
+          index,
+        ),
+      ),
+    });
     localStorage.setItem(key, "1");
   } catch {
     /* never let tracking break the page */
@@ -77,6 +111,7 @@ export default function OrderSuccess() {
           // Count the sale only for a real order (COD placed, or UPI paid).
           if (data.order?.placed && data.order.status !== "cancelled") {
             trackPurchase(data.order);
+            trackGaPurchase(data.order);
           }
         }
       } catch (err) {

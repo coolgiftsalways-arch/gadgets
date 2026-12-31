@@ -16,6 +16,7 @@ export async function api(path, { body, method } = {}) {
       data.message || "Something went wrong. Please try again.",
     );
     error.code = data.code;
+    error.status = response.status;
     throw error;
   }
   return data;

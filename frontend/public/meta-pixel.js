@@ -24,7 +24,8 @@ fbq('track', 'PageView');
     } catch (e) { return []; }
   }
 
-  function keyOf(item) { return String(item.slug || item.id) + '|' + (item.color || ''); }
+  // Colour and size are part of the key: two sizes of one product are two lines.
+  function keyOf(item) { return String(item.slug || item.id) + '|' + (item.color || '') + '|' + (item.size || ''); }
 
   function priceOf(item) {
     var n = Number(item.numericPrice);
@@ -43,11 +44,15 @@ fbq('track', 'PageView');
 
   var before = snapshot(readCart());
 
-  window.addEventListener('gadgete-cart-updated', function () {
+  window.addEventListener('gadgete-cart-updated', function (event) {
     var cart = readCart();
+    // Add-to-bag buttons on shop, home, hero and product pages all count.
+    // Quantity changes and removals happen only on the cart page, so they do not.
+    var onCartPage = /^\/cart\/?$/.test(window.location.pathname);
+    var fromAdd = !onCartPage || !!(event && event.detail && event.detail.source === 'add');
     cart.forEach(function (item) {
       var added = (Number(item.quantity) || 1) - (before[keyOf(item)] || 0);
-      if (added > 0) {
+      if (fromAdd && added > 0) {
         var id = String(item.slug || item.id);
         fbq('track', 'AddToCart', {
           content_ids: [id],

@@ -24,6 +24,31 @@ import "../Style/Checkout.css";
 import "../Style/NewYearCheckout.css";
 import { loadStoreConfig } from "../storeConfig";
 import { STATES } from "../data/indianStates";
+import {
+  errorCodeOf,
+  fbTrack,
+  gaEvent,
+  gaItem,
+  paymentType,
+  trackCheckoutError,
+} from "../utils/tracking";
+
+// Cart lines in the shape GA4 expects.
+const gaLines = (list) =>
+  list.map((item, index) =>
+    gaItem(
+      {
+        id: item.slug,
+        name: item.name,
+        category: item.category,
+        color: item.color,
+        size: item.size,
+        price: item.price,
+        quantity: item.quantity,
+      },
+      index,
+    ),
+  );
 
 const newKey = () =>
   (crypto.randomUUID?.() || `${Date.now()}-${Math.random()}`).replace(
@@ -89,7 +114,10 @@ const Checkout = () => {
         setQuote(data);
         if (!data.options.upi.enabled) setPaymentMethod("cod");
       })
-      .catch((err) => setQuoteError(err.message));
+      .catch((err) => {
+        setQuoteError(err.message);
+        trackCheckoutError("quote", errorCodeOf(err));
+      });
   }, [items, couponCode, quoteVersion]);
 
   // Once a valid mobile number is typed, save the cart so the store can follow up
@@ -105,25 +133,42 @@ const Checkout = () => {
     return () => clearTimeout(timer);
   }, [phone, firstName, lastName, email, city, state, items]);
 
-  // Meta Pixel: InitiateCheckout once, with the server-confirmed total.
+  // Analytics: Meta InitiateCheckout and GA4 begin_checkout fire once per checkout
+  // session for a given cart. The value is the server-confirmed total of the payment
+  // option in effect at that moment. Switching payment methods later never re-fires
+  // it; those switches are tracked separately (see choosePayment).
   const checkoutTracked = useRef(false);
+  const shippingTracked = useRef(false);
   useEffect(() => {
     if (checkoutTracked.current || !cart.length || !quote) return;
-    checkoutTracked.current = true;
+    const signature = (quote.items || [])
+      .map((item) => [item.slug, item.color, item.size, item.quantity].join("|"))
+      .sort()
+      .join(";");
+    const sessionKey = `ic_started_${signature}`;
     try {
-      if (typeof window.fbq !== "function") return;
-      const ids = (quote.items || []).map((item) => String(item.slug));
-      window.fbq("track", "InitiateCheckout", {
-        content_ids: ids,
-        content_type: "product",
-        num_items: quote.itemCount || ids.length,
-        value:
-          Number(quote.options?.upi?.total ?? quote.options?.cod?.total) || 0,
-        currency: "INR",
-      });
+      if (sessionStorage.getItem(sessionKey)) return;
+      sessionStorage.setItem(sessionKey, "1");
     } catch {
-      /* never let tracking break checkout */
+      /* storage blocked: still fire once for this page visit */
     }
+    checkoutTracked.current = true;
+    const total = Number(quote.options?.[paymentMethod]?.total) || 0;
+    const ids = (quote.items || []).map((item) => String(item.slug));
+    fbTrack("InitiateCheckout", {
+      content_ids: ids,
+      content_type: "product",
+      num_items: quote.itemCount || ids.length,
+      value: total,
+      currency: "INR",
+    });
+    gaEvent("begin_checkout", {
+      currency: "INR",
+      value: total,
+      items: gaLines(quote.items || []),
+    });
+    // paymentMethod is read once on purpose: the page starts a checkout only once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart, quote]);
 
   const coupon = quote?.coupon;
@@ -133,6 +178,28 @@ const Checkout = () => {
     (coupon.paymentMethod === "any" || coupon.paymentMethod === paymentMethod);
 
   const option = quote?.options?.[paymentMethod];
+
+  // The shopper picked a payment option: Meta AddPaymentInfo and GA4 add_payment_info,
+  // each with that option's own total. Re-picking the same option sends nothing.
+  // Only COD or prepaid is recorded; no card or UPI details are sent.
+  const choosePayment = (method) => {
+    if (method === paymentMethod) return;
+    setPaymentMethod(method);
+    const value = Number(quote?.options?.[method]?.total) || 0;
+    const ids = (quote?.items || []).map((item) => String(item.slug));
+    fbTrack("AddPaymentInfo", {
+      content_ids: ids,
+      content_category: paymentType(method),
+      value,
+      currency: "INR",
+    });
+    gaEvent("add_payment_info", {
+      currency: "INR",
+      value,
+      payment_type: paymentType(method),
+      items: gaLines(quote?.items || []),
+    });
+  };
 
   // Price of one piece in the season sale (only set while that price is used).
   const salePrice = option?.seasonSalePrice || 0;
@@ -146,7 +213,18 @@ const Checkout = () => {
       // Fill in city and state from the PIN code.
       if (/^[1-9]\d{5}$/.test(value)) {
         api(`/store/pincode/${value}`)
-          .then(({ city, state }) =>
+          .then(({ city, state }) => {
+            // The PIN code resolved: GA4 add_shipping_info, once per checkout page.
+            if (!shippingTracked.current) {
+              shippingTracked.current = true;
+              gaEvent("add_shipping_info", {
+                currency: "INR",
+                value: Number(quote?.options?.[paymentMethod]?.total) || 0,
+                shipping_tier: "standard",
+                payment_type: paymentType(paymentMethod),
+                items: gaLines(quote?.items || []),
+              });
+            }
             setForm((f) => ({
               ...f,
               city: f.city || city,
@@ -156,8 +234,8 @@ const Checkout = () => {
                   (s) => s.toLowerCase() === String(state).toLowerCase(),
                 ) ||
                 f.state,
-            })),
-          )
+            }));
+          })
           .catch(() => {});
       }
     }
@@ -168,10 +246,14 @@ const Checkout = () => {
     event.preventDefault();
     setError("");
 
-    if (!/^[6-9]\d{9}$/.test(form.phone))
+    if (!/^[6-9]\d{9}$/.test(form.phone)) {
+      trackCheckoutError("form", "INVALID_PHONE", paymentType(paymentMethod));
       return setError("Please enter a valid 10-digit Indian mobile number.");
-    if (!/^[1-9]\d{5}$/.test(form.pincode))
+    }
+    if (!/^[1-9]\d{5}$/.test(form.pincode)) {
+      trackCheckoutError("form", "INVALID_PIN", paymentType(paymentMethod));
       return setError("Please enter a valid 6-digit PIN code.");
+    }
 
     setLoading(true);
     try {
@@ -210,6 +292,12 @@ const Checkout = () => {
       }
     } catch (err) {
       setError(err.message);
+      // 502 = the payment could not be started; anything else is a submit error.
+      trackCheckoutError(
+        err.status === 502 ? "payment_start" : "submit",
+        errorCodeOf(err),
+        paymentType(paymentMethod),
+      );
       if (err.code === "PRICE_CHANGED") setQuoteVersion((n) => n + 1);
       checkoutKey.current = newKey();
     } finally {
@@ -369,7 +457,7 @@ const Checkout = () => {
                   type="radio"
                   name="paymentMethod"
                   checked={paymentMethod === "upi"}
-                  onChange={() => setPaymentMethod("upi")}
+                  onChange={() => choosePayment("upi")}
                 />
                 <span className="ck-pay-text">
                   <strong>
@@ -398,7 +486,7 @@ const Checkout = () => {
                   type="radio"
                   name="paymentMethod"
                   checked={paymentMethod === "cod"}
-                  onChange={() => setPaymentMethod("cod")}
+                  onChange={() => choosePayment("cod")}
                 />
                 <span className="ck-pay-text">
                   <strong>

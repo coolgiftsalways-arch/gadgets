@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Check, X, ShoppingBag, ArrowRight } from "lucide-react";
 import { api, clearCart, formatPrice, imageUrl } from "../shopApi";
+import { paymentType, trackPaymentFailed } from "../utils/tracking";
 import "../Style/Checkout.css";
 
 // /order-success?order=…  and  /order-failed?order=…
@@ -9,6 +10,24 @@ export default function OrderResult({ success = false }) {
   const [params] = useSearchParams();
   const token = params.get("order");
   const [order, setOrder] = useState(null);
+
+  // payment_failed (GA4), once per order, on the order-failed page only.
+  useEffect(() => {
+    if (success) return;
+    if (!token) {
+      trackPaymentFailed("unknown", "NO_ORDER");
+      return;
+    }
+    if (!order) return;
+    const key = `ga_payment_failed_${order.orderNumber}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, "1");
+    } catch {
+      /* storage blocked: still send the event */
+    }
+    trackPaymentFailed(paymentType(order.payment?.method));
+  }, [success, token, order]);
 
   useEffect(() => {
     if (success) clearCart();

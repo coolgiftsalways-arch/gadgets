@@ -28,6 +28,31 @@ html.lenis body {
   background: #f4edda;
 }
 
+/* Site-wide notice banner (see SiteNotice in App.jsx) */
+.site-notice {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 16px;
+  background: #164e74;
+  color: #fff;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.site-notice a {
+  margin-left: 8px;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
 .not-found-page {
   min-height: 60vh;
   display: flex;

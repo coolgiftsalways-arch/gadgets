@@ -27,6 +27,7 @@ import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
 import LazyVideo from "../components/LazyVideo";
+import { fbTrack, gaEvent, gaItem } from "../utils/tracking";
 
 const CART_KEY = "gadgete_cart";
 
@@ -246,6 +247,36 @@ export default function ProductDetails() {
     return () => document.body.classList.remove("has-buy-bar");
   }, [showBuyBar]);
 
+  // Analytics: one view_item (GA4) and ViewContent (Meta) per product page.
+  const viewedId = useRef(null);
+  useEffect(() => {
+    if (!product || viewedId.current === product.id) return;
+    viewedId.current = product.id;
+    const price = Number(product.numericPrice) || 0;
+    fbTrack("ViewContent", {
+      content_ids: [String(product.slug || product.id)],
+      content_type: "product",
+      content_name: product.name,
+      value: price,
+      currency: "INR",
+    });
+    gaEvent("view_item", {
+      currency: "INR",
+      value: price,
+      items: [
+        gaItem({
+          id: product.slug || product.id,
+          name: product.name,
+          category: product.category,
+          price,
+          quantity: 1,
+        }),
+      ],
+    });
+    // The product identity is what matters; the rest is read when it first loads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id]);
+
   if (!product && loading) {
     return (
       <main className="pd-not-found">
@@ -350,7 +381,27 @@ export default function ProductDetails() {
         ];
 
     localStorage.setItem(CART_KEY, JSON.stringify(updated));
-    window.dispatchEvent(new Event("gadgete-cart-updated"));
+    // "add" tells the Meta Pixel this is a real add to the bag (the cart page sends
+    // the same event for quantity changes, which must not count as AddToCart).
+    window.dispatchEvent(
+      new CustomEvent("gadgete-cart-updated", { detail: { source: "add" } }),
+    );
+    const unitPrice = Number(product.numericPrice) || 0;
+    gaEvent("add_to_cart", {
+      currency: "INR",
+      value: unitPrice * quantity,
+      items: [
+        gaItem({
+          id: product.slug || product.id,
+          name: product.name,
+          category: product.category,
+          color,
+          size: chosenSize,
+          price: unitPrice,
+          quantity,
+        }),
+      ],
+    });
     setAdded(true);
     window.setTimeout(() => setAdded(false), 2200);
     return true;

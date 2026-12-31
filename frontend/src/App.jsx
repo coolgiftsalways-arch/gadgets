@@ -594,6 +594,27 @@ function NotFoundPage() {
 }
 
 // ==========================================
+// SITE NOTICE (checkout check in progress)
+// Edit SITE_NOTICE_TEXT or set SHOW_SITE_NOTICE to false to hide it.
+// ==========================================
+
+const SHOW_SITE_NOTICE = true;
+
+const SITE_NOTICE_TEXT =
+  "We are checking our checkout to make sure every order goes through smoothly. If you face any issue while ordering, please contact our customer care team.";
+
+function SiteNotice() {
+  if (!SHOW_SITE_NOTICE) return null;
+
+  return (
+    <div className="site-notice" role="status">
+      <span>{SITE_NOTICE_TEXT}</span>
+      <a href="/contact">Contact us</a>
+    </div>
+  );
+}
+
+// ==========================================
 // MAIN APP
 // ==========================================
 
@@ -607,6 +628,8 @@ function App() {
 
       {/* END OF SEASON SALE POPUP (or the usual offer popup when it is over) */}
       <SitePopup />
+
+      <SiteNotice />
 
       <ToastHost />
 
