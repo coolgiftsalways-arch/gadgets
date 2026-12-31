@@ -820,7 +820,7 @@ export default function Shop() {
                       </>
                     )}
 
-                    {/* Subtle Christmas snowfall stays inside each product image. */}
+                    {/* Subtle New Year sparkles stay inside each product image. */}
                     <div className="shop-card-snow" aria-hidden="true">
                       {Array.from({ length: 22 }, (_, snowIndex) => (
                         <span
@@ -834,7 +834,7 @@ export default function Shop() {
                             "--snow-opacity": `${0.42 + ((snowIndex * 17) % 45) / 100}`,
                           }}
                         >
-                          ❄
+                          ✦
                         </span>
                       ))}
                     </div>

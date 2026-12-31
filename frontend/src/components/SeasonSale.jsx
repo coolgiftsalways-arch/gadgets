@@ -5,6 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { api, formatPrice, imageUrl } from "../shopApi";
 import { saleEndLabel, upiUnitPrice, useSeasonSale } from "../seasonSale";
+import Fireworks from "./Fireworks";
 import OfferPopup from "./OfferPopup";
 import "../Style/SeasonSale.css";
 
@@ -35,17 +36,26 @@ export function SaleCountdown({ endsAt }) {
   );
 }
 
-// The products that drop the most, to show what ₹700 buys.
+// Shown first in the ad, in this order.
+const BEST_SELLERS = [
+  "snake-skeleton-luxury-watch",
+  "bike-wings",
+  "angelglow-motorcycle-led-angel-wings-projector-kit",
+];
+
+// The best sellers, then the products that drop the most.
 let dealsRequest = null;
 function loadDeals() {
   if (!dealsRequest) {
     dealsRequest = api("/products")
-      .then((data) =>
-        (data.products || [])
-          .filter((p) => p.inStock && p.images?.[0])
-          .sort((a, b) => b.price - a.price)
-          .slice(0, 4),
-      )
+      .then((data) => {
+        const all = (data.products || []).filter((p) => p.inStock && p.images?.[0]);
+        const best = BEST_SELLERS.map((slug) => all.find((p) => p.slug === slug)).filter(Boolean);
+        const rest = all
+          .filter((p) => !best.includes(p))
+          .sort((a, b) => b.price - a.price);
+        return [...best.map((p) => ({ ...p, best: true })), ...rest].slice(0, 6);
+      })
       .catch(() => {
         dealsRequest = null;
         return [];
@@ -74,6 +84,11 @@ function Deals({ deals, config, onClick }) {
       {deals.map((product) => (
         <Link key={product.slug} to={`/product/${product.slug}`} className="ss-deal" onClick={onClick}>
           <img src={imageUrl(product.images[0])} alt={product.name} loading="lazy" />
+          {product.best && (
+            <span className="ss-best">
+              ★ BEST<i> SELLER</i>
+            </span>
+          )}
           <span className="ss-deal-price">
             <s>{formatPrice(product.price)}</s>
             <b>{formatPrice(upiUnitPrice(product.price, config))}</b>
@@ -177,6 +192,7 @@ function SeasonPopup({ sale, config }) {
 
   return (
     <div className="ss-overlay" onClick={close} data-lenis-prevent>
+      <Fireworks className="ss-fireworks" />
       <section
         className="ss-popup"
         role="dialog"
@@ -187,13 +203,13 @@ function SeasonPopup({ sale, config }) {
         <button type="button" className="ss-close" onClick={close} aria-label="Close offer">
           <X size={22} />
         </button>
-        <span className="ss-tag">END OF SEASON SALE</span>
+        <span className="ss-tag">NEW YEAR · END OF SEASON SALE</span>
         <h2 id="ss-popup-title">
           <span>ANY PRODUCT</span>
           <em>{formatPrice(sale.price)}</em>
         </h2>
         <span className="ss-upi">ON UPI PAYMENTS ONLY</span>
-        <Deals deals={deals.slice(0, 3)} config={config} onClick={close} />
+        <Deals deals={deals} config={config} onClick={close} />
         {sale.endsAt && <span className="ss-ends">ENDS {saleEndLabel(sale)} MIDNIGHT</span>}
         <SaleCountdown endsAt={sale.endsAt} />
         <Link to="/shop" className="ss-cta" onClick={close}>

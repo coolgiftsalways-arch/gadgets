@@ -133,7 +133,7 @@ export default function OfferPopup() {
 
           <div className="ge-offer-edition">
             <i />
-            FESTIVE EDITION / 2026
+            NEW YEAR EDITION / 2027
           </div>
 
           <button
@@ -153,7 +153,7 @@ export default function OfferPopup() {
             <div className="ge-offer-eyebrow">
               <span>01</span>
               <i />
-              THE CHRISTMAS COLLECTION
+              THE NEW YEAR COLLECTION
             </div>
 
             <h1 id="ge-offer-title">
@@ -167,7 +167,7 @@ export default function OfferPopup() {
                 ? `Pay by UPI and get an extra ${upiPercent}% off${
                     fastDelivery ? ` with delivery in ${fastDelivery}` : ""
                   }. Cash on Delivery also available.`
-                : "Good things come in unexpected packages. This Christmas, make room for something extraordinary."}
+                : "Good things come in unexpected packages. This year, make room for something extraordinary."}
             </p>
 
             <Link to="/shop" className="ge-offer-cta" onClick={close}>
@@ -182,7 +182,7 @@ export default function OfferPopup() {
 
           {/* RIGHT VISUAL */}
           <div className="ge-offer-right">
-            <div className="ge-offer-sale-label">THE HOLIDAY SALE</div>
+            <div className="ge-offer-sale-label">THE NEW YEAR SALE</div>
 
             {/* Decorative circles */}
             <div className="ge-offer-orbit orbit-one" />
@@ -227,8 +227,8 @@ export default function OfferPopup() {
           </div>
 
           <div className="ge-offer-footer-right">
-            <span>LIMITED-TIME CHRISTMAS OFFER</span>
-            <span>© GADGETÉ 2026</span>
+            <span>LIMITED-TIME NEW YEAR OFFER</span>
+            <span>© GADGETÉ 2027</span>
           </div>
         </footer>
       </section>

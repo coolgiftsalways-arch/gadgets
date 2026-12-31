@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 import "../Style/Hero.css";
 import { loadStoreConfig } from "../storeConfig";
+import Fireworks from "./Fireworks";
 import { saleFrom, upiUnitPrice } from "../seasonSale";
 import { daysLabel } from "../shopApi";
 import LazyVideo from "./LazyVideo";
@@ -94,6 +95,40 @@ function CardMedia({ product }) {
     />
   );
 }
+
+// Dark buildings with lit windows along the bottom of the hero.
+const BUILDINGS = Array.from({ length: 30 }, (_, i) => ({
+  x: i * 50 - 10,
+  width: 40 + ((i * 17) % 24),
+  height: 55 + ((i * 53) % 125),
+}));
+
+const Skyline = () => (
+  <svg
+    className="hero-skyline"
+    viewBox="0 0 1440 200"
+    preserveAspectRatio="xMidYMax slice"
+    aria-hidden="true"
+  >
+    {BUILDINGS.map(({ x, width, height }, i) => (
+      <g key={x}>
+        <rect x={x} y={200 - height} width={width} height={height} />
+        {Array.from({ length: Math.floor(height / 16) * 3 }, (_, w) =>
+          (w * 7 + i * 5) % 4 === 0 ? (
+            <rect
+              key={w}
+              className="hero-window"
+              x={x + 8 + (w % 3) * 11}
+              y={200 - height + 9 + Math.floor(w / 3) * 16}
+              width="4"
+              height="6"
+            />
+          ) : null,
+        )}
+      </g>
+    ))}
+  </svg>
+);
 
 const Hero = () => {
   const navigate = useNavigate();
@@ -819,77 +854,32 @@ const Hero = () => {
       <section className="gadgete-hero">
         <div className="hero-grain" />
 
-        {/* Christmas tree decoration — image: public/Offer/Tree.webp */}
-        <div className="hero-christmas-decor" aria-hidden="true">
-          <img className="christmas-tree-decor" src="/Offer/Tree.webp" alt="" />
-        </div>
-
-        {/* SVG snowfall overlay — no extra image files required */}
-        <svg
-          className="hero-snowfall"
-          viewBox="0 0 1440 900"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          {Array.from({ length: 52 }, (_, index) => {
-            const x = (index * 137 + 41) % 1440;
-            const startY = -((index * 67) % 900);
-            const radius = 1.5 + ((index * 13) % 30) / 10;
-            const duration = 7 + ((index * 17) % 90) / 10;
-            const delay = -((index * 23) % 100) / 10;
-            const drift = ((index % 7) - 3) * 24;
-
-            return (
-              <circle
-                key={index}
-                cx={x}
-                cy={startY}
-                r={radius}
-                className="snowflake"
-                opacity={0.35 + ((index * 7) % 60) / 100}
-              >
-                <animate
-                  attributeName="cy"
-                  from={startY}
-                  to="950"
-                  dur={`${duration}s`}
-                  begin={`${delay}s`}
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="cx"
-                  values={`${x};${x + drift};${x}`}
-                  dur={`${duration * 1.4}s`}
-                  begin={`${delay}s`}
-                  repeatCount="indefinite"
-                />
-              </circle>
-            );
-          })}
-        </svg>
+        {/* New Year's Eve: fireworks over a city skyline */}
+        <Skyline />
+        <Fireworks className="hero-fireworks" />
 
         <div className="hero-background-title">GADGETÉ</div>
 
         <div className="hero-left-content">
           <div className="hero-label">
             <span className="hero-label-dot" />
-            THE FUTURE IS HERE / 001
+            NEW YEAR EDITION / 2027
           </div>
 
           <h1 className="hero-title">
-            THE NEXT
+            HAPPY
             <br />
-            GENERATION
+            NEW YEAR
             <br />
-            OF <span>TECH.</span>
+            <span>2027.</span>
           </h1>
 
           <div className="hero-yellow-line" />
 
           <p className="hero-copy">
-            Technology isn't just what you use.
+            Goodbye 2026. Hello, better gadgets.
             <br />
-            It's how you express yourself.
+            Start the year with something new.
           </p>
 
           {/* Phones only: the offer and a SHOP NOW button on the first screen */}

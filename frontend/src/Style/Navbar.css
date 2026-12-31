@@ -1,9 +1,9 @@
 @import url("https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;600;700&display=swap");
 
 :root {
-     --ge-blue: #8f1018;
-     --ge-blue-dark: #4d070d;
-     --ge-black: #2b080b;
+     --ge-blue: #0e1740;
+     --ge-blue-dark: #091030;
+     --ge-black: #0a0e1f;
      --ge-white: #f4edda;
      --ge-yellow: #eff04c;
      --ge-nav-height: 86px;

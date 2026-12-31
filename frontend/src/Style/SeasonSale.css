@@ -83,7 +83,7 @@
 /* product tiles */
 .ss-deals {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 12px;
 }
 .ss-deal {
@@ -104,6 +104,17 @@
 }
 .ss-deal:hover img {
   transform: scale(1.05);
+}
+.ss-best {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 4px 7px;
+  background: var(--ss-red);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
 }
 .ss-deal-price {
   position: absolute;
@@ -182,7 +193,7 @@
   place-items: center;
   padding: 16px;
   overflow-y: auto;
-  background: rgba(8, 2, 3, 0.82);
+  background: rgba(5, 9, 28, 0.86);
   animation: ss-fade 0.3s ease both;
 }
 .ss-popup {
@@ -193,6 +204,9 @@
   padding: 26px 26px 24px;
   background: var(--ss-yellow);
   animation: ss-pop 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.ss-fireworks {
+  position: fixed;
 }
 .ss-popup > .ss-tag {
   justify-self: start;
@@ -218,7 +232,7 @@
 }
 .ss-popup h2 em {
   color: var(--ss-red);
-  font-size: clamp(130px, 42vw, 196px);
+  font-size: min(170px, 19dvh);
   font-style: normal;
   line-height: 1.02;
   letter-spacing: -0.02em;
@@ -235,6 +249,21 @@
 .ss-popup .ss-deals {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+}
+.ss-popup .ss-deal {
+  aspect-ratio: 1.22;
+}
+.ss-best i {
+  font-style: normal;
+}
+.ss-popup .ss-best {
+  padding: 3px 5px;
+}
+.ss-popup .ss-best i {
+  display: none;
+}
+.ss-popup .ss-deal img {
+  height: calc(100% - 26px);
 }
 .ss-popup .ss-deal-price {
   padding: 5px 7px;
@@ -311,10 +340,10 @@
     padding: 18px;
   }
   .ss-popup h2 {
-    font-size: 40px;
+    font-size: 36px;
   }
   .ss-popup h2 em {
-    font-size: min(36vw, 20dvh);
+    font-size: min(30vw, 16dvh);
   }
   .ss-clock b {
     font-size: 26px;
