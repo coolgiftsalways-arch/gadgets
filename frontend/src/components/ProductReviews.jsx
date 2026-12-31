@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BadgeCheck, Star, X } from "lucide-react";
-import { api, imageUrl } from "../shopApi";
+import { api, imageUrl, photoUrl } from "../shopApi";
 import "../Style/ProductReviews.css";
 
 export function Stars({ value, size = 16 }) {
@@ -170,7 +170,7 @@ export default function ProductReviews({ slug, productName, data }) {
                   <div className="pr-photos">
                     {review.photos.map((src) => (
                       <button key={src} type="button" onClick={() => setPhoto(imageUrl(src))} aria-label="View photo">
-                        <img src={imageUrl(src)} alt={`Photo from ${review.name}`} loading="lazy" />
+                        <img src={photoUrl(imageUrl(src), 160)} alt={`Photo from ${review.name}`} loading="lazy" />
                       </button>
                     ))}
                   </div>

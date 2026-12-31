@@ -7,6 +7,7 @@ import Media, { MEDIA_URL_PATTERN } from "../models/Media.js";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import { env } from "../config/env.js";
+import { PHOTO_WIDTHS, resizedPhoto } from "../services/photoSizes.js";
 import { videosDir } from "../config/videos.js";
 import { badRequest, notFound } from "../utils/httpError.js";
 import { isObjectId, line } from "../utils/validate.js";
@@ -138,12 +139,17 @@ export async function serveMedia(req, res) {
   const media = await Media.findById(req.params.id);
   if (!media) throw notFound("Image not found.");
 
-  const etag = `"${media.sha256.slice(0, 32)}"`;
+  // ?w=800 asks for a smaller copy; any other width gets the original.
+  const width = PHOTO_WIDTHS.find((size) => String(size) === req.query.w);
+  const small = width ? await resizedPhoto(media.sha256, width, media.data) : null;
+  const etag = `"${media.sha256.slice(0, 32)}${small ? `-${width}` : ""}"`;
 
   // An image never changes once stored, so browsers can keep it for a year.
   res.set({
-    "Content-Type": media.contentType,
-    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Type": small ? "image/webp" : media.contentType,
+    // A small copy that couldn't be made is asked for again the next day.
+    "Cache-Control":
+      width && !small ? "public, max-age=86400" : "public, max-age=31536000, immutable",
     "Cross-Origin-Resource-Policy": "cross-origin",
     "X-Content-Type-Options": "nosniff",
     ETag: etag,
@@ -151,7 +157,7 @@ export async function serveMedia(req, res) {
 
   if (req.get("if-none-match") === etag) return res.status(304).end();
 
-  res.send(media.data);
+  res.send(small || media.data);
 }
 
 // POST /api/admin/media/cloudinary-signature

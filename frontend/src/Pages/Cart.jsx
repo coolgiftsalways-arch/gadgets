@@ -14,7 +14,7 @@ import {
   ShoppingBag,
 } from "lucide-react";
 
-import { api, imageUrl } from "../shopApi";
+import { api, imageUrl, photoUrl } from "../shopApi";
 import { getProductById } from "../data/products";
 import { upiUnitPrice, useSeasonSale } from "../seasonSale";
 import FairyLights from "../components/FairyLights";
@@ -91,7 +91,7 @@ const Cart = () => {
         if (!alive) return;
         const map = {};
         for (const product of data.products || []) {
-          if (product.images?.[0]) map[product.slug] = imageUrl(product.images[0]);
+          if (product.images?.[0]) map[product.slug] = photoUrl(imageUrl(product.images[0]), 480);
         }
         setPhotos(map);
       })
@@ -103,7 +103,7 @@ const Cart = () => {
 
   const photoFor = (item) => {
     const saved = getItemImage(item);
-    if (saved) return imageUrl(saved);
+    if (saved) return photoUrl(imageUrl(saved), 480);
     const slug = item.slug || getProductById(item.id)?.slug;
     return (slug && photos[slug]) || "";
   };

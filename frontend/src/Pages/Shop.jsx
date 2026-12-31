@@ -33,6 +33,7 @@ import {
 import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { apiRequest } from "../api/api";
+import { photoUrl, wholeSentences } from "../shopApi";
 import "../Style/Shop.css";
 import ShopSale from "../components/ShopSale";
 import FairyLights from "../components/FairyLights";
@@ -100,7 +101,7 @@ const getProductImage = (product) => {
 
   if (/^https?:\/\//i.test(image)) return image;
 
-  return image.startsWith("/") ? image : `/${image}`;
+  return photoUrl(image.startsWith("/") ? image : `/${image}`, 800);
 };
 
 // ==========================================
@@ -781,7 +782,7 @@ export default function Shop() {
               const productSlug = product.slug || productId;
 
               const description =
-                product.shortDescription ||
+                wholeSentences(product.shortDescription) ||
                 product.label ||
                 product.description ||
                 "Discover something extraordinary.";

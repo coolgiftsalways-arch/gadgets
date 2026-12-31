@@ -16,6 +16,7 @@ import {
   formatPrice,
   getCart,
   imageUrl,
+  photoUrl,
 } from "../shopApi";
 import FairyLights from "../components/FairyLights";
 import GoldStars from "../components/GoldStars";
@@ -530,7 +531,7 @@ const Checkout = () => {
                 key={`${item.slug}-${item.color}-${item.size || ""}`}
               >
                 {item.image ? (
-                  <img src={imageUrl(item.image)} alt="" />
+                  <img src={photoUrl(imageUrl(item.image), 160)} alt="" />
                 ) : (
                   <ShoppingBag size={25} />
                 )}

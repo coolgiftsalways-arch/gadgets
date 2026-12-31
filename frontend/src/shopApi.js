@@ -55,6 +55,24 @@ export function imageUrl(path) {
   return path;
 }
 
+// A smaller copy of an uploaded photo (widths: 160, 480, 800, 1200).
+// Photos stored anywhere else are returned unchanged.
+export const photoUrl = (src, width) =>
+  /\/api\/media\/[0-9a-f]{24}$/.test(src || "") ? `${src}?w=${width}` : src;
+
+export const photoSrcSet = (src) =>
+  photoUrl(src, 480) === src
+    ? undefined
+    : [480, 800, 1200].map((w) => `${photoUrl(src, w)} ${w}w`).join(", ");
+
+// Taglines are limited to 160 letters, so a long one can stop mid-sentence.
+// Keep only the finished sentences.
+export const wholeSentences = (text) => {
+  const clean = String(text || "").trim();
+  if (clean.length < 150 || /[.!?…]$/.test(clean)) return clean;
+  return /^.{40,}[.!?](?=\s)/s.exec(clean)?.[0] || clean;
+};
+
 export const formatPrice = (price) =>
   `₹${Number(price || 0).toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
 

@@ -1,6 +1,8 @@
 // Real products for the home page sections, loaded once and shared.
 //   heroPicks     – 3 cards in "Our products" (featured products first)
 //   trendingPicks – 3 more, different ones, for "Trending now"
+import { photoUrl, wholeSentences } from "./shopApi";
+
 const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "");
 
 let request = null;
@@ -19,12 +21,12 @@ const toCard = (product, index) => ({
   slug: product.slug,
   number: String(index + 1).padStart(2, "0"),
   name: product.name,
-  description: product.shortDescription || product.label || product.description || "",
+  description: wholeSentences(product.shortDescription) || product.label || product.description || "",
   label: product.label || "",
   category: String(product.category || "").toUpperCase(),
   price: product.price,
   compareAtPrice: product.compareAtPrice || 0,
-  image: mediaUrl(product.images?.[0] || ""),
+  image: photoUrl(mediaUrl(product.images?.[0] || ""), 800),
   video: product.videos?.[0] || "",
   inStock: product.inStock !== false,
 });

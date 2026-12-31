@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { ArrowUpRight, X } from "lucide-react";
-import { api, formatPrice, imageUrl } from "../shopApi";
+import { api, formatPrice, imageUrl, photoUrl } from "../shopApi";
 import { BEST_SELLERS, saleEndLabel, upiUnitPrice, useSeasonSale } from "../seasonSale";
 import Fireworks from "./Fireworks";
 import OfferPopup from "./OfferPopup";
@@ -76,7 +76,7 @@ function Deals({ deals, config, onClick }) {
     <div className="ss-deals">
       {deals.map((product) => (
         <Link key={product.slug} to={`/product/${product.slug}`} className="ss-deal" onClick={onClick}>
-          <img src={imageUrl(product.images[0])} alt={product.name} loading="lazy" />
+          <img src={photoUrl(imageUrl(product.images[0]), 480)} alt={product.name} loading="lazy" />
           {product.best && (
             <span className="ss-best">
               ★ BEST<i> SELLER</i>

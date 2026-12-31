@@ -163,6 +163,33 @@
   background: transparent;
 }
 
+/* good to know before ordering */
+.pd-page.pd-page .pd-know {
+  display: grid;
+  gap: 12px;
+  margin: 22px 0 0;
+  padding: 18px 0 0;
+  border-top: 1px solid var(--pd-line);
+  list-style: none;
+  color: var(--pd-muted);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.pd-page.pd-page .pd-know li {
+  display: flex;
+  gap: 12px;
+}
+.pd-page.pd-page .pd-know svg {
+  flex: none;
+  margin-top: 2px;
+  color: #ffdf94;
+}
+.pd-page.pd-page .pd-know a {
+  color: #f7eedc;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* details */
 .pd-page.pd-page .pd-tabs button {
   color: inherit;

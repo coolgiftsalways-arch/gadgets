@@ -23,7 +23,15 @@ import { swatchStyle } from "../utils/colorSwatch";
 import ProductReviews, { Stars } from "../components/ProductReviews";
 import { loadStoreConfig } from "../storeConfig";
 import { saleEndLabel, saleFrom, upiUnitPrice } from "../seasonSale";
-import { daysLabel, deliveryWindow } from "../shopApi";
+import {
+  daysLabel,
+  deliveryWindow,
+  photoSrcSet,
+  photoUrl,
+  wholeSentences,
+} from "../shopApi";
+import { PRODUCT_FACTS } from "../data/productFacts";
+import { BUSINESS } from "../data/business";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
 import LazyVideo from "../components/LazyVideo";
@@ -85,7 +93,7 @@ function fromApi(live, fallback) {
     features: live.features?.length ? live.features : fallback?.features || [],
     specs: live.specs?.length
       ? live.specs.map((spec) => [spec.label, spec.value])
-      : fallback?.specs || [],
+      : fallback?.specs || PRODUCT_FACTS[live.slug] || [],
     images: (live.images || []).map(mediaUrl),
     videos: live.videos || [],
     inStock: live.inStock,
@@ -150,7 +158,8 @@ export default function ProductDetails() {
   usePageMeta(
     product ? `${product.name} – Buy Online` : "",
     (() => {
-      const own = product?.shortDescription || product?.label || "";
+      const own =
+        wholeSentences(live?.shortDescription) || product?.shortDescription || product?.label || "";
       if (own.length >= 60 || !product?.longDescription) return own;
       const text = String(product.longDescription).replace(/\s+/g, " ").trim();
       return text.length > 155
@@ -207,7 +216,7 @@ export default function ProductDetails() {
         name: item.name,
         category: String(item.category || "").toUpperCase(),
         price: rupees(item.price),
-        image: mediaUrl(item.images?.[0] || ""),
+        image: photoUrl(mediaUrl(item.images?.[0] || ""), 480),
         video: item.videos?.[0] || "",
         sizes: item.sizes || [],
       }));
@@ -376,7 +385,7 @@ export default function ProductDetails() {
             slug: product.slug,
             image: product.images?.[0] || "",
             category: product.category,
-            description: live?.shortDescription || product.description || "",
+            description: wholeSentences(live?.shortDescription) || product.description || "",
           },
         ];
 
@@ -459,7 +468,14 @@ export default function ProductDetails() {
           <div className="pd-gallery">
             <div className="pd-stage">
               {current?.type === "image" ? (
-                <img src={current.src} alt={product.name} />
+                <img
+                  key={current.src}
+                  src={photoUrl(current.src, 800)}
+                  srcSet={photoSrcSet(current.src)}
+                  sizes="(max-width: 760px) 62vw, 45vw"
+                  fetchPriority="high"
+                  alt={product.name}
+                />
               ) : current?.type === "video" ? (
                 <video
                   key={current.src}
@@ -486,7 +502,7 @@ export default function ProductDetails() {
                     aria-pressed={index === activeMedia}
                   >
                     {item.type === "image" ? (
-                      <img src={item.src} alt="" />
+                      <img src={photoUrl(item.src, 160)} alt="" />
                     ) : (
                       <Play size={20} fill="currentColor" />
                     )}
@@ -754,6 +770,37 @@ export default function ProductDetails() {
               </p>
             )}
 
+            {/* The same rules as the policy pages (Legal.jsx), before paying. */}
+            <ul className="pd-know">
+              <li>
+                <Truck size={18} />
+                <span>
+                  Cancel free any time before it ships.{" "}
+                  <Link to="/cancellation-policy">Cancellation policy</Link>
+                </span>
+              </li>
+              <li>
+                <Package size={18} />
+                <span>
+                  If the parcel arrives open or damaged, refuse it and contact us.
+                </span>
+              </li>
+              <li>
+                <ShieldCheck size={18} />
+                <span>
+                  We don&apos;t take returns after delivery, so ask us anything
+                  first on{" "}
+                  <a
+                    href={`https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(`Hi! I have a question about ${product.name}.`)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    WhatsApp
+                  </a>
+                  .
+                </span>
+              </li>
+            </ul>
           </div>
         </section>
 
@@ -773,9 +820,9 @@ export default function ProductDetails() {
             <div className="pd-tabs">
               {[
                 ["overview", "OVERVIEW"],
-                ["specifications", "SPECIFICATIONS"],
+                product.specs.length > 0 && ["specifications", "SPECIFICATIONS"],
                 ["delivery", "DELIVERY & CARE"],
-              ].map(([key, label]) => (
+              ].filter(Boolean).map(([key, label]) => (
                 <button
                   key={key}
                   type="button"
@@ -793,7 +840,7 @@ export default function ProductDetails() {
                 {product.images?.length ? (
                   <img
                     className="pd-overview-photo"
-                    src={product.images[1] || product.images[0]}
+                    src={photoUrl(product.images[1] || product.images[0], 800)}
                     alt=""
                     loading="lazy"
                   />

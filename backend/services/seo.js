@@ -1,9 +1,11 @@
 // Search engines and WhatsApp/Facebook link previews read the page's HTML
 // without running the React app, so the server fills in each page's title,
 // description and preview image before sending index.html.
+import { MEDIA_URL_PATTERN } from "../models/Media.js";
 import Product from "../models/Product.js";
 import { ratingSummaries } from "../controllers/reviewController.js";
 import { env } from "../config/env.js";
+import { activeSeasonSale } from "../config/store.js";
 
 const SITE_NAME = "GADGETÉ by Cool Gadgets Hub";
 const DEFAULT_TITLE = `${SITE_NAME} – Cool Gadgets & Gifts Online in India`;
@@ -48,6 +50,29 @@ export const siteOrigin = (req) => `${req.protocol}://${req.host}`;
 
 const absolute = (origin, url) => (!url ? "" : /^https?:\/\//i.test(url) ? url : `${origin}${url.startsWith("/") ? "" : "/"}${url}`);
 
+// Taglines are limited to 160 letters, so a long one can stop mid-sentence
+// ("...and a unique"). Keep only the finished sentences.
+const wholeSentences = (text) => {
+  const clean = String(text || "").trim();
+  if (clean.length < 150 || /[.!?…]$/.test(clean)) return clean;
+  return /^.{40,}[.!?](?=\s)/s.exec(clean)?.[0] || clean;
+};
+
+// Starts the main photo and the product details with the page itself, instead of
+// after the app has loaded. Must match the <img> in ProductDetails.jsx.
+function productPreloads(product) {
+  const api = `/api/products/${encodeURIComponent(product.slug)}`;
+  const links = [`<link rel="preload" as="fetch" href="${escapeHtml(api)}" crossorigin="anonymous" />`];
+  const photo = product.images?.[0];
+  if (MEDIA_URL_PATTERN.test(photo || "")) {
+    const srcset = [480, 800, 1200].map((w) => `${photo}?w=${w} ${w}w`).join(", ");
+    links.unshift(
+      `<link rel="preload" as="image" href="${photo}?w=800" imagesrcset="${srcset}" imagesizes="(max-width: 760px) 62vw, 45vw" fetchpriority="high" />`,
+    );
+  }
+  return links;
+}
+
 const clip = (text, max) => {
   const clean = String(text || "").replace(/\s+/g, " ").trim();
   if (clean.length <= max) return clean;
@@ -57,15 +82,20 @@ const clip = (text, max) => {
 // Google and WhatsApp/Facebook previews: what it is, the price and how to pay.
 // A one-line tagline like "RIDE WITH WINGS" says nothing to a shopper.
 function productDescription(product) {
-  const own = product.shortDescription || product.label || "";
+  const own = wholeSentences(product.shortDescription) || product.label || "";
   const about =
     own.length >= 60
       ? own
       : String(product.description || "").trim() || (own ? `${product.name} – ${own}` : product.name);
   const { upiDiscountPercent, codEnabled } = env.store;
+  // During the season sale the UPI price is fixed, so there is no extra % off.
+  const sale = activeSeasonSale();
+  const saleLower = sale && sale.price < product.price;
   const pay = [
-    `₹${Number(product.price).toLocaleString("en-IN")}`,
-    upiDiscountPercent > 0 && `extra ${upiDiscountPercent}% off with UPI`,
+    saleLower
+      ? `₹${sale.price.toLocaleString("en-IN")} with UPI`
+      : `₹${Number(product.price).toLocaleString("en-IN")}`,
+    !sale && upiDiscountPercent > 0 && `extra ${upiDiscountPercent}% off with UPI`,
     codEnabled && "Cash on Delivery",
   ]
     .filter(Boolean)
@@ -112,6 +142,7 @@ async function productMeta(slug, origin) {
     url,
     type: "product",
     schema,
+    preloads: productPreloads(product),
   };
 }
 
@@ -137,6 +168,7 @@ export async function renderIndex(html, req) {
   const noindex = /^\/(admin|checkout|cart|order-)/.test(path);
 
   const head = [
+    ...(meta.preloads || []),
     `<title>${escapeHtml(title)}</title>`,
     `<meta name="description" content="${escapeHtml(description)}" />`,
     `<link rel="canonical" href="${escapeHtml(meta.url)}" />`,
