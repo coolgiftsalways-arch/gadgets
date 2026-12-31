@@ -35,6 +35,8 @@ import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { apiRequest } from "../api/api";
 import "../Style/Shop.css";
+import { SeasonBanner } from "../components/SeasonSale";
+import { upiUnitPrice, useSeasonSale } from "../seasonSale";
 
 // "Only N left" shows at this stock level or below.
 const LOW_STOCK = 5;
@@ -130,6 +132,7 @@ const readFilters = () => {
 
 export default function Shop() {
   const shopRef = useRef(null);
+  const { sale, config: store } = useSeasonSale();
   const navigate = useNavigate();
   // True when returning to the shop during this visit.
   const returning = useRef(Boolean(cachedProducts)).current;
@@ -596,6 +599,8 @@ export default function Shop() {
         </div>
       </section>
 
+      <SeasonBanner compact />
+
       {/* TOOLBAR */}
 
       <section className="shop-toolbar">
@@ -887,6 +892,13 @@ export default function Shop() {
                       <h3>{productName}</h3>
                       <strong>{formatPrice(product.price)}</strong>
                     </div>
+
+                    {sale && (
+                      <div className="ss-price-note">
+                        <span>SEASON SALE · UPI</span>
+                        <b>{formatPrice(upiUnitPrice(Number(product.price), store))}</b>
+                      </div>
+                    )}
 
                     {Number(product.compareAtPrice) > Number(product.price) && (
                       <div className="shop-product-original-price">

@@ -21,6 +21,7 @@ import "../Style/ProductDetails.css";
 import { swatchStyle } from "../utils/colorSwatch";
 import ProductReviews, { Stars } from "../components/ProductReviews";
 import { loadStoreConfig } from "../storeConfig";
+import { saleEndLabel, saleFrom, upiUnitPrice } from "../seasonSale";
 import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
@@ -365,10 +366,13 @@ export default function ProductDetails() {
   const mrp = live?.compareAtPrice > basePrice ? live.compareAtPrice : basePrice;
   const upi = store?.payment?.upi;
   const cod = store?.payment?.cod;
+  const sale = saleFrom(store);
   const priceFor = (option) => {
     const price =
-      basePrice -
-      Math.round((basePrice * (Number(option?.discountPercent) || 0)) / 100);
+      option && option === upi
+        ? upiUnitPrice(basePrice, store)
+        : basePrice -
+          Math.round((basePrice * (Number(option?.discountPercent) || 0)) / 100);
     return {
       price,
       saving: mrp - price,
@@ -462,6 +466,14 @@ export default function ProductDetails() {
                   {reviewData.summary.count === 1 ? "" : "s"}
                 </span>
               </a>
+            )}
+            {sale && upi?.enabled && (
+              <div className="ss-price-note">
+                <span>
+                  END OF SEASON SALE · ANY PRODUCT {rupees(sale.price)} ON UPI
+                </span>
+                {sale.endsAt && <span>ENDS {saleEndLabel(sale)}</span>}
+              </div>
             )}
             <div className="pd-price-row">
               <strong>{rupees(picked.price)}</strong>

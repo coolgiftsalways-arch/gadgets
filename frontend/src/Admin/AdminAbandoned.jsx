@@ -3,6 +3,7 @@ import { Check, MessageCircle, RotateCcw, Send, ShoppingBag, SkipForward, Users,
 import { adminFetch, formatDateTime, money } from "./api";
 import { BUSINESS } from "../data/business";
 import { loadStoreConfig } from "../storeConfig";
+import { saleFrom, upiUnitPrice } from "../seasonSale";
 import "../Admincss/AdminProducts.css";
 
 const FILTERS = [
@@ -49,6 +50,14 @@ function totalFor(subtotal, percent, config) {
   return subtotal - discount + shipping;
 }
 
+// UPI total for a cart, including the End of Season Sale while it runs.
+function upiTotalFor(items, subtotal, config) {
+  const normal = totalFor(subtotal, config?.payment?.upi?.discountPercent, config);
+  if (!saleFrom(config) || !items.length) return normal;
+  const products = items.reduce((sum, i) => sum + upiUnitPrice(i.price || 0, config) * (i.quantity || 1), 0);
+  return Math.min(normal, products + totalFor(subtotal, 0, config) - subtotal);
+}
+
 // Shoppers who chose COD but stopped at the small online advance: explain it isn't extra.
 const droppedAtCodAdvance = (row) => /COD confirmation/i.test(row.stage || "");
 function codAdvanceLines(config, hindi = false) {
@@ -73,7 +82,7 @@ function usableCoupons(list, now = Date.now()) {
 // What the chosen coupon does for this cart, priced the same way as checkout:
 // coupon off the products first, then the UPI / COD % off what is left.
 // null when there's no coupon or the cart is below the coupon's minimum order.
-function couponOffer(coupon, subtotal, config) {
+function couponOffer(coupon, items, subtotal, config) {
   if (!coupon || subtotal <= 0) return null;
   if (coupon.minOrder > 0 && subtotal < coupon.minOrder) return null;
   let off = coupon.type === "percent" ? Math.round((subtotal * coupon.value) / 100) : Math.round(coupon.value);
@@ -92,6 +101,8 @@ function couponOffer(coupon, subtotal, config) {
   const upiTotal = coupon.paymentMethod !== "cod" && upi?.enabled ? priceWith(upi.discountPercent) : 0;
   const codTotal = coupon.paymentMethod !== "upi" && cod?.enabled ? priceWith(cod.discountPercent) : 0;
   if (!upiTotal && !codTotal) return null;
+  // The season sale already beats this coupon (they don't stack), so don't promise it.
+  if (saleFrom(config) && upiTotal && upiTotalFor(items, subtotal, config) <= upiTotal) return null;
 
   return {
     code: coupon.code,
@@ -149,18 +160,20 @@ function draftMessage(row, config, coupon) {
     (i) => `- ${i.name}${i.quantity > 1 ? ` x${i.quantity}` : ""}: ${rs(i.price * i.quantity)}`,
   );
   const subtotal = items.reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 1), 0);
-  const offer = couponOffer(coupon, subtotal, config);
+  const offer = couponOffer(coupon, items, subtotal, config);
   const link = cartLink(items, offer);
 
   const upi = config?.payment?.upi;
   const cod = config?.payment?.cod;
   const prices = [];
   if (subtotal > 0 && upi?.enabled) {
-    const upiTotal = totalFor(subtotal, upi.discountPercent, config);
+    const upiTotal = upiTotalFor(items, subtotal, config);
     const codTotal = totalFor(subtotal, cod?.enabled ? cod.discountPercent : 0, config);
     const extras = config?.campaign?.gift ? " + a FREE surprise gift" : "";
     prices.push(
-      upi.discountPercent > 0
+      saleFrom(config)
+        ? `END OF SEASON SALE: any product at ${rs(saleFrom(config).price)} or less on UPI${extras}. Your total: only ${rs(upiTotal)}`
+        : upi.discountPercent > 0
         ? `Pay online (UPI) and get ${upi.discountPercent}% OFF${extras}: only ${rs(upiTotal)}`
         : `Pay online (UPI): ${rs(upiTotal)}`,
     );
@@ -204,7 +217,7 @@ function christmasMessage(row, config, prices, coupon) {
     return { ...i, oldPrice: i.price || 0, price, name: now?.name || i.name };
   });
   const subtotal = items.reduce((sum, i) => sum + i.price * (i.quantity || 1), 0);
-  const offer = couponOffer(coupon, subtotal, config);
+  const offer = couponOffer(coupon, items, subtotal, config);
   const link = cartLink(items, offer);
   const lines = items.map((i) => {
     const qty = i.quantity || 1;
@@ -215,19 +228,20 @@ function christmasMessage(row, config, prices, coupon) {
   const upi = config?.payment?.upi;
   const cod = config?.payment?.cod;
   const campaign = config?.campaign;
-  const upiTotal = upi?.enabled ? totalFor(subtotal, upi.discountPercent, config) : 0;
+  const upiTotal = upi?.enabled ? upiTotalFor(items, subtotal, config) : 0;
   const codTotal = cod?.enabled ? totalFor(subtotal, cod.discountPercent, config) : 0;
+  const sale = saleFrom(config);
   const fast = campaign?.fastDelivery || null;
   const days = fast ? (fast.minDays === fast.maxDays ? `${fast.maxDays}` : `${fast.minDays}-${fast.maxDays}`) : "";
 
   // "30% OFF + FREE surprise gift + delivery in 2 days"
   const perksEn = [
-    upi?.discountPercent > 0 ? `${upi.discountPercent}% OFF` : "",
+    sale ? `any product at ${rs(sale.price)} or less` : upi?.discountPercent > 0 ? `${upi.discountPercent}% OFF` : "",
     campaign?.gift ? "FREE surprise gift" : "",
     days ? `delivery in ${days} days` : "",
   ].filter(Boolean);
   const perksHi = [
-    upi?.discountPercent > 0 ? `${upi.discountPercent}% की छूट` : "",
+    sale ? `कोई भी प्रोडक्ट ${rs(sale.price)} या उससे कम में` : upi?.discountPercent > 0 ? `${upi.discountPercent}% की छूट` : "",
     campaign?.gift ? "फ्री सरप्राइज़ गिफ्ट" : "",
     days ? `${days} दिन में डिलीवरी` : "",
   ].filter(Boolean);

@@ -186,6 +186,19 @@ export default function AdminSettings() {
         )}
       </section>
 
+      {panel("UPI / PREPAID ORDERS ONLY", "END OF SEASON SALE", (
+        <>
+          {input("seasonSaleEnabled", "SEASON SALE IS ON", {
+            kind: "toggle",
+            help: "Any product at this price when paid by UPI, or the normal UPI price if that is lower. Coupons don't stack with it.",
+          })}
+          <div style={grid}>
+            {input("seasonSalePrice", "PRICE FOR ANY PRODUCT", { suffix: "₹" })}
+            {input("seasonSaleEndsAt", "LAST DAY OF THE SALE", { kind: "date", help: "Stops by itself at midnight (India time)." })}
+          </div>
+        </>
+      ))}
+
       {panel("UPI / PREPAID ORDERS ONLY", "PREPAID OFFER", (
         <>
           {input("campaignEnabled", "PREPAID OFFER IS ON", {

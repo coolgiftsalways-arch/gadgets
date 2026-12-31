@@ -10,6 +10,7 @@ import { useNavigate } from "react-router-dom";
 
 import "../Style/Hero.css";
 import { loadStoreConfig } from "../storeConfig";
+import { saleFrom, upiUnitPrice } from "../seasonSale";
 import { daysLabel } from "../shopApi";
 import LazyVideo from "./LazyVideo";
 
@@ -134,6 +135,7 @@ const Hero = () => {
     : upi?.enabled && upi.delivery
       ? daysLabel(upi.delivery)
       : "";
+  const sale = saleFrom(store);
   const codOn = Boolean(store?.payment?.cod?.enabled);
 
   const rootRef = useRef(null);
@@ -892,11 +894,16 @@ const Hero = () => {
 
           {/* Phones only: the offer and a SHOP NOW button on the first screen */}
           <div className="hero-mobile-offer">
-            {store && (upiPercent > 0 || fastDelivery || codOn) && (
+            {store && (sale || upiPercent > 0 || fastDelivery || codOn) && (
               <ul className="hero-mobile-perks">
-                {upiPercent > 0 && (
+                {(sale || upiPercent > 0) && (
                   <li>
-                    <strong>EXTRA {upiPercent}% OFF</strong> with UPI
+                    <strong>
+                      {sale
+                        ? `ANY PRODUCT ₹${sale.price.toLocaleString("en-IN")}`
+                        : `EXTRA ${upiPercent}% OFF`}
+                    </strong>{" "}
+                    with UPI
                   </li>
                 )}
                 {fastDelivery && (
@@ -1092,6 +1099,11 @@ const Hero = () => {
 
                 <span className="product-price">
                   ₹{Number(product.price || 0).toLocaleString("en-IN")}
+                  {sale && Number(product.price) > 0 && (
+                    <small style={{ display: "block", fontSize: 14 }}>
+                      ₹{upiUnitPrice(Number(product.price), store).toLocaleString("en-IN")} on UPI
+                    </small>
+                  )}
                 </span>
               </div>
 

@@ -147,7 +147,11 @@ export const advancePaid = (order) =>
   order?.payment?.method === "cod" && order.payment.advancePaidAt ? order.payment.advance || 0 : 0;
 export const amountDue = (order) => Math.max(0, (order?.total || 0) - advancePaid(order));
 
-export function priceOrder(subtotal, method, couponDiscount = 0) {
+//
+// `items` ([{ price, quantity }]) is needed for the End of Season Sale: on UPI each piece
+// costs the sale price or its normal UPI price, whichever is lower. Coupons don't stack
+// with it — the shopper gets whichever total is cheaper.
+export function priceOrder(subtotal, method, couponDiscount = 0, items = []) {
   const discountPercent =
     method === "upi" ? env.store.upiDiscountPercent : method === "cod" ? env.store.codDiscountPercent : 0;
   const shippingFee = shippingFor(subtotal);
@@ -157,6 +161,30 @@ export function priceOrder(subtotal, method, couponDiscount = 0) {
 
   let discount = Math.round((afterCoupon * discountPercent) / 100);
   discount = Math.max(0, Math.min(discount, afterCoupon + shippingFee - 1));
+
+  const sale = method === "upi" ? activeSeasonSale() : null;
+  if (sale && items.length) {
+    const saleTotal = items.reduce(
+      (sum, { price, quantity }) =>
+        sum + Math.min(sale.price, price - Math.round((price * discountPercent) / 100)) * quantity,
+      0,
+    );
+    if (saleTotal > 0 && saleTotal <= afterCoupon - discount) {
+      return {
+        subtotal,
+        couponDiscount: 0,
+        discount: subtotal - saleTotal,
+        discountPercent: 0, // not a flat % — see seasonSalePrice
+        seasonSalePrice: sale.price,
+        shippingFee,
+        total: saleTotal + shippingFee,
+        advance: 0,
+        payNow: saleTotal + shippingFee,
+        payOnDelivery: 0,
+        delivery: deliveryFor(method),
+      };
+    }
+  }
 
   const total = afterCoupon - discount + shippingFee;
   const advance = method === "cod" ? codAdvanceFor(total) : 0;
@@ -173,6 +201,16 @@ export function priceOrder(subtotal, method, couponDiscount = 0) {
     payOnDelivery: method === "cod" ? total - advance : 0,
     delivery: deliveryFor(method),
   };
+}
+
+// The End of Season Sale while it is running (null otherwise). UPI orders only.
+// endsAt is the exact moment it stops: the end of its last day in India.
+export function activeSeasonSale(now = new Date()) {
+  const { enabled, price, endsAt } = env.seasonSale;
+  if (!enabled || !(price > 0) || !isUpiAvailable()) return null;
+  const end = endsAt ? new Date(`${endsAt}T23:59:59+05:30`) : null;
+  if (end && (Number.isNaN(end.getTime()) || now > end)) return null;
+  return { price, endsAt: end ? end.toISOString() : "" };
 }
 
 // The prepaid offer campaign while it is running (null otherwise). UPI orders only.
@@ -250,6 +288,7 @@ export function publicStoreConfig() {
       whatsapp: env.store.supportWhatsapp,
     },
     campaign: activeCampaign(),
+    seasonSale: activeSeasonSale(),
     states: INDIAN_STATES,
     categories: PRODUCT_CATEGORIES,
   };

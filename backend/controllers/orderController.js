@@ -224,6 +224,9 @@ async function resolveCart(rawItems, { strict }) {
   return { lines, problems, subtotal };
 }
 
+const priceLines = (lines) =>
+  lines.map(({ product, quantity }) => ({ price: product.price, quantity }));
+
 const toOrderItem = ({ product, color, size, quantity }) => ({
   product: product._id,
   name: product.name,
@@ -269,6 +272,7 @@ export async function quote(req, res) {
         (coupon.paymentMethod === "any" || coupon.paymentMethod === method)
         ? couponDiscount
         : 0,
+      priceLines(lines),
     );
 
   res.set("Cache-Control", "no-store");
@@ -421,7 +425,9 @@ function describeOrder(order) {
   }
   const note =
     order.discount > 0
-      ? ` (${order.payment.discountPercent}% UPI discount applied)`
+      ? order.payment.seasonSalePrice
+        ? " (End of Season Sale price)"
+        : ` (${order.payment.discountPercent}% UPI discount applied)`
       : "";
   return `${env.store.name} order ${order.orderNumber} — ${list}${note}`;
 }
@@ -477,7 +483,10 @@ export async function checkout(req, res) {
     subtotal,
     method,
     couponDiscountFor(coupon, subtotal),
+    priceLines(lines),
   );
+  // The season sale was cheaper than the coupon: leave the coupon unused.
+  if (!price.couponDiscount) coupon = null;
 
   // The shopper agreed to the total on their screen. If a price changed since
   // the page loaded, show them the new total instead of charging it silently.
@@ -509,6 +518,7 @@ export async function checkout(req, res) {
       method,
       status: "pending",
       discountPercent: price.discountPercent,
+      seasonSalePrice: price.seasonSalePrice,
       advance: price.advance,
     },
     delivery: price.delivery,

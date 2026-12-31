@@ -58,6 +58,8 @@ const Checkout = () => {
   const [cart] = useState(getCart);
   const [quote, setQuote] = useState(null);
   const [quoteError, setQuoteError] = useState("");
+  // Bumped to fetch fresh prices (e.g. a sale ended while this page was open).
+  const [quoteVersion, setQuoteVersion] = useState(0);
   // Code from a ?coupon= link (abandoned-cart message) is applied straight away.
   const [couponInput, setCouponInput] = useState(savedCoupon);
   const [couponCode, setCouponCode] = useState(savedCoupon);
@@ -107,7 +109,7 @@ const Checkout = () => {
         }
       })
       .catch((err) => setQuoteError(err.message));
-  }, [items, couponCode, codPreselected]);
+  }, [items, couponCode, codPreselected, quoteVersion]);
 
   // Once a valid mobile number is typed, save the cart so the store can follow up
   // on WhatsApp if the shopper leaves without ordering. Never blocks checkout.
@@ -200,6 +202,7 @@ const Checkout = () => {
           paymentMethod,
           couponCode: couponApplies ? coupon.code : undefined,
           checkoutKey: checkoutKey.current,
+          expectedTotal: option?.total,
           tracking: metaTracking(),
           customer: {
             firstName: form.firstName,
@@ -228,6 +231,7 @@ const Checkout = () => {
       }
     } catch (err) {
       setError(err.message);
+      if (err.code === "PRICE_CHANGED") setQuoteVersion((n) => n + 1);
       checkoutKey.current = newKey();
     } finally {
       setLoading(false);
@@ -509,6 +513,13 @@ const Checkout = () => {
                 {coupon.error}
               </p>
             )}
+            {couponApplies &&
+              option?.seasonSalePrice > 0 && (
+                <p style={{ color: "#eff04c", fontSize: 13, marginBottom: 8 }}>
+                  The season sale price is already lower than with {coupon.code},
+                  so you get the sale price. Your coupon stays unused.
+                </p>
+              )}
             {coupon?.code && !couponApplies && (
               <p style={{ color: "#ffb4ab", fontSize: 13, marginBottom: 8 }}>
                 {coupon.code} only works with{" "}
@@ -534,8 +545,9 @@ const Checkout = () => {
             {option?.discount > 0 && (
               <div className="ge-checkout-summary-row">
                 <span>
-                  {paymentMethod === "cod" ? "COD" : "UPI"} discount (
-                  {option.discountPercent}%)
+                  {option.seasonSalePrice
+                    ? "End of Season Sale (UPI)"
+                    : `${paymentMethod === "cod" ? "COD" : "UPI"} discount (${option.discountPercent}%)`}
                 </span>
                 <strong className="ge-free-shipping">
                   −{formatPrice(option.discount)}
@@ -594,9 +606,11 @@ const Checkout = () => {
                       setCelebration((n) => n + 1);
                   }}
                 />
-                {quote.options.upi.discountPercent > 0 && (
+                {quote.options.upi.discount > 0 && (
                   <span className="ge-pay-ribbon">
-                    BEST PRICE · {quote.options.upi.discountPercent}% OFF
+                    {quote.options.upi.seasonSalePrice
+                      ? "END OF SEASON SALE PRICE"
+                      : `BEST PRICE · ${quote.options.upi.discountPercent}% OFF`}
                   </span>
                 )}
                 <span className="ge-pay-card-head">

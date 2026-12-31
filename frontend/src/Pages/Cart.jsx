@@ -16,6 +16,7 @@ import {
 
 import { api, imageUrl } from "../shopApi";
 import { getProductById } from "../data/products";
+import { upiUnitPrice, useSeasonSale } from "../seasonSale";
 import "../Style/Cart.css";
 
 const CART_KEY = "gadgete_cart";
@@ -56,6 +57,14 @@ const formatPrice = (price) =>
 const Cart = () => {
   const navigate = useNavigate();
   const [cart, setCart] = useState(getCart);
+  const { sale, config: store } = useSeasonSale();
+  // End of Season Sale: what this cart costs when paid by UPI.
+  const upiTotal = cart.reduce(
+    (total, item) =>
+      total +
+      upiUnitPrice(getItemPrice(item), store) * (Number(item.quantity) || 1),
+    0,
+  );
 
   const saveCart = (updatedCart) => {
     setCart(updatedCart);
@@ -303,6 +312,17 @@ const Cart = () => {
                 <span>Total</span>
                 <strong>{formatPrice(subtotal)}</strong>
               </div>
+
+              {sale && upiTotal < subtotal && (
+                <div className="ss-price-note" style={{ marginBottom: 22 }}>
+                  <span>
+                    END OF SEASON SALE
+                    <br />
+                    Your total when you pay by UPI
+                  </span>
+                  <b>{formatPrice(upiTotal)}</b>
+                </div>
+              )}
 
               <button
                 className="ge-checkout-button"

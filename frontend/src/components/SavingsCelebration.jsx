@@ -132,7 +132,7 @@ export default function SavingsCelebration({ amount, percent, onDone }) {
         <div className="sc-popup" role="status" aria-live="polite" style={{ "--sc-hold": `${POPUP_MS}ms` }}>
           <span className="sc-popup-emoji" aria-hidden="true">🎉</span>
           <strong className="sc-popup-amount">You saved {amount}!</strong>
-          <span className="sc-popup-text">{percent}% UPI discount applied on this order</span>
+          <span className="sc-popup-text">{percent > 0 ? `${percent}% UPI discount` : "End of Season Sale price"} applied on this order</span>
         </div>
       </div>
     </div>,

@@ -14,6 +14,11 @@ const REFRESH_MS = 60 * 1000; // pick up changes saved by another server process
 
 // Every setting the admin panel can edit: where it lives in env, and how to clean it.
 export const SETTINGS = [
+  // End of Season Sale (any product for at most this price on UPI)
+  { key: "seasonSaleEnabled", path: "seasonSale.enabled", type: "bool" },
+  { key: "seasonSalePrice", label: "Season sale price", path: "seasonSale.price", type: "int", min: 1, max: 100000 },
+  { key: "seasonSaleEndsAt", label: "Season sale end date", path: "seasonSale.endsAt", type: "date" },
+
   // Prepaid offer campaign
   { key: "campaignEnabled", path: "campaign.enabled", type: "bool" },
   { key: "campaignEndsAt", label: "Offer end date", path: "campaign.endsAt", type: "date" },

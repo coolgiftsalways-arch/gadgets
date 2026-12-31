@@ -126,6 +126,14 @@ export const env = {
     voucherMinOrder: clamp(int("CAMPAIGN_VOUCHER_MIN_ORDER", 0), 0, 10000000),
   },
 
+  // End of Season Sale — any product for at most this price when paid by UPI.
+  // Stops by itself after the end date (India time). Also in Admin → Settings.
+  seasonSale: {
+    enabled: bool("SEASON_SALE_ENABLED", true),
+    price: clamp(int("SEASON_SALE_PRICE", 700), 1, 100000),
+    endsAt: str("SEASON_SALE_ENDS", "2027-01-05"),
+  },
+
   shipway: {
     email: str("SHIPWAY_EMAIL"),
     // Shipway → Profile → Manage Profile → License Key

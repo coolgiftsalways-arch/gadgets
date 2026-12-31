@@ -7,7 +7,8 @@ import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { loadStoreConfig } from "../storeConfig";
-import { daysLabel } from "../shopApi";
+import { daysLabel, formatPrice } from "../shopApi";
+import { useSeasonSale } from "../seasonSale";
 import "../Style/OfferGiftBox.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -16,6 +17,7 @@ const SPARKS = Array.from({ length: 10 }, (_, i) => i);
 
 export default function OfferGiftBox() {
   const [campaign, setCampaign] = useState(null);
+  const { sale } = useSeasonSale();
   // Reduced motion: no animation, the offer is shown already open.
   const [reduceMotion] = useState(() => Boolean(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches));
   const [opened, setOpened] = useState(reduceMotion);
@@ -105,9 +107,17 @@ export default function OfferGiftBox() {
                 <b>Delivered in {daysLabel(campaign.fastDelivery)}</b> — express shipping
               </li>
             )}
-            {campaign.percent > 0 && (
+            {(sale || campaign.percent > 0) && (
               <li className="ogb-perk">
-                <b>FLAT {campaign.percent}% OFF</b> on any item
+                {sale ? (
+                  <>
+                    <b>ANY PRODUCT {formatPrice(sale.price)}</b> or less
+                  </>
+                ) : (
+                  <>
+                    <b>FLAT {campaign.percent}% OFF</b> on any item
+                  </>
+                )}
               </li>
             )}
             {campaign.gift && (

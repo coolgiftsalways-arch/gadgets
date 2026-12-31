@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { loadStoreConfig } from "../storeConfig";
+import { saleEndLabel, useSeasonSale } from "../seasonSale";
 import "../Style/Navbar.css";
 
 const CART_KEY = "gadgete_cart";
@@ -44,7 +45,11 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
   const [cartCount, setCartCount] = useState(getCartCount);
-  const [offerBanner, setOfferBanner] = useState("");
+  const [campaignBanner, setCampaignBanner] = useState("");
+  const { sale } = useSeasonSale();
+  const offerBanner = sale
+    ? `END OF SEASON SALE — ANY PRODUCT ₹${sale.price.toLocaleString("en-IN")} ON UPI${sale.endsAt ? ` · ENDS ${saleEndLabel(sale)}` : ""}`
+    : campaignBanner;
 
   const isActiveLink = (item) => {
     if (item.path === "/") return location.pathname === "/";
@@ -58,7 +63,7 @@ export default function Navbar() {
     let mounted = true;
     loadStoreConfig()
       .then((config) => {
-        if (mounted) setOfferBanner(config?.campaign?.banner || "");
+        if (mounted) setCampaignBanner(config?.campaign?.banner || "");
       })
       .catch((error) =>
         console.warn("Store campaign banner could not be loaded:", error),

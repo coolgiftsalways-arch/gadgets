@@ -21,7 +21,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import HomeSections from "./components/HomeSections";
 import OfferGiftBox from "./components/OfferGiftBox";
-import OfferPopup from "./components/OfferPopup";
+import { SeasonBanner, SitePopup } from "./components/SeasonSale";
 import HomeVideos from "./components/HomeVideos";
 import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
@@ -429,6 +429,7 @@ function Home() {
 
       <main>
         <Hero />
+        <SeasonBanner />
         <OfferGiftBox />
         <HomeVideos />
         <HomeSections />
@@ -604,8 +605,8 @@ function App() {
 
       <PageLoader />
 
-      {/* GADGETÉ FIRST ONLINE PAYMENT OFFER POPUP */}
-      <OfferPopup />
+      {/* END OF SEASON SALE POPUP (or the usual offer popup when it is over) */}
+      <SitePopup />
 
       <ToastHost />
 

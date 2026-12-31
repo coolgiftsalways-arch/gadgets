@@ -152,6 +152,7 @@ const orderSchema = new mongoose.Schema(
         default: "pending",
       },
       discountPercent: { type: Number, default: 0 },
+      seasonSalePrice: Number, // End of Season Sale: "any product at ₹X on UPI" was applied
       // COD only: amount paid online upfront to confirm the order (rest is cash on delivery)
       advance: { type: Number, default: 0 },
       advancePaidAt: Date,
