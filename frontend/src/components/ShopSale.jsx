@@ -1,6 +1,5 @@
-// Shop page: the End of Season Sale panel with the big countdown and live visitor numbers.
+// Shop page: the End of Season Sale panel with the countdown and live visitor numbers.
 import { useEffect, useState } from "react";
-import { Flame } from "lucide-react";
 import { formatPrice } from "../shopApi";
 import { saleEndLabel, useSeasonSale } from "../seasonSale";
 import GoldStars from "./GoldStars";
@@ -8,7 +7,7 @@ import "../Style/ShopSale.css";
 
 const two = (n) => String(n).padStart(2, "0");
 
-function BigCountdown({ endsAt }) {
+function Countdown({ endsAt }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -17,19 +16,16 @@ function BigCountdown({ endsAt }) {
 
   const left = Math.max(0, Math.floor((new Date(endsAt).getTime() - now) / 1000));
   const parts = [
-    ["DAYS", Math.floor(left / 86400)],
-    ["HOURS", Math.floor(left / 3600) % 24],
-    ["MINUTES", Math.floor(left / 60) % 60],
-    ["SECONDS", left % 60],
+    ["days", Math.floor(left / 86400)],
+    ["hours", Math.floor(left / 3600) % 24],
+    ["mins", Math.floor(left / 60) % 60],
+    ["secs", left % 60],
   ];
   return (
     <div className="shs-clock" role="timer" aria-label="Time left in the sale">
       {parts.map(([label, value]) => (
-        <div className="shs-unit" key={label}>
-          <div className="shs-tile">
-            {/* a new key replays the flip when the number changes */}
-            <b key={value}>{two(value)}</b>
-          </div>
+        <div key={label}>
+          <b>{two(value)}</b>
           <span>{label}</span>
         </div>
       ))}
@@ -50,9 +46,7 @@ function TrafficStrip({ traffic }) {
 
   return (
     <div className="shs-traffic">
-      <strong className="shs-grab">
-        <Flame size={26} fill="currentColor" /> SEE HOW MANY PEOPLE ARE VISITING. GRAB FAST!
-      </strong>
+      <strong>So many people are visiting. Grab yours fast!</strong>
       <ul>
         {stats.map(([key, label]) => (
           <li key={key}>
@@ -74,9 +68,9 @@ export default function ShopSale({ traffic }) {
       <GoldStars />
       <div className="shs-main">
         <div className="shs-offer">
-          <span className="shs-ribbon">NEW YEAR SALE</span>
+          <span className="shs-label">New Year Sale</span>
           <h2>
-            ANY PRODUCT <em>{formatPrice(sale.price)}</em>
+            Any product <em>{formatPrice(sale.price)}</em>
           </h2>
           <p>
             <strong>Only when you pay by UPI.</strong> Applied automatically at checkout. Already
@@ -85,8 +79,8 @@ export default function ShopSale({ traffic }) {
         </div>
         {sale.endsAt && (
           <div className="shs-timer">
-            <span className="shs-hurry">HURRY! ENDS {saleEndLabel(sale)} MIDNIGHT</span>
-            <BigCountdown endsAt={sale.endsAt} />
+            <span className="shs-hurry">Ends {saleEndLabel(sale).replace("JAN", "Jan")}, midnight</span>
+            <Countdown endsAt={sale.endsAt} />
           </div>
         )}
       </div>

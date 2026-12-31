@@ -38,7 +38,6 @@ import "../Style/Shop.css";
 import ShopSale from "../components/ShopSale";
 import { useTraffic } from "../useTraffic";
 import GoldStars from "../components/GoldStars";
-import Skyline from "../components/Skyline";
 import { BEST_SELLERS, upiUnitPrice, useSeasonSale } from "../seasonSale";
 
 // "Only N left" shows at this stock level or below.
@@ -562,7 +561,6 @@ export default function Shop() {
       {/* HERO SECTION */}
 
       <section className="shop-hero">
-        <Skyline />
         <GoldStars />
 
         <div className="shop-hero-content">
@@ -572,9 +570,9 @@ export default function Shop() {
           </div>
 
           <h1 className="shop-hero-title">
-            NEW YEAR.
+            New year.
             <br />
-            <span>NEW GADGETS.</span>
+            <span>New gadgets.</span>
           </h1>
 
           <p className="shop-hero-description">
@@ -583,7 +581,7 @@ export default function Shop() {
           </p>
 
           <a href="#shop-products" className="shop-hero-link">
-            EXPLORE COLLECTION
+            Shop now
             <ArrowUpRight size={20} />
           </a>
         </div>
@@ -596,7 +594,7 @@ export default function Shop() {
               className="shop-hero-card"
             >
               <img src={getProductImage(product)} alt="" />
-              <span className="shop-hero-card-tag">★ BEST SELLER</span>
+              <span className="shop-hero-card-tag">Best seller</span>
               <span className="shop-hero-card-info">
                 <span>{product.name}</span>
                 <b>
@@ -702,7 +700,7 @@ export default function Shop() {
             </span>
 
             <h2>
-              THE <span>COLLECTION.</span>
+              The <span>collection.</span>
             </h2>
           </div>
 
@@ -840,25 +838,6 @@ export default function Shop() {
                       </>
                     )}
 
-                    {/* Subtle New Year sparkles stay inside each product image. */}
-                    <div className="shop-card-snow" aria-hidden="true">
-                      {Array.from({ length: 22 }, (_, snowIndex) => (
-                        <span
-                          className="shop-card-snowflake"
-                          key={snowIndex}
-                          style={{
-                            "--snow-left": `${(snowIndex * 37 + 7) % 100}%`,
-                            "--snow-delay": `${-((snowIndex * 0.73) % 8)}s`,
-                            "--snow-duration": `${5 + ((snowIndex * 13) % 45) / 10}s`,
-                            "--snow-size": `${7 + ((snowIndex * 11) % 8)}px`,
-                            "--snow-opacity": `${0.42 + ((snowIndex * 17) % 45) / 100}`,
-                          }}
-                        >
-                          ✦
-                        </span>
-                      ))}
-                    </div>
-
                     {discount > 0 && (
                       <span className="shop-image-discount">
                         <Zap size={12} fill="currentColor" />
@@ -915,7 +894,7 @@ export default function Shop() {
 
                     {sale && (
                       <div className="ss-price-note">
-                        <span>SEASON SALE · UPI</span>
+                        <span>With UPI</span>
                         <b>{formatPrice(upiUnitPrice(Number(product.price), store))}</b>
                       </div>
                     )}

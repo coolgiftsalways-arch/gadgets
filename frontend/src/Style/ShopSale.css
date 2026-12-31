@@ -1,141 +1,79 @@
-/* Shop page sale panel — charcoal and gold */
+/* Shop page sale panel: one soft rounded card */
 .shs {
-  --gold: #e6ad4a;
-  --gold-light: #ffe3a0;
   position: relative;
   z-index: 2;
   isolation: isolate;
   overflow: hidden;
-  background: #15181d;
-  color: #fff;
+  margin: 0 6%;
+  border-radius: 28px;
+  background: #1b2660;
+  color: #f7eedc;
   font-family: "Space Grotesk", sans-serif;
 }
 .shs-main {
   position: relative;
   z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  display: flex;
   align-items: center;
-  gap: 40px;
-  padding: 56px 6%;
+  justify-content: space-between;
+  gap: 48px;
+  padding: 48px 52px;
 }
-
-/* ribbon label with folded tails */
-.shs-ribbon {
-  position: relative;
-  display: inline-block;
-  margin-left: 18px;
-  padding: 9px 22px;
-  background: linear-gradient(100deg, #d9952f, #f2c063 45%, #d9952f);
-  color: #15181d;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+.shs-label,
+.shs-hurry {
+  color: #ffdf94;
+  font-size: 16px;
+  font-weight: 600;
 }
-.shs-ribbon::before,
-.shs-ribbon::after {
-  position: absolute;
-  top: 7px;
-  z-index: -1;
-  width: 30px;
-  height: 100%;
-  background: #a86c1b;
-  content: "";
-}
-.shs-ribbon::before {
-  left: -18px;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 38% 50%);
-}
-.shs-ribbon::after {
-  right: -18px;
-  clip-path: polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%);
-}
-
 .shs h2 {
-  margin: 26px 0 14px;
-  font: 400 clamp(48px, 5.4vw, 92px) / 1 "Anton", sans-serif;
+  margin: 10px 0 12px;
+  font: 600 clamp(36px, 3.8vw, 58px) / 1.1 "Space Grotesk", sans-serif;
+  letter-spacing: -0.03em;
 }
 .shs h2 em {
-  display: block;
-  background: linear-gradient(100deg, #e2a03a, #ffe9b0 40%, #e6ad4a 70%, #ffe3a0);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  font-size: 1.75em;
+  color: #ffdf94;
   font-style: normal;
-  line-height: 1.08;
 }
 .shs p {
-  max-width: 46ch;
+  max-width: 48ch;
   margin: 0;
-  color: #e4e4e4;
-  font-size: 16px;
-  line-height: 1.5;
+  color: #d3d8ee;
+  font-size: 15px;
+  line-height: 1.55;
 }
 .shs p strong {
-  color: var(--gold-light);
+  color: #f7eedc;
+  font-weight: 600;
 }
 
 /* countdown */
 .shs-timer {
   display: grid;
-  gap: 18px;
-}
-.shs-hurry {
-  color: var(--gold-light);
-  font: 400 clamp(22px, 2vw, 32px) / 1.1 "Anton", sans-serif;
-  letter-spacing: 0.03em;
+  flex: none;
+  gap: 14px;
 }
 .shs-clock {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-}
-.shs-unit {
-  display: grid;
-  justify-items: center;
+  grid-template-columns: repeat(4, 84px);
   gap: 10px;
 }
-.shs-unit > span {
-  color: #e4e4e4;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-.shs-tile {
-  position: relative;
+.shs-clock > div {
   display: grid;
-  place-items: center;
-  width: 100%;
-  aspect-ratio: 0.88;
-  overflow: hidden;
-  border: 2px solid var(--gold);
-  background: linear-gradient(#2c3139 0 50%, #1f2329 50%);
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
-  perspective: 300px;
+  justify-items: center;
+  gap: 4px;
+  padding: 16px 0 13px;
+  border-radius: 18px;
+  background: #101a48;
 }
-.shs-tile::after {
-  position: absolute;
-  top: calc(50% - 1px);
-  right: 0;
-  left: 0;
-  height: 2px;
-  background: #15181d;
-  content: "";
-}
-.shs-tile b {
-  position: relative;
-  z-index: 1;
-  color: var(--gold-light);
-  font: 400 clamp(44px, 5.4vw, 92px) / 1 "Anton", sans-serif;
+.shs-clock b {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.1;
   font-variant-numeric: tabular-nums;
-  animation: shs-flip 0.45s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
-@keyframes shs-flip {
-  from {
-    opacity: 0.2;
-    transform: translateY(-35%) rotateX(70deg);
-  }
+.shs-clock span {
+  color: #b9c1e2;
+  font-size: 13px;
 }
 
 /* visitors */
@@ -146,101 +84,83 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 36px;
-  padding: 18px 6%;
-  background: linear-gradient(100deg, #d9952f, #f2c063 50%, #d9952f);
-  color: #15181d;
+  gap: 10px 32px;
+  padding: 18px 52px;
+  background: #ffdf94;
+  color: #1b2247;
+  font-size: 15px;
 }
-.shs-grab {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font: 400 clamp(24px, 2.4vw, 38px) / 1.1 "Anton", sans-serif;
-}
-.shs-grab svg {
-  flex: none;
-  color: #a50e19;
+.shs-traffic strong {
+  font-size: 17px;
+  font-weight: 600;
 }
 .shs-traffic ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 32px;
+  gap: 6px 26px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.shs-traffic li {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.shs-traffic li b {
-  font: 400 32px/1 "Anton", sans-serif;
+.shs-traffic b {
+  font-weight: 700;
 }
 .shs-live {
-  align-self: center;
-  width: 11px;
-  height: 11px;
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
   border-radius: 50%;
-  background: #a50e19;
-  animation: shs-pulse 1.4s ease-out infinite;
+  background: #1f8a55;
+  animation: shs-pulse 2s ease-in-out infinite;
 }
 @keyframes shs-pulse {
-  from {
-    box-shadow: 0 0 0 0 rgba(165, 14, 25, 0.6);
-  }
-  to {
-    box-shadow: 0 0 0 11px rgba(165, 14, 25, 0);
+  50% {
+    opacity: 0.3;
   }
 }
 
-/* "120 people viewed this week" on a product card */
+/* "Viewed by 120 this week" on a product card */
 .shop-product-viewed {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 8px 0;
-  color: #ffe3a0;
+  color: #ffdf94;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .shop-product-viewed svg {
   flex: none;
 }
 
 @media (max-width: 1000px) {
-  .shs-main {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 28px;
-    padding: 34px 20px;
+  .shs {
+    margin: 0 16px;
+    border-radius: 24px;
   }
-  .shs h2 {
-    font-size: clamp(46px, 14vw, 90px);
+  .shs-main {
+    display: grid;
+    gap: 26px;
+    padding: 30px 22px;
   }
   .shs-clock {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
   }
-  .shs-tile b {
-    font-size: clamp(40px, 12vw, 92px);
-  }
-  .shs-unit > span {
-    font-size: 12px;
-    letter-spacing: 0.03em;
+  .shs-clock b {
+    font-size: 28px;
   }
   .shs-traffic {
-    padding: 18px 20px;
+    padding: 18px 22px;
   }
 }
 @media (max-width: 600px) {
   .shs-traffic ul {
     display: grid;
-    gap: 7px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shs-tile b,
   .shs-live {
     animation: none;
   }
