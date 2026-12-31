@@ -592,7 +592,17 @@ export default function Shop() {
               to={`/product/${product.slug}`}
               className="shop-hero-card"
             >
-              <img src={getProductImage(product)} alt="" />
+              {/* Square photos in public/best-sellers that show the whole product */}
+              <img
+                src={`/best-sellers/${product.slug}.webp`}
+                alt=""
+                width="640"
+                height="640"
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = getProductImage(product);
+                }}
+              />
               <span className="shop-hero-card-tag">Best seller</span>
               <span className="shop-hero-card-info">
                 <span>{product.name}</span>

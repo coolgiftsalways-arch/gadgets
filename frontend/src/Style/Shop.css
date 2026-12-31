@@ -2490,6 +2490,20 @@
      transform: translateY(-8px);
 }
 
+.shop-hero-card img {
+     height: auto;
+     aspect-ratio: 1;
+}
+
+.shop-hero-card-info>span {
+     display: -webkit-box;
+     min-height: 2.6em;
+     line-height: 1.3;
+     white-space: normal;
+     -webkit-box-orient: vertical;
+     -webkit-line-clamp: 2;
+}
+
 .shop-hero-card-tag {
      top: 10px;
      left: 10px;
