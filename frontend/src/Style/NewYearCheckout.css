@@ -60,7 +60,6 @@
   text-transform: none;
 }
 .ny-pages.ny-pages .ge-cart-heading h1,
-.ny-pages.ny-pages .ge-checkout-heading h1,
 .ny-pages.ny-pages .ge-cart-empty h2,
 .ny-pages.ny-pages .ge-checkout-empty h1 {
   color: #f7eedc;
@@ -75,18 +74,13 @@
   background: none;
   color: #ffdf94;
 }
-.ny-pages.ny-pages .ge-cart-summary h2,
-.ny-pages.ny-pages .ge-summary-heading h2,
-.ny-pages.ny-pages .ge-payment-heading h2,
-.ny-pages.ny-pages .ge-shipping-card > h2 {
+.ny-pages.ny-pages .ge-cart-summary h2 {
   color: #f7eedc;
   font-size: clamp(25px, 2.2vw, 32px);
   font-weight: 600;
   letter-spacing: -0.03em;
 }
-.ny-pages.ny-pages .ge-cart-heading-description,
-.ny-pages.ny-pages .ge-checkout-heading-description,
-.ny-pages.ny-pages .ge-shipping-subtitle {
+.ny-pages.ny-pages .ge-cart-heading-description {
   color: #d3d8ee;
   font-size: 15px;
   font-weight: 500;
@@ -105,23 +99,8 @@
   font-weight: 600;
 }
 
-/* checkout steps */
-.ny-pages.ny-pages .ge-step span {
-  border-color: rgba(247, 238, 220, 0.5);
-}
-.ny-pages.ny-pages .ge-step.active span {
-  border-color: #ffdf94;
-  color: #1b2247;
-}
-.ny-pages.ny-pages .ge-checkout-steps > i {
-  background: rgba(247, 238, 220, 0.35);
-}
-
 /* cards */
 .ny-pages.ny-pages .ge-cart-products,
-.ny-pages.ny-pages .ge-shipping-card,
-.ny-pages.ny-pages .ge-order-summary,
-.ny-pages.ny-pages .ge-payment-card,
 .ny-pages.ny-pages .ge-cart-summary,
 .ny-pages.ny-pages .ge-cart-empty {
   border: 0;
@@ -151,9 +130,6 @@
 }
 .ny-pages.ny-pages .ge-cart-empty-icon {
   background: #101a48;
-}
-.ny-pages.ny-pages .ge-checkout-product-info h3 {
-  font-size: 16px;
 }
 .ny-pages.ny-pages .ge-checkout-empty > svg {
   color: #ffdf94;
@@ -198,8 +174,7 @@
   border: 0;
   background: transparent;
 }
-.ny-pages.ny-pages .ge-form-group input::placeholder,
-.ny-pages.ny-pages .ge-order-summary input::placeholder {
+.ny-pages.ny-pages .ge-form-group input::placeholder {
   color: #a4aeda;
   opacity: 1;
 }
@@ -222,19 +197,299 @@
   color: #f7eedc;
 }
 
+/* checkout: 1 address, 2 payment, and one order box with the Pay button */
+.ck-title.ck-title {
+  margin: 0 0 20px;
+  font-size: clamp(34px, 3.4vw, 48px);
+}
+.ge-checkout-page.ny-pages .shs-strip {
+  margin-bottom: 24px;
+  padding: 10px 24px;
+}
+.ck-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(360px, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.ck-steps {
+  display: grid;
+  gap: 24px;
+}
+.ck-card {
+  min-width: 0;
+  padding: 28px 32px 32px;
+  border-radius: 24px;
+  background: #1b2660;
+}
+.ck-order {
+  position: sticky;
+  top: 110px;
+}
+.ck-card p {
+  margin: 0;
+}
+.ny-pages.ny-pages .ck-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 22px;
+  font-size: 24px;
+  letter-spacing: -0.02em;
+}
+.ck-card h2 i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffdf94;
+  color: #1b2247;
+  font-size: 17px;
+  font-style: normal;
+  letter-spacing: 0;
+}
+.ck-wide {
+  grid-column: 1 / -1;
+}
+
 /* payment choice */
-.ny-pages.ny-pages .ge-payment-card--featured::before {
-  display: none;
-}
-.ny-pages.ny-pages .ge-payment-heading--animated small {
-  background: #101a48;
-  color: #d3d8ee;
-}
-.ny-pages.ny-pages .ge-pay-card {
+.ck-pay {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 2px solid rgba(247, 238, 220, 0.25);
   border-radius: 18px;
+  cursor: pointer;
 }
-.ny-pages.ny-pages .ge-pay-card--upi.selected {
-  box-shadow: 0 0 26px rgba(255, 200, 100, 0.28);
+.ck-pay + .ck-pay {
+  margin-top: 12px;
+}
+.ck-pay.selected {
+  border-color: #ffdf94;
+  background: #26327a;
+}
+.ck-pay input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 3px 0 0;
+  accent-color: #ffdf94;
+}
+.ck-pay-text {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.ck-pay-text strong {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.ck-pay-text em {
+  padding: 2px 10px;
+  border-radius: 12px;
+  background: #ffdf94;
+  color: #1b2247;
+  font-size: 14px;
+  font-style: normal;
+}
+.ck-pay-text small {
+  color: #d3d8ee;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.ck-pay > b {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* order box */
+.ck-item {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.ck-item img {
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  object-fit: cover;
+}
+.ny-pages.ny-pages .ck-item h3 {
+  margin: 0 0 3px;
+  font-size: 16px;
+  letter-spacing: 0;
+}
+.ck-item p {
+  color: #d3d8ee;
+  font-size: 14px;
+  line-height: 1.45;
+  text-transform: capitalize;
+}
+.ck-item > strong {
+  font-size: 16px;
+  font-weight: 600;
+  text-align: right;
+}
+.ck-item s {
+  display: block;
+  color: #b4bde0;
+  font-size: 14px;
+  font-weight: 400;
+}
+.ck-rows {
+  display: grid;
+  gap: 8px;
+  padding: 16px 0;
+  border-block: 1px solid rgba(247, 238, 220, 0.18);
+  font-size: 15px;
+}
+.ck-rows p,
+.ck-total,
+.ck-split p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.ck-off,
+.ck-saved {
+  color: #ffdf94;
+}
+.ck-order .ck-total {
+  align-items: baseline;
+  margin-top: 16px;
+  font-size: 18px;
+}
+.ck-total strong {
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.ck-saved {
+  font-size: 15px;
+}
+.ck-split {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: #101a48;
+  font-size: 15px;
+}
+.ck-split strong {
+  font-weight: 600;
+}
+.ck-split small {
+  color: #d3d8ee;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ck-coupon {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.ck-coupon summary {
+  width: fit-content;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ck-coupon > div {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0;
+}
+.ck-coupon input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid rgba(247, 238, 220, 0.38);
+  border-radius: 14px;
+  background: #101a48;
+  color: #f7eedc;
+  font: inherit;
+  font-size: 16px;
+}
+.ck-coupon button {
+  padding: 0 18px;
+  border: 1px solid #ffdf94;
+  border-radius: 14px;
+  background: none;
+  color: #ffdf94;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ck-coupon button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ck-warn {
+  color: #ffb4ab;
+  font-size: 14px;
+}
+.ck-order .ck-error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fde2e1;
+  color: #9b1c1c;
+  font-size: 15px;
+}
+.ny-pages.ny-pages .ck-order .ge-place-order {
+  width: 100%;
+  min-height: 58px;
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.ck-order .ck-safe {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 12px;
+  color: #d3d8ee;
+  font-size: 14px;
+}
+@media (max-width: 1000px) {
+  .ck-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ck-order {
+    position: static;
+  }
+}
+@media (max-width: 650px) {
+  .ck-layout,
+  .ck-steps {
+    gap: 16px;
+  }
+  .ck-card {
+    padding: 22px 18px 24px;
+    border-radius: 20px;
+  }
+  .ny-pages.ny-pages .ck-card h2 {
+    font-size: 21px;
+  }
+  .ck-pay {
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .ny-pages.ny-pages .ck-card :is(.ge-form-group input, .ge-form-group select) {
+    font-size: 16px; /* smaller text makes iPhones zoom in */
+  }
 }
 
 .ny-pages.ny-pages a:focus-visible,
@@ -249,9 +504,6 @@
     padding-top: 66px;
   }
   .ny-pages.ny-pages .ge-cart-products,
-  .ny-pages.ny-pages .ge-shipping-card,
-  .ny-pages.ny-pages .ge-order-summary,
-  .ny-pages.ny-pages .ge-payment-card,
   .ny-pages.ny-pages .ge-cart-summary {
     border-radius: 20px;
   }

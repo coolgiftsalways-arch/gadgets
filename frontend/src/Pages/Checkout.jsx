@@ -4,23 +4,15 @@ import { QRCodeCanvas } from "qrcode.react";
 import {
   ArrowRight,
   LockKeyhole,
-  Smartphone,
-  Banknote,
   ChevronDown,
   ShoppingBag,
   RefreshCw,
   Download,
-  Gift,
-  Zap,
-  Ticket,
-  Truck,
-  CheckCircle2,
 } from "lucide-react";
 import {
   api,
   cartToApiItems,
   daysLabel,
-  deliveryWindow,
   formatPrice,
   getCart,
   imageUrl,
@@ -30,7 +22,6 @@ import GoldStars from "../components/GoldStars";
 import { SaleStrip } from "../components/ShopSale";
 import "../Style/Checkout.css";
 import "../Style/NewYearCheckout.css";
-import SavingsCelebration from "../components/SavingsCelebration";
 import { loadStoreConfig } from "../storeConfig";
 import { STATES } from "../data/indianStates";
 
@@ -76,10 +67,6 @@ const Checkout = () => {
   const [error, setError] = useState("");
   const [upiOrder, setUpiOrder] = useState(null);
   const checkoutKey = useRef(newKey());
-  // Each bump plays the full-screen "you saved" confetti again (0 = not showing).
-  const [celebration, setCelebration] = useState(0);
-  const celebratedOnLoad = useRef(false);
-
   const [form, setForm] = useState({
     firstName: "",
     lastName: "",
@@ -101,19 +88,9 @@ const Checkout = () => {
       .then((data) => {
         setQuote(data);
         if (!data.options.upi.enabled) setPaymentMethod("cod");
-        // Unless COD was chosen on the product page, UPI is picked by default, so
-        // celebrate its saving once as checkout opens (before the shopper starts typing). Not again on coupon / cart changes.
-        else if (
-          !celebratedOnLoad.current &&
-          !codPreselected &&
-          data.options.upi.discount > 0
-        ) {
-          celebratedOnLoad.current = true;
-          setCelebration((n) => n + 1);
-        }
       })
       .catch((err) => setQuoteError(err.message));
-  }, [items, couponCode, codPreselected, quoteVersion]);
+  }, [items, couponCode, quoteVersion]);
 
   // Once a valid mobile number is typed, save the cart so the store can follow up
   // on WhatsApp if the shopper leaves without ordering. Never blocks checkout.
@@ -157,10 +134,8 @@ const Checkout = () => {
 
   const option = quote?.options?.[paymentMethod];
 
-  // UPI saving to celebrate. The banner remounts each time UPI is picked, so the 🎉 burst replays.
-  const upiSaving = quote?.options?.upi?.enabled
-    ? quote.options.upi.discount || 0
-    : 0;
+  // Price of one piece in the season sale (only set while that price is used).
+  const salePrice = option?.seasonSalePrice || 0;
 
   const handleChange = (event) => {
     const { name } = event.target;
@@ -301,183 +276,266 @@ const Checkout = () => {
         <strong>CHECKOUT</strong>
       </div>
 
-      <section className="ge-checkout-heading">
-        <h1>
-          Check<span>out.</span>
-        </h1>
-        <div className="ge-checkout-heading-description">
-          Complete your order
-          <br />
-          in a few simple steps.
-        </div>
-        <div className="ge-checkout-steps">
-          <div className="ge-step active">
-            <span>1</span>DETAILS
-          </div>
-          <i />
-          <div className="ge-step">
-            <span>2</span>PAYMENT
-          </div>
-          <i />
-          <div className="ge-step">
-            <span>3</span>CONFIRM
-          </div>
-        </div>
-      </section>
+      <h1 className="ck-title">Checkout</h1>
 
       <SaleStrip />
 
-      <form className="ge-checkout-layout" onSubmit={handleSubmit}>
-        <section className="ge-shipping-card">
-          <h2>
-            Shipping <span>details.</span>
-          </h2>
-          <p className="ge-shipping-subtitle">
-            Where should we deliver your order?
-          </p>
-
-          <div className="ge-form-grid">
-            {field("firstName", "First Name *", {
-              required: true,
-              autoComplete: "given-name",
-            })}
-            {field("lastName", "Last Name (optional)", {
-              autoComplete: "family-name",
-            })}
-            <div className="ge-form-group">
-              <label htmlFor="phone">Phone Number *</label>
-              <div className="ge-phone-input">
-                <span>+91</span>
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  inputMode="numeric"
-                  placeholder="98765 43210"
-                  value={form.phone}
-                  onChange={handleChange}
-                  required
-                  autoComplete="tel-national"
-                />
-              </div>
-            </div>
-            {field("email", "Email Address (optional)", {
-              type: "email",
-              autoComplete: "email",
-              placeholder: "For your order confirmation",
-            })}
-            {field("pincode", "PIN Code *", {
-              inputMode: "numeric",
-              required: true,
-              autoComplete: "postal-code",
-              placeholder: "400001",
-            })}
-            {field("address1", "Address Line 1 *", {
-              required: true,
-              autoComplete: "address-line1",
-              placeholder: "House number, street name",
-            })}
-            {field("address2", "Address Line 2", {
-              autoComplete: "address-line2",
-              placeholder: "Apartment, landmark, area",
-            })}
-            {field("city", "City *", {
-              required: true,
-              autoComplete: "address-level2",
-            })}
-            <div className="ge-form-group">
-              <label htmlFor="state">State *</label>
-              <div className="ge-select-wrapper">
-                <select
-                  id="state"
-                  name="state"
-                  value={form.state}
-                  onChange={handleChange}
-                  required
-                >
-                  <option value="">Select State</option>
-                  {STATES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={19} />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <aside className="ge-checkout-right">
-          <section className="ge-order-summary">
-            <div className="ge-summary-heading">
-              <h2>
-                Order <span>summary.</span>
-              </h2>
-              <strong>
-                {String(quote?.itemCount ?? 0).padStart(2, "0")}{" "}
-                <small>ITEMS</small>
-              </strong>
-            </div>
-
-            {quoteError && <p>{quoteError}</p>}
-            {quote?.problems?.map((p, i) => (
-              <p key={i} style={{ color: "#eff04c", fontSize: 13 }}>
-                ⚠ {p.message}
-              </p>
-            ))}
-
-            <div className="ge-checkout-products">
-              {(quote?.items || []).map((item) => (
-                <div
-                  className="ge-checkout-product"
-                  key={`${item.slug}-${item.color}-${item.size || ""}`}
-                >
-                  <div className="ge-checkout-product-image">
-                    {item.image ? (
-                      <img src={imageUrl(item.image)} alt={item.name} />
-                    ) : (
-                      <ShoppingBag size={25} />
-                    )}
-                  </div>
-                  <div className="ge-checkout-product-info">
-                    <h3>{item.name}</h3>
-                    <p>
-                      Color: {item.color || "Standard"}
-                      {item.size ? ` · Size: ${item.size}` : ""}
-                    </p>
-                  </div>
-                  <span className="ge-checkout-quantity">
-                    × {item.quantity}
-                  </span>
-                  <strong className="ge-checkout-price">
-                    {formatPrice(item.lineTotal)}
-                  </strong>
+      <form className="ck-layout" onSubmit={handleSubmit}>
+        <div className="ck-steps">
+          <section className="ck-card">
+            <h2>
+              <i>1</i> Delivery address
+            </h2>
+            <div className="ge-form-grid">
+              {field("firstName", "First name *", {
+                required: true,
+                autoComplete: "given-name",
+              })}
+              {field("lastName", "Last name (optional)", {
+                autoComplete: "family-name",
+              })}
+              <div className="ge-form-group">
+                <label htmlFor="phone">Mobile number *</label>
+                <div className="ge-phone-input">
+                  <span>+91</span>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="98765 43210"
+                    value={form.phone}
+                    onChange={handleChange}
+                    required
+                    autoComplete="tel-national"
+                  />
                 </div>
-              ))}
+              </div>
+              {field("email", "Email (optional)", {
+                type: "email",
+                autoComplete: "email",
+                placeholder: "For your order confirmation",
+              })}
+              {field("address1", "House number and street *", {
+                required: true,
+                autoComplete: "address-line1",
+              })}
+              {field("address2", "Area or landmark (optional)", {
+                autoComplete: "address-line2",
+              })}
+              {field("pincode", "PIN code *", {
+                inputMode: "numeric",
+                required: true,
+                autoComplete: "postal-code",
+                placeholder: "We'll fill in your city and state",
+              })}
+              {field("city", "City *", {
+                required: true,
+                autoComplete: "address-level2",
+              })}
+              <div className="ge-form-group ck-wide">
+                <label htmlFor="state">State *</label>
+                <div className="ge-select-wrapper">
+                  <select
+                    id="state"
+                    name="state"
+                    value={form.state}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="">Select State</option>
+                    {STATES.map((s) => (
+                      <option key={s} value={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={19} />
+                </div>
+              </div>
             </div>
+          </section>
 
-            <div className="ge-checkout-summary-divider" />
+          <section className="ck-card">
+            <h2>
+              <i>2</i> How do you want to pay?
+            </h2>
 
-            {/* COUPON */}
-            <div style={{ display: "flex", gap: 8, margin: "4px 0 10px" }}>
+            {quote?.options?.upi?.enabled && (
+              <label
+                className={`ck-pay ${paymentMethod === "upi" ? "selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={paymentMethod === "upi"}
+                  onChange={() => setPaymentMethod("upi")}
+                />
+                <span className="ck-pay-text">
+                  <strong>
+                    Pay now with UPI
+                    {quote.options.upi.discount > 0 && (
+                      <em>Save {formatPrice(quote.options.upi.discount)}</em>
+                    )}
+                  </strong>
+                  <small>GPay, PhonePe, Paytm or card</small>
+                  <small>
+                    Arrives in {daysLabel(quote.options.upi.delivery)}
+                    {quote.campaign?.gift && " · Free surprise gift"}
+                    {quote.campaign?.voucher &&
+                      ` · ${formatPrice(quote.campaign.voucher.amount)} off your next order`}
+                  </small>
+                </span>
+                <b>{formatPrice(quote.options.upi.total)}</b>
+              </label>
+            )}
+
+            {quote?.options?.cod?.enabled && (
+              <label
+                className={`ck-pay ${paymentMethod === "cod" ? "selected" : ""}`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  checked={paymentMethod === "cod"}
+                  onChange={() => setPaymentMethod("cod")}
+                />
+                <span className="ck-pay-text">
+                  <strong>
+                    Cash on Delivery
+                    {quote.options.cod.discount > 0 && (
+                      <em>Save {formatPrice(quote.options.cod.discount)}</em>
+                    )}
+                  </strong>
+                  <small>
+                    {quote.options.cod.advance > 0
+                      ? `Pay ${formatPrice(quote.options.cod.advance)} online now, ${formatPrice(quote.options.cod.payOnDelivery)} in cash at your door`
+                      : "Pay in cash at your door"}
+                  </small>
+                  <small>Arrives in {daysLabel(quote.options.cod.delivery)}</small>
+                </span>
+                <b>{formatPrice(quote.options.cod.total)}</b>
+              </label>
+            )}
+          </section>
+        </div>
+
+        <aside className="ck-card ck-order">
+          <h2>Your order</h2>
+
+          {quoteError && <p className="ck-warn">{quoteError}</p>}
+          {quote?.problems?.map((p, i) => (
+            <p key={i} className="ck-warn">
+              {p.message}
+            </p>
+          ))}
+
+          {(quote?.items || []).map((item) => {
+            // In the season sale each piece has its own UPI price, so show that
+            // price here instead of a separate discount line to work out.
+            const unit = salePrice
+              ? Math.min(item.price, salePrice)
+              : item.price;
+            return (
+              <div
+                className="ck-item"
+                key={`${item.slug}-${item.color}-${item.size || ""}`}
+              >
+                {item.image ? (
+                  <img src={imageUrl(item.image)} alt="" />
+                ) : (
+                  <ShoppingBag size={25} />
+                )}
+                <div>
+                  <h3>{item.name}</h3>
+                  <p>
+                    {item.color || "Standard"}
+                    {item.size ? `, size ${item.size}` : ""}
+                  </p>
+                  <p>
+                    {item.quantity} × {formatPrice(unit)}
+                  </p>
+                </div>
+                <strong>
+                  {formatPrice(unit * item.quantity)}
+                  {unit < item.price && <s>{formatPrice(item.lineTotal)}</s>}
+                </strong>
+              </div>
+            );
+          })}
+
+          <div className="ck-rows">
+            {!salePrice && option?.total !== option?.subtotal && (
+              <p>
+                <span>Items</span>
+                <span>{formatPrice(option?.subtotal)}</span>
+              </p>
+            )}
+            {option?.couponDiscount > 0 && (
+              <p className="ck-off">
+                <span>Coupon {coupon?.code}</span>
+                <span>−{formatPrice(option.couponDiscount)}</span>
+              </p>
+            )}
+            {!salePrice && option?.discount > 0 && (
+              <p className="ck-off">
+                <span>
+                  {paymentMethod === "cod" ? "COD" : "UPI"} discount (
+                  {option.discountPercent}%)
+                </span>
+                <span>−{formatPrice(option.discount)}</span>
+              </p>
+            )}
+            <p>
+              <span>Delivery</span>
+              <span>
+                {option?.shippingFee ? formatPrice(option.shippingFee) : "Free"}
+              </span>
+            </p>
+          </div>
+
+          <p className="ck-total">
+            <span>Total</span>
+            <strong>{formatPrice(option?.total)}</strong>
+          </p>
+          {salePrice > 0 && option.discount > 0 && (
+            <p className="ck-saved">
+              You save {formatPrice(option.discount)} with the New Year Sale
+            </p>
+          )}
+
+          {paymentMethod === "cod" && option?.advance > 0 && (
+            <div className="ck-split">
+              <p>
+                <span>Pay online now</span>
+                <strong>{formatPrice(option.advance)}</strong>
+              </p>
+              <p>
+                <span>Pay in cash at delivery</span>
+                <strong>{formatPrice(option.payOnDelivery)}</strong>
+              </p>
+              <small>
+                The {formatPrice(option.advance)} is part of your total, not
+                extra.
+                <br />
+                {formatPrice(option.advance)} अलग से नहीं है, डिलीवरी पर सिर्फ{" "}
+                {formatPrice(option.payOnDelivery)} दें।
+              </small>
+            </div>
+          )}
+
+          <details className="ck-coupon" open={Boolean(couponCode) || undefined}>
+            <summary>Have a coupon code?</summary>
+            <div>
               <input
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                placeholder="Coupon code"
-                aria-label="Coupon code"
-                style={{
-                  flex: 1,
-                  minWidth: 0,
-                  height: 42,
-                  padding: "0 12px",
-                  borderRadius: 8,
-                  border: "1px solid rgba(247,238,220,.4)",
-                  background: "transparent",
-                  color: "#fff",
-                  fontSize: 15,
-                  textTransform: "uppercase",
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  e.preventDefault(); // apply the code, don't place the order
+                  setCouponCode(couponInput.trim());
                 }}
+                aria-label="Coupon code"
               />
               {coupon?.code ? (
                 <button
@@ -487,51 +545,28 @@ const Checkout = () => {
                     setCouponInput("");
                     forgetCoupon();
                   }}
-                  style={{
-                    height: 42,
-                    padding: "0 14px",
-                    borderRadius: 8,
-                    border: "1px solid #fff",
-                    background: "transparent",
-                    color: "#fff",
-                    fontWeight: 700,
-                  }}
                 >
-                  REMOVE
+                  Remove
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setCouponCode(couponInput.trim())}
                   disabled={!couponInput.trim()}
-                  style={{
-                    height: 42,
-                    padding: "0 16px",
-                    borderRadius: 8,
-                    border: 0,
-                    background: "#ffdf94",
-                    color: "#1b2247",
-                    fontWeight: 700,
-                  }}
                 >
-                  APPLY
+                  Apply
                 </button>
               )}
             </div>
-            {coupon?.error && (
-              <p style={{ color: "#ffb4ab", fontSize: 13, marginBottom: 8 }}>
-                {coupon.error}
+            {coupon?.error && <p className="ck-warn">{coupon.error}</p>}
+            {couponApplies && salePrice > 0 && (
+              <p>
+                The sale price is already lower than with {coupon.code}, so you
+                get the sale price. Your coupon stays unused.
               </p>
             )}
-            {couponApplies &&
-              option?.seasonSalePrice > 0 && (
-                <p style={{ color: "#eff04c", fontSize: 13, marginBottom: 8 }}>
-                  The season sale price is already lower than with {coupon.code},
-                  so you get the sale price. Your coupon stays unused.
-                </p>
-              )}
             {coupon?.code && !couponApplies && (
-              <p style={{ color: "#ffb4ab", fontSize: 13, marginBottom: 8 }}>
+              <p className="ck-warn">
                 {coupon.code} only works with{" "}
                 {coupon.paymentMethod === "upi"
                   ? "online (UPI) payment"
@@ -539,252 +574,35 @@ const Checkout = () => {
                 .
               </p>
             )}
+          </details>
 
-            <div className="ge-checkout-summary-row">
-              <span>Subtotal</span>
-              <strong>{formatPrice(option?.subtotal)}</strong>
-            </div>
-            {option?.couponDiscount > 0 && (
-              <div className="ge-checkout-summary-row">
-                <span>Coupon {coupon?.code}</span>
-                <strong className="ge-free-shipping">
-                  −{formatPrice(option.couponDiscount)}
-                </strong>
-              </div>
-            )}
-            {option?.discount > 0 && (
-              <div className="ge-checkout-summary-row">
-                <span>
-                  {option.seasonSalePrice
-                    ? "New Year Sale (UPI)"
-                    : `${paymentMethod === "cod" ? "COD" : "UPI"} discount (${option.discountPercent}%)`}
-                </span>
-                <strong className="ge-free-shipping">
-                  −{formatPrice(option.discount)}
-                </strong>
-              </div>
-            )}
-            <div className="ge-checkout-summary-row">
-              <span>Shipping</span>
-              <strong className="ge-free-shipping">
-                {option?.shippingFee ? formatPrice(option.shippingFee) : "FREE"}
-              </strong>
-            </div>
-            <div className="ge-checkout-summary-divider" />
-            <div className="ge-checkout-total">
-              <span>Total</span>
-              <strong>{formatPrice(option?.total)}</strong>
-            </div>
-            {paymentMethod === "cod" && option?.advance > 0 && (
-              <div className="ge-cod-split">
-                <div>
-                  <span>Pay now to confirm (part of the total, not extra)</span>
-                  <strong>{formatPrice(option.advance)}</strong>
-                </div>
-                <div>
-                  <span>Pay in cash on delivery</span>
-                  <strong>{formatPrice(option.payOnDelivery)}</strong>
-                </div>
-              </div>
-            )}
-            {option?.delivery && (
-              <p style={{ fontSize: 12, marginTop: 8 }}>
-                Estimated delivery: {deliveryWindow(option.delivery)}
-              </p>
-            )}
-          </section>
+          {error && (
+            <p className="ck-error" role="alert">
+              {error}
+            </p>
+          )}
 
-          <section className="ge-payment-card ge-payment-card--featured">
-            <div className="ge-payment-heading ge-payment-heading--animated">
-              <h2>
-                Payment <span>method.</span>
-              </h2>
-              <small>CHOOSE HOW YOU'D LIKE TO PAY.</small>
-            </div>
-
-            {quote?.options?.upi?.enabled && (
-              <label
-                className={`ge-pay-card ge-pay-card--upi ${paymentMethod === "upi" ? "selected" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === "upi"}
-                  onChange={() => {
-                    setPaymentMethod("upi");
-                    if (quote.options.upi.discount > 0)
-                      setCelebration((n) => n + 1);
-                  }}
-                />
-                {quote.options.upi.discount > 0 && (
-                  <span className="ge-pay-ribbon">
-                    {quote.options.upi.seasonSalePrice
-                      ? "NEW YEAR SALE PRICE"
-                      : `BEST PRICE · ${quote.options.upi.discountPercent}% OFF`}
-                  </span>
-                )}
-                <span className="ge-pay-card-head">
-                  <span className="ge-custom-radio" />
-                  <span className="ge-pay-card-icon">
-                    <Smartphone size={20} />
-                  </span>
-                  <span className="ge-pay-card-title">
-                    <strong>Pay Online (UPI)</strong>
-                    <small>GPay · PhonePe · Paytm · Cards</small>
-                  </span>
-                  <span className="ge-pay-card-price">
-                    <strong>{formatPrice(quote.options.upi.total)}</strong>
-                    {quote.options.upi.discount > 0 && (
-                      <s>{formatPrice(quote.options.upi.subtotal)}</s>
-                    )}
-                  </span>
-                </span>
-
-                {(quote.options.upi.discount > 0 ||
-                  quote.campaign?.fastDelivery ||
-                  quote.campaign?.gift ||
-                  quote.campaign?.voucher) && (
-                  <span className="ge-pay-perks-row">
-                    {quote.options.upi.discount > 0 && (
-                      <span className="ge-pay-chip ge-pay-chip--save">
-                        Save {formatPrice(quote.options.upi.discount)}
-                      </span>
-                    )}
-                    {quote.campaign?.fastDelivery && (
-                      <span className="ge-pay-chip">
-                        <Zap size={13} /> Delivered in{" "}
-                        {daysLabel(quote.campaign.fastDelivery)}
-                      </span>
-                    )}
-                    {quote.campaign?.gift && (
-                      <span className="ge-pay-chip">
-                        <Gift size={13} /> Free surprise gift
-                      </span>
-                    )}
-                    {quote.campaign?.voucher && (
-                      <span className="ge-pay-chip">
-                        <Ticket size={13} />{" "}
-                        {formatPrice(quote.campaign.voucher.amount)} off next
-                        order
-                      </span>
-                    )}
-                  </span>
-                )}
-              </label>
-            )}
-
-            {quote?.options?.cod?.enabled && (
-              <label
-                className={`ge-pay-card ge-pay-card--cod ${paymentMethod === "cod" ? "selected" : ""}`}
-              >
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  checked={paymentMethod === "cod"}
-                  onChange={() => setPaymentMethod("cod")}
-                />
-                <span className="ge-pay-card-head">
-                  <span className="ge-custom-radio" />
-                  <span className="ge-pay-card-icon">
-                    <Banknote size={20} />
-                  </span>
-                  <span className="ge-pay-card-title">
-                    <strong>Cash on Delivery</strong>
-                    <small>
-                      {quote.options.cod.advance > 0
-                        ? `${formatPrice(quote.options.cod.advance)} now · rest in cash`
-                        : "Pay in cash at your door"}
-                      {quote.options.cod.discountPercent > 0 &&
-                        ` · ${quote.options.cod.discountPercent}% off`}
-                    </small>
-                  </span>
-                  <span className="ge-pay-card-price">
-                    <strong>{formatPrice(quote.options.cod.total)}</strong>
-                  </span>
-                </span>
-                <span className="ge-pay-perks-row">
-                  <span className="ge-pay-chip ge-pay-chip--muted">
-                    <Truck size={13} /> Delivered in{" "}
-                    {daysLabel(quote.options.cod.delivery)}
-                  </span>
-                </span>
-
-                {paymentMethod === "cod" && quote.options.cod.advance > 0 && (
-                  <span className="ge-cod-split-card">
-                    <span className="ge-cod-split-steps">
-                      <span>
-                        <small>Pay now (online)</small>
-                        <strong>{formatPrice(quote.options.cod.advance)}</strong>
-                      </span>
-                      <em>+</em>
-                      <span>
-                        <small>Pay at delivery (cash)</small>
-                        <strong>
-                          {formatPrice(quote.options.cod.payOnDelivery)}
-                        </strong>
-                      </span>
-                      <em>=</em>
-                      <span>
-                        <small>Total</small>
-                        <strong>{formatPrice(quote.options.cod.total)}</strong>
-                      </span>
-                    </span>
-                    <span className="ge-cod-split-note">
-                      <CheckCircle2 size={14} />
-                      {formatPrice(quote.options.cod.advance)} is part of your
-                      total, not extra — it just confirms your order.
-                    </span>
-                    <span className="ge-cod-split-note ge-cod-split-note--hi">
-                      {formatPrice(quote.options.cod.advance)} अलग से नहीं है —
-                      डिलीवरी पर सिर्फ{" "}
-                      {formatPrice(quote.options.cod.payOnDelivery)} दें।
-                    </span>
-                  </span>
-                )}
-              </label>
-            )}
-
-            {error && (
-              <p
-                style={{
-                  marginTop: 12,
-                  padding: 10,
-                  borderRadius: 8,
-                  background: "#fde2e1",
-                  color: "#9b1c1c",
-                  fontSize: 13,
-                }}
-              >
-                {error}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              className="ge-place-order ge-payment-submit"
-              disabled={loading || !quote || !quote.items.length}
-            >
-              <LockKeyhole size={21} />
-              {loading
-                ? "PLEASE WAIT..."
-                : paymentMethod === "cod"
-                  ? option?.advance > 0
-                    ? `CONFIRM ORDER · PAY ${formatPrice(option.advance)}`
-                    : `PLACE ORDER · ${formatPrice(option?.total)}`
-                  : `PAY ${formatPrice(option?.total)}`}
-              <ArrowRight size={21} />
-            </button>
-          </section>
+          <button
+            type="submit"
+            className="ge-place-order ge-payment-submit"
+            disabled={loading || !quote || !quote.items.length}
+          >
+            {loading
+              ? "Please wait..."
+              : paymentMethod === "cod"
+                ? option?.advance > 0
+                  ? `Pay ${formatPrice(option.advance)} and confirm order`
+                  : `Place order for ${formatPrice(option?.total)}`
+                : `Pay ${formatPrice(option?.total)} now`}
+          </button>
+          <p className="ck-safe">
+            <LockKeyhole size={15} />
+            {paymentMethod === "cod" && !option?.advance
+              ? "You pay when it arrives"
+              : "Next, you'll pay on a secure Razorpay page"}
+          </p>
         </aside>
       </form>
-      {celebration > 0 && upiSaving > 0 && (
-        <SavingsCelebration
-          key={celebration}
-          amount={formatPrice(upiSaving)}
-          percent={quote.options.upi.discountPercent}
-          onDone={() => setCelebration(0)}
-        />
-      )}
     </main>
   );
 };

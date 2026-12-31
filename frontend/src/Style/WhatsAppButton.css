@@ -27,6 +27,17 @@
      height: 28px;
 }
 
+/* Checkout: just the icon, so it stays clear of the Pay button. */
+.wa-float.icon-only {
+     width: 54px;
+     padding: 0;
+     justify-content: center;
+}
+
+.wa-float.icon-only span {
+     display: none;
+}
+
 @keyframes wa-in {
      from { opacity: 0; transform: translateY(20px) scale(0.9); }
      to { opacity: 1; transform: none; }

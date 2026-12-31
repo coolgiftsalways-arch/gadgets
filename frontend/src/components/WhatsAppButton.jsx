@@ -15,7 +15,7 @@ export default function WhatsAppButton() {
   const href = `https://wa.me/${BUSINESS.whatsapp}?text=${encodeURIComponent(message)}`;
 
   return (
-    <a className="wa-float" href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
+    <a className={`wa-float ${pathname === "/checkout" ? "icon-only" : ""}`} href={href} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp">
       <svg viewBox="0 0 32 32" aria-hidden="true">
         <path
           fill="currentColor"
