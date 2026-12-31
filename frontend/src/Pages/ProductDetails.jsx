@@ -27,7 +27,6 @@ import { daysLabel, deliveryWindow } from "../shopApi";
 import { usePageMeta } from "../usePageMeta";
 import { showToast } from "../components/Toast";
 import LazyVideo from "../components/LazyVideo";
-import FairyLights from "../components/FairyLights";
 
 const CART_KEY = "gadgete_cart";
 
@@ -396,7 +395,6 @@ export default function ProductDetails() {
 
   return (
     <main className="pd-page">
-      <FairyLights />
       <div className="pd-shell">
         <nav className="pd-breadcrumb">
           <Link to="/">HOME</Link>
