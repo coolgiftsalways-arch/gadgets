@@ -8,6 +8,7 @@ import React, {
 
 import {
   ArrowUpRight,
+  Eye,
   Plus,
   Search,
   SlidersHorizontal,
@@ -34,8 +35,9 @@ import { Link, useNavigate } from "react-router-dom";
 import gsap from "gsap";
 import { apiRequest } from "../api/api";
 import "../Style/Shop.css";
-import { SeasonBanner } from "../components/SeasonSale";
-import Fireworks from "../components/Fireworks";
+import ShopSale from "../components/ShopSale";
+import { useTraffic } from "../useTraffic";
+import GoldStars from "../components/GoldStars";
 import Skyline from "../components/Skyline";
 import { BEST_SELLERS, upiUnitPrice, useSeasonSale } from "../seasonSale";
 
@@ -134,6 +136,7 @@ const readFilters = () => {
 export default function Shop() {
   const shopRef = useRef(null);
   const { sale, config: store } = useSeasonSale();
+  const traffic = useTraffic();
   const navigate = useNavigate();
   // True when returning to the shop during this visit.
   const returning = useRef(Boolean(cachedProducts)).current;
@@ -560,7 +563,7 @@ export default function Shop() {
 
       <section className="shop-hero">
         <Skyline />
-        <Fireworks />
+        <GoldStars />
 
         <div className="shop-hero-content">
           <div className="shop-eyebrow">
@@ -616,7 +619,7 @@ export default function Shop() {
         </div>
       </section>
 
-      <SeasonBanner compact />
+      <ShopSale traffic={traffic} />
 
       {/* TOOLBAR */}
 
@@ -997,6 +1000,15 @@ export default function Shop() {
                             </span>
                           );
                         })}
+                      </div>
+                    )}
+
+                    {traffic?.products?.[product.slug] >= 10 && (
+                      <div className="shop-product-viewed">
+                        <Eye size={15} />
+                        Viewed by{" "}
+                        {traffic.products[product.slug].toLocaleString("en-IN")}{" "}
+                        this week
                       </div>
                     )}
 

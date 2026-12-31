@@ -1,4 +1,4 @@
-// End of Season Sale ad: the popup, the big banner (home + shop) and the countdown.
+// End of Season Sale ad: the popup, the big banner (home page) and the countdown.
 // Everything here disappears by itself when the sale ends.
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -92,14 +92,14 @@ function Deals({ deals, config, onClick }) {
   );
 }
 
-// Home and shop pages. On the shop page the products are right below, so no tiles.
-export function SeasonBanner({ compact = false }) {
+// Home page.
+export function SeasonBanner() {
   const { sale, config } = useSeasonSale();
-  const deals = useDeals(Boolean(sale) && !compact);
+  const deals = useDeals(Boolean(sale));
   if (!sale) return null;
 
   return (
-    <section className={`ss-banner ${compact ? "is-compact" : ""}`} aria-label="End of Season Sale">
+    <section className="ss-banner" aria-label="End of Season Sale">
       <div className="ss-copy">
         <span className="ss-tag">END OF SEASON SALE</span>
         <h2>
@@ -113,11 +113,9 @@ export function SeasonBanner({ compact = false }) {
       <div className="ss-side">
         {sale.endsAt && <span className="ss-ends">ENDS {saleEndLabel(sale)} MIDNIGHT</span>}
         <SaleCountdown endsAt={sale.endsAt} />
-        {!compact && (
-          <Link to="/shop" className="ss-cta">
-            SHOP EVERYTHING AT {formatPrice(sale.price)} <ArrowUpRight size={20} />
-          </Link>
-        )}
+        <Link to="/shop" className="ss-cta">
+          SHOP EVERYTHING AT {formatPrice(sale.price)} <ArrowUpRight size={20} />
+        </Link>
       </div>
       <Deals deals={deals} config={config} />
     </section>

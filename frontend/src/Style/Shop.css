@@ -2036,10 +2036,6 @@
      background: radial-gradient(ellipse at 50% 105%, #3d3a8c 0%, #17235c 38%, #091030 78%);
 }
 
-.shop-hero .fireworks {
-     z-index: 1;
-}
-
 .shop-hero-content {
      width: auto;
 }

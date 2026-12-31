@@ -1,0 +1,68 @@
+/* Gold New Year decorations */
+.gold-stars {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.gold-stars > * {
+  position: absolute;
+}
+.gold-star {
+  width: var(--size);
+  height: var(--size);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+  animation: gold-sway 7s ease-in-out infinite;
+}
+/* four-pointed twinkle */
+.gold-spark {
+  background: radial-gradient(circle, #fffdf0 0 12%, #ffd768 40%, #e9a93a 100%);
+  clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%);
+  animation: gold-twinkle 3.2s ease-in-out infinite;
+}
+.gold-dot {
+  border-radius: 50%;
+  background: #ffe9a6;
+  box-shadow: 0 0 12px 4px rgba(255, 184, 56, 0.55);
+  animation: gold-twinkle 4s ease-in-out infinite;
+}
+@keyframes gold-sway {
+  0%,
+  100% {
+    transform: rotate(var(--tilt));
+  }
+  50% {
+    transform: translateY(12px) rotate(calc(var(--tilt) + 16deg));
+  }
+}
+@keyframes gold-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.55);
+  }
+}
+@media (max-width: 760px) {
+  .gold-star {
+    width: calc(var(--size) * 0.62);
+    height: calc(var(--size) * 0.62);
+  }
+  .gold-star.wide {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-star,
+  .gold-spark,
+  .gold-dot {
+    animation: none;
+  }
+  .gold-star {
+    transform: rotate(var(--tilt));
+  }
+}

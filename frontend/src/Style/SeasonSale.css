@@ -172,17 +172,6 @@
 .ss-banner .ss-deals {
   grid-column: 1 / -1;
 }
-.ss-banner.is-compact {
-  align-items: center;
-  padding-block: 28px;
-}
-.ss-banner.is-compact h2 {
-  margin: 12px 0 8px;
-  font-size: clamp(42px, 5.4vw, 80px);
-}
-.ss-banner.is-compact p {
-  font-size: 15px;
-}
 
 /* popup */
 .ss-overlay {
@@ -315,21 +304,13 @@
 }
 
 @media (max-width: 760px) {
-  .ss-banner,
-  .ss-banner.is-compact {
+  .ss-banner {
     grid-template-columns: minmax(0, 1fr);
     gap: 20px;
     padding: 36px 20px;
   }
-  .ss-banner.is-compact {
-    gap: 14px;
-    padding-block: 24px;
-  }
   .ss-banner h2 {
     font-size: clamp(60px, 20vw, 96px);
-  }
-  .ss-banner.is-compact h2 {
-    font-size: clamp(38px, 12.4vw, 60px);
   }
   .ss-banner .ss-deals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
